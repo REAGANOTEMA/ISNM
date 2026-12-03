@@ -52,20 +52,27 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $students_conn = $isStudentAction ? @getStudentsConnection() : null;
     $staff_conn = ($isStaffAction || $action === '') ? @getStaffConnection() : null;
 
-    // Only block when the DB required for this specific action is unavailable.
+    // If required DB is unavailable, return user to login with a clear message (no dead-end error page).
     if ($isStudentAction && !$students_conn) {
-        ErrorHandler::renderDatabaseUnavailableError();
+        $_SESSION['error'] = 'Unable to connect to the student database right now. Please try again shortly.';
+        header('Location: student-login.php');
+        exit();
     }
     if ($isStaffAction && !$staff_conn) {
-        ErrorHandler::renderDatabaseUnavailableError();
+        $_SESSION['error'] = 'Unable to connect to the system database right now. Please try again shortly.';
+        header('Location: staff-login.php');
+        exit();
     }
-    // For unknown actions, fall back to staff DB check (most actions are staff-side).
     if (!$isStudentAction && !$isStaffAction && !@getStaffConnection()) {
-        ErrorHandler::renderDatabaseUnavailableError();
+        $_SESSION['error'] = 'Unable to connect to the system database right now. Please try again shortly.';
+        header('Location: staff-login.php');
+        exit();
     }
 } elseif (($_GET['action'] ?? '') === 'check_student') {
     if (!@getStudentsConnection()) {
-        ErrorHandler::renderDatabaseUnavailableError();
+        header('Content-Type: application/json');
+        echo json_encode(['exists' => false, 'has_password' => false, 'error' => 'Database unavailable']);
+        exit();
     }
 }
 

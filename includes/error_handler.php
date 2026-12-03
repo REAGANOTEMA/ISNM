@@ -149,19 +149,24 @@ class ErrorHandler {
     public static function renderDatabaseUnavailableError() {
         $diagnostics = self::getDatabaseDiagnostics();
         $isDebug = defined('APP_DEBUG') && APP_DEBUG;
+        error_log('DB unavailable: ' . json_encode($diagnostics));
+        $script = basename($_SERVER['SCRIPT_NAME'] ?? '');
+        $inDash = (basename(dirname($_SERVER['SCRIPT_NAME'] ?? '')) === 'dashboards');
+        $login = $inDash ? '../staff-login.php' : 'staff-login.php';
         if (!headers_sent()) {
             header('Cache-Control: no-store, no-cache, must-revalidate, max-age=0');
             header('Pragma: no-cache');
             header('Expires: 0');
         }
-        
+        // Render a safe, non-dead-end message (no credentials/SQL/paths leaked).
+        $msg = 'The system could not connect to the required database. Please try again. If it persists, contact the administrator.';
         ?>
         <!DOCTYPE html>
         <html lang="en">
         <head>
             <meta charset="UTF-8">
             <meta name="viewport" content="width=device-width, initial-scale=1.0">
-            <title>Database Unavailable</title>
+            <title>Service Temporarily Unavailable</title>
             <style>
                 * { margin: 0; padding: 0; box-sizing: border-box; }
                 body {
@@ -277,50 +282,27 @@ class ErrorHandler {
         </head>
         <body>
             <div class="container">
-                <div class="icon">🔴</div>
-                <h1>Database Connection Failed</h1>
-                <p class="message">
-                    The system is currently unable to connect to the database. Please try again in a few moments, or contact the system administrator if the problem persists.
-                </p>
-                
+                <div class="icon" style="font-size:48px;line-height:1;">&#9888;&#65039;</div>
+                <h1>Service Temporarily Unavailable</h1>
+                <p class="message">The system could not connect right now. Please try again in a moment.</p>
                 <div class="action">
                     <button class="button button-primary" onclick="location.reload()">Retry</button>
-                    <button class="button button-secondary" onclick="openDiagnostics()">Diagnostics</button>
+                    <a class="button button-secondary" href="<?php echo htmlspecialchars($login); ?>">Back to Login</a>
                 </div>
-                
-                <div class="info">
-                    <div class="info-title">What might have happened:</div>
-                    <div class="info-text">
-                        •&bull; MySQL/MariaDB service is not running<br>
-                        •&bull; Database credentials are incorrect<br>
-                        •&bull; Database server is overloaded<br>
-                        •&bull; Network connectivity issue<br>
-                        •&bull; Database user permissions issue
-                    </div>
-                </div>
-                
-                <?php if ($isDebug): ?>
-                <div class="diagnostics">
-                    <div class="diagnostics-title" onclick="toggleDiagnostics()">📊 Debug Information (Click to expand)</div>
-                    <div class="diagnostics-content">
-                        <pre><?php echo htmlspecialchars(json_encode($diagnostics, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES)); ?></pre>
-                    </div>
+                <?php if ($isDebug && !empty($diagnostics['databases'])): ?>
+                <div class="diagnostics show">
+                    <div class="diagnostics-title">Diagnostic details</div>
+                    <div class="diagnostics-content"><pre><?php
+                        $safe = [];
+                        foreach (($diagnostics['databases'] ?? []) as $name => $info) {
+                            $safe[$name] = ['status' => $info['status'] ?? 'unknown'];
+                            if (($info['status'] ?? '') !== 'connected') { $safe[$name]['error'] = 'connection failed'; }
+                        }
+                        echo htmlspecialchars(json_encode($safe, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES));
+                    ?></pre></div>
                 </div>
                 <?php endif; ?>
             </div>
-            
-            <script>
-                function openDiagnostics() {
-                    toggleDiagnostics();
-                }
-                
-                function toggleDiagnostics() {
-                    const diagnostics = document.querySelector('.diagnostics');
-                    if (diagnostics) {
-                        diagnostics.classList.toggle('show');
-                    }
-                }
-            </script>
         </body>
         </html>
         <?php
