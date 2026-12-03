@@ -43,19 +43,30 @@ if (empty($_SESSION['csrf_token'])) {
     $_SESSION['csrf_token'] = bin2hex(random_bytes(32));
 }
 
-// Verify critical database connections are available
-if (($_GET['action'] ?? '') === 'check_student' || $_SERVER['REQUEST_METHOD'] === 'POST') {
-    // Check if at least the primary databases are available
-    $students_conn = @getStudentsConnection();
-    $staff_conn = @getStaffConnection();
-    
-    if (!$students_conn || !$staff_conn) {
-        // Show database error page with diagnostics
+// Verify critical database connections are available (only for the specific flow being used)
+if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+    $action = $_POST['action'] ?? '';
+    $isStudentAction = in_array($action, ['student_login', 'student_set_password', 'check_student'], true);
+    $isStaffAction = in_array($action, ['login', 'create_staff', 'create_student', 'change_password', 'forgot_password'], true);
+
+    $students_conn = $isStudentAction ? @getStudentsConnection() : null;
+    $staff_conn = ($isStaffAction || $action === '') ? @getStaffConnection() : null;
+
+    // Only block when the DB required for this specific action is unavailable.
+    if ($isStudentAction && !$students_conn) {
         ErrorHandler::renderDatabaseUnavailableError();
     }
-    
-    // Don't close shared connections — DatabaseConnection caches them statically
-    // and closing them here would break subsequent requests within the same process.
+    if ($isStaffAction && !$staff_conn) {
+        ErrorHandler::renderDatabaseUnavailableError();
+    }
+    // For unknown actions, fall back to staff DB check (most actions are staff-side).
+    if (!$isStudentAction && !$isStaffAction && !@getStaffConnection()) {
+        ErrorHandler::renderDatabaseUnavailableError();
+    }
+} elseif (($_GET['action'] ?? '') === 'check_student') {
+    if (!@getStudentsConnection()) {
+        ErrorHandler::renderDatabaseUnavailableError();
+    }
 }
 
 $auth_service = new AuthenticationService();

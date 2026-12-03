@@ -14,7 +14,8 @@ $userName = $user['full_name'] ?? 'Staff';
 $userRole = $_SESSION['role'] ?? '';
 $userDept = $user['department'] ?? '';
 
-if (!$staffConn) die('Database connection failed.');
+$dbOffline = !$staffConn;
+$dbWarn = $dbOffline ? '<div class="alert alert-warning" style="margin:10px 0;border-radius:10px;"><strong>Database connection unavailable.</strong> Some data may not load. Please check MySQL service/credentials.</div>' : '';
 
 $msg = $_SESSION['store_msg'] ?? null;
 unset($_SESSION['store_msg']);
@@ -160,6 +161,7 @@ if ($r) while ($row = $r->fetch_assoc()) $myRequests[] = $row;
 </style>
 </head>
 <body class="ent-layout">
+<?= $dbWarn ?? '' ?>
 <?php include_once __DIR__ . '/includes/sidebar.php'; ?>
 <?php include_once __DIR__ . '/includes/dashboard_topbar.php'; ?>
 

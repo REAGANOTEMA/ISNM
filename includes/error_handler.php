@@ -10,6 +10,10 @@ require_once __DIR__ . '/../config/database.php';
 
 class ErrorHandler {
     private static $initialized = false;
+
+    public static function register() {
+        self::initialize();
+    }
     
     public static function initialize() {
         if (self::$initialized) return;
@@ -287,11 +291,11 @@ class ErrorHandler {
                 <div class="info">
                     <div class="info-title">What might have happened:</div>
                     <div class="info-text">
-                        • MySQL/MariaDB service is not running<br>
-                        • Database credentials are incorrect<br>
-                        • Database server is overloaded<br>
-                        • Network connectivity issue<br>
-                        • Database user permissions issue
+                        •&bull; MySQL/MariaDB service is not running<br>
+                        •&bull; Database credentials are incorrect<br>
+                        •&bull; Database server is overloaded<br>
+                        •&bull; Network connectivity issue<br>
+                        •&bull; Database user permissions issue
                     </div>
                 </div>
                 
