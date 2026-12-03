@@ -19,7 +19,7 @@ $userName = $user['full_name'] ?? 'Director of Admissions';
 $studentsDb = defined('STUDENTS_DB_NAME') ? STUDENTS_DB_NAME : 'igangaschool_system';
 $uploadDir = __DIR__ . '/../uploads/admissions/';
 if (!is_dir($uploadDir)) @mkdir($uploadDir, 0755, true);
-if (!$conn) die('Database connection failed.');
+if (!$conn) { $dbOffline = true; } else { $dbOffline = false; }
 
 // --- Auto-migrate core tables ---
 $autoMigrateSQL = [
@@ -795,6 +795,7 @@ body{background:#f1f5f9;font-family:'Inter',system-ui,-apple-system,sans-serif}
 </style>
 </head>
 <body>
+<?= $dbWarn ?? '' ?>
 <?php include_once __DIR__ . '/../includes/sidebar.php'; ?>
 <?php include_once __DIR__ . '/../includes/dashboard_topbar.php'; renderDashboardTopbar('Director of Admissions'); ?>
 <div class="da-content">

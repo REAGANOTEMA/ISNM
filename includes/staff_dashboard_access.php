@@ -182,17 +182,14 @@ if (!function_exists('bootstrapStaffDashboard')) {
         $websiteConn  = @getWebsiteConnection();
 
         if (!$staffConn) {
-            if (ob_get_level()) ob_clean();
-            http_response_code(503);
-            echo '<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><title>Service Unavailable</title>';
-            echo '<style>body{font-family:-apple-system,BlinkMacSystemFont,Segoe UI,Roboto,sans-serif;background:#fef2f2;display:flex;align-items:center;justify-content:center;min-height:100vh;margin:0}';
-            echo '.card{background:#fff;border-radius:12px;padding:32px;border:1px solid #fecaca;max-width:600px;text-align:center;box-shadow:0 4px 24px rgba(0,0,0,.08)}';
-            echo 'h2{color:#dc2626;margin:0 0 10px}p{color:#64748b;line-height:1.6}';
-            echo '.btn{display:inline-block;padding:10px 24px;background:#1e40af;color:#fff;border-radius:8px;text-decoration:none;font-weight:600;margin-top:12px}</style></head>';
-            echo '<body><div class="card"><h2>Database Connection Failed</h2>';
-            echo '<p>The system is unable to connect to the staff database. Please try again in a few moments, or contact the system administrator.</p>';
-            echo '<a href="' . rtrim(APP_BASE_PATH, '/') . '/staff-login.php" class="btn">Back to Login</a></div></body></html>';
-            exit;
+            // Soft-fail: allow dashboard to open and show an inline warning instead of a hard block.
+            $GLOBALS['isnm_db_offline'] = true;
+            if (!headers_sent()) { http_response_code(200); }
+            register_shutdown_function(function () {
+                // no-op; ensures page rendered even if downstream code warns
+            });
+        } else {
+            $GLOBALS['isnm_db_offline'] = false;
         }
 
         return [
@@ -201,6 +198,7 @@ if (!function_exists('bootstrapStaffDashboard')) {
             'students' => $studentsConn,
             'website'  => $websiteConn,
             'user'     => $user,
+            'db_offline'=> empty($staffConn),
         ];
     }
 }

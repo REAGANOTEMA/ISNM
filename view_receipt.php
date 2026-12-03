@@ -53,7 +53,10 @@ if ($id > 0) {
     }
 }
 
-echo '<!DOCTYPE html><html><head><title>Receipt Not Found</title></head><body>';
+echo '<!DOCTYPE html><html><head>
+  <link rel="icon" type="image/png" href="images/school-logo.png">
+  <link rel="shortcut icon" type="image/png" href="images/school-logo.png">
+  <link rel="apple-touch-icon" href="images/school-logo.png"><title>Receipt Not Found</title></head><body>';
 echo '<div style="text-align:center;padding:50px;font-family:sans-serif;">';
 echo '<h2>Receipt Not Found</h2>';
 echo '<p>The requested receipt could not be found.</p>';

@@ -80,6 +80,9 @@ try {
 <!DOCTYPE html>
 <html>
 <head>
+  <link rel="icon" type="image/png" href="images/school-logo.png">
+  <link rel="shortcut icon" type="image/png" href="images/school-logo.png">
+  <link rel="apple-touch-icon" href="images/school-logo.png">
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>HR System Setup</title>

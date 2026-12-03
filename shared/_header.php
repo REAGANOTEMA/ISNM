@@ -25,9 +25,9 @@ include_once __DIR__ . '/../includes/functions.php';
   <meta name="author" content="Iganga School of Nursing and Midwifery">
   
   <!-- Favicon and Apple Touch Icons -->
-  <link rel="icon" type="image/png" sizes="16x16" href="images/school-logo.png">
+  <link rel="icon" type="image/png" href="images/school-logo.png">
+  <link rel="shortcut icon" type="image/png" href="images/school-logo.png">
   <link rel="icon" type="image/png" sizes="32x32" href="images/school-logo.png">
-  <link rel="icon" type="image/png" sizes="48x48" href="images/school-logo.png">
   <link rel="icon" type="image/png" sizes="192x192" href="images/school-logo.png">
   <link rel="apple-touch-icon" href="images/school-logo.png">
   <link rel="apple-touch-icon" sizes="57x57" href="images/school-logo.png">
@@ -113,35 +113,28 @@ include_once __DIR__ . '/../includes/functions.php';
     <div class="collapse navbar-collapse" id="mainNavbar">
       <ul class="navbar-nav">
         <li class="nav-item">
-          <a class="nav-link" href="index.php">
-            <i class="fas fa-home"></i> Home
-          </a>
+          <a class="nav-link" href="index.php"><i class="fas fa-home"></i> Home</a>
         </li>
-        <li class="nav-item">
-          <a class="nav-link" href="about.php">
+        <li class="nav-item dropdown">
+          <a class="nav-link dropdown-toggle" href="#" id="aboutDropdown" role="button" data-bs-toggle="dropdown" aria-expanded="false">
             <i class="fas fa-info-circle"></i> About
           </a>
+          <ul class="dropdown-menu" aria-labelledby="aboutDropdown">
+            <li><a class="dropdown-item" href="about.php"><i class="fas fa-school"></i> About ISNM</a></li>
+            <li><a class="dropdown-item" href="history.php"><i class="fas fa-history"></i> Our History</a></li>
+          </ul>
         </li>
         <li class="nav-item">
-          <a class="nav-link" href="history.php">
-            <i class="fas fa-history"></i> History
-          </a>
+          <a class="nav-link" href="programs.php"><i class="fas fa-graduation-cap"></i> Programs</a>
         </li>
         <li class="nav-item">
-          <a class="nav-link" href="programs.php">
-            <i class="fas fa-graduation-cap"></i> Programs
-          </a>
-        </li>
-        <li class="nav-item">
-          <a class="nav-link" href="admissions.php">
-            <i class="fas fa-door-open"></i> Admissions
-          </a>
+          <a class="nav-link" href="admissions.php"><i class="fas fa-door-open"></i> Admissions</a>
         </li>
         <li class="nav-item dropdown">
           <a class="nav-link dropdown-toggle" href="#" id="exploreDropdown" role="button" data-bs-toggle="dropdown" aria-expanded="false">
             <i class="fas fa-compass"></i> Explore
           </a>
-          <ul class="dropdown-menu dropdown-menu-end" aria-labelledby="exploreDropdown">
+          <ul class="dropdown-menu" aria-labelledby="exploreDropdown">
             <li><a class="dropdown-item" href="gallery.php"><i class="fas fa-images"></i> Gallery</a></li>
             <li><a class="dropdown-item" href="events.php"><i class="fas fa-calendar-day"></i> Events</a></li>
             <li><a class="dropdown-item" href="student-life.php"><i class="fas fa-user-graduate"></i> Student Life</a></li>
@@ -153,40 +146,29 @@ include_once __DIR__ . '/../includes/functions.php';
           </ul>
         </li>
         <li class="nav-item">
-          <a class="nav-link" href="news.php">
-            <i class="fas fa-newspaper"></i> News
+          <a class="nav-link" href="news.php"><i class="fas fa-newspaper"></i> News</a>
+        </li>
+        <li class="nav-item dropdown">
+          <a class="nav-link dropdown-toggle" href="#" id="involvedDropdown" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+            <i class="fas fa-hands-helping"></i> Get Involved
           </a>
+          <ul class="dropdown-menu" aria-labelledby="involvedDropdown">
+            <li><a class="dropdown-item" href="donation.php"><i class="fas fa-hand-holding-heart"></i> Donate</a></li>
+            <li><a class="dropdown-item" href="volunteer.php"><i class="fas fa-people-carry"></i> Volunteer</a></li>
+          </ul>
         </li>
         <li class="nav-item">
-          <a class="nav-link" href="donation.php">
-            <i class="fas fa-hand-holding-heart"></i> Donate
-          </a>
-        </li>
-        <li class="nav-item">
-          <a class="nav-link" href="volunteer.php">
-            <i class="fas fa-hands-helping"></i> Volunteer
-          </a>
-        </li>
-        <li class="nav-item">
-          <a class="nav-link" href="contact.php">
-            <i class="fas fa-envelope"></i> Contact
-          </a>
+          <a class="nav-link" href="contact.php"><i class="fas fa-envelope"></i> Contact</a>
         </li>
         <li class="nav-item dropdown">
           <a class="nav-link dropdown-toggle" href="#" id="loginDropdown" role="button" data-bs-toggle="dropdown" aria-expanded="false">
             <i class="fas fa-sign-in-alt"></i> Portal
           </a>
           <ul class="dropdown-menu dropdown-menu-end" aria-labelledby="loginDropdown">
-            <li><a class="dropdown-item" href="staff-login.php">
-              <i class="fas fa-user-tie"></i> Staff Login
-            </a></li>
-            <li><a class="dropdown-item" href="student-login.php">
-              <i class="fas fa-user-graduate"></i> Student Login
-            </a></li>
+            <li><a class="dropdown-item" href="staff-login.php"><i class="fas fa-user-tie"></i> Staff Login</a></li>
+            <li><a class="dropdown-item" href="student-login.php"><i class="fas fa-user-graduate"></i> Student Login</a></li>
             <li><hr class="dropdown-divider"></li>
-            <li><a class="dropdown-item" href="application.php">
-              <i class="fas fa-edit"></i> Apply Now
-            </a></li>
+            <li><a class="dropdown-item" href="application.php"><i class="fas fa-edit"></i> Apply Now</a></li>
           </ul>
         </li>
       </ul>

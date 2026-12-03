@@ -13,7 +13,10 @@ $isAdmin = isset($_SESSION['user_id'])
 
 if (!$isAdmin) {
     http_response_code(403);
-    echo '<!DOCTYPE html><html><head><title>Access Denied</title></head><body style="font-family:sans-serif;text-align:center;padding:60px;">';
+    echo '<!DOCTYPE html><html><head>
+  <link rel="icon" type="image/png" href="images/school-logo.png">
+  <link rel="shortcut icon" type="image/png" href="images/school-logo.png">
+  <link rel="apple-touch-icon" href="images/school-logo.png"><title>Access Denied</title></head><body style="font-family:sans-serif;text-align:center;padding:60px;">';
     echo '<h1>Access Denied</h1><p>You must be logged in as System Admin or Director General to view this page.</p>';
     echo '<a href="staff-login.php" style="display:inline-block;margin-top:20px;padding:10px 24px;background:#1e40af;color:#fff;text-decoration:none;border-radius:8px;">Go to Login</a>';
     echo '</body></html>';

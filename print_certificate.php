@@ -9,7 +9,10 @@ require_once __DIR__ . '/includes/certificate_generator.php';
 session_start();
 if (!isset($_SESSION['user_id']) && !isset($_SESSION['student_id'])) {
     header('Content-Type: text/html; charset=utf-8');
-    echo '<!DOCTYPE html><html><head><style>body{font-family:sans-serif;display:flex;align-items:center;justify-content:center;height:100vh;margin:0;background:#f8fafc;color:#334155;}.error-box{text-align:center;padding:40px;background:#fff;border-radius:12px;box-shadow:0 4px 24px rgba(0,0,0,.08);max-width:480px;}.error-box h2{color:#dc2626;margin:0 0 8px;}.error-box p{color:#64748b;margin:0;}</style></head><body><div class="error-box"><h2>Authentication Required</h2><p>Please log in to access certificates.</p></div></body></html>';
+    echo '<!DOCTYPE html><html><head>
+  <link rel="icon" type="image/png" href="images/school-logo.png">
+  <link rel="shortcut icon" type="image/png" href="images/school-logo.png">
+  <link rel="apple-touch-icon" href="images/school-logo.png"><style>body{font-family:sans-serif;display:flex;align-items:center;justify-content:center;height:100vh;margin:0;background:#f8fafc;color:#334155;}.error-box{text-align:center;padding:40px;background:#fff;border-radius:12px;box-shadow:0 4px 24px rgba(0,0,0,.08);max-width:480px;}.error-box h2{color:#dc2626;margin:0 0 8px;}.error-box p{color:#64748b;margin:0;}</style></head><body><div class="error-box"><h2>Authentication Required</h2><p>Please log in to access certificates.</p></div></body></html>';
     exit;
 }
 

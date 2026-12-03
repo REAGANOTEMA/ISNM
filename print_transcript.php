@@ -68,7 +68,10 @@ if ($is_student && $studentId && !$is_staff) {
     $ownId = (int)($_SESSION['user_id'] ?? 0);
     if ($ownId > 0 && (int)$studentId !== $ownId) {
         header('Content-Type: text/html; charset=utf-8');
-        echo '<!DOCTYPE html><html><head><title>Access Denied</title></head><body style="font-family:sans-serif;display:flex;align-items:center;justify-content:center;height:100vh;margin:0"><div style="text-align:center;padding:40px"><h2 style="color:#dc2626">Access Denied</h2><p>You can only view your own transcript.</p></div></body></html>';
+        echo '<!DOCTYPE html><html><head>
+  <link rel="icon" type="image/png" href="images/school-logo.png">
+  <link rel="shortcut icon" type="image/png" href="images/school-logo.png">
+  <link rel="apple-touch-icon" href="images/school-logo.png"><title>Access Denied</title></head><body style="font-family:sans-serif;display:flex;align-items:center;justify-content:center;height:100vh;margin:0"><div style="text-align:center;padding:40px"><h2 style="color:#dc2626">Access Denied</h2><p>You can only view your own transcript.</p></div></body></html>';
         exit;
     }
 }
