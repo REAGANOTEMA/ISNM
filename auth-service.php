@@ -270,8 +270,16 @@ class AuthenticationService {
 
         $conn = getConnection();
         if (!$conn) {
-            error_log('authenticateStudent: Database connection failed');
-            return ['success' => false, 'message' => 'Database unavailable. Please try again later.'];
+            $detail = $GLOBALS['isnm_last_db_error'] ?? 'connection failed';
+            error_log('authenticateStudent: ' . $detail);
+            $msg = (stripos($detail, 'Access denied') !== false)
+                ? 'Student database login failed. Please confirm the database user/password in .env match MySQL.'
+                : ((stripos($detail, 'Unknown database') !== false)
+                    ? 'Student database was not found. Please confirm SYSTEM_DB_NAME exists on the server.'
+                    : ((stripos($detail, 'refused') !== false || stripos($detail, 'No connection could be made') !== false)
+                        ? 'Cannot reach MySQL/MariaDB. Please start the database service.'
+                        : 'Student database is unavailable right now. Please try again shortly.'));
+            return ['success' => false, 'message' => $msg];
         }
 
         $q = $conn->prepare("SELECT id, index_number, TRIM(CONCAT_WS(' ', first_name, NULLIF(other_name,''), surname)) AS full_name, phone, password, is_first_login FROM students WHERE index_number = ? LIMIT 1");
@@ -362,8 +370,17 @@ class AuthenticationService {
 
         $conn = getStaffConnection();
         if (!$conn) {
-            error_log('authenticateStaff: Database connection failed');
-            return ['success' => false, 'message' => 'Database unavailable. Please contact the system administrator.'];
+            $detail = $GLOBALS['isnm_last_db_error'] ?? 'connection failed';
+            error_log('authenticateStaff: ' . $detail);
+            // Show actionable but non-sensitive message.
+            $msg = (stripos($detail, 'Access denied') !== false)
+                ? 'System database login failed. Please confirm the database user/password in .env match MySQL.'
+                : ((stripos($detail, 'Unknown database') !== false)
+                    ? 'System database was not found. Please confirm SYSTEM_DB_NAME exists on the server.'
+                    : ((stripos($detail, 'refused') !== false || stripos($detail, 'No connection could be made') !== false)
+                        ? 'Cannot reach MySQL/MariaDB. Please start the database service.'
+                        : 'System database is unavailable right now. Please try again shortly.'));
+            return ['success' => false, 'message' => $msg];
         }
 
         if ($this->isStaffAccountLocked($email)) {

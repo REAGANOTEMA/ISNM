@@ -43,37 +43,15 @@ if (empty($_SESSION['csrf_token'])) {
     $_SESSION['csrf_token'] = bin2hex(random_bytes(32));
 }
 
-// Verify critical database connections are available (only for the specific flow being used)
+// Preflight DB connections (non-blocking): warm up connection; actual handlers report errors gracefully.
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $action = $_POST['action'] ?? '';
     $isStudentAction = in_array($action, ['student_login', 'student_set_password', 'check_student'], true);
     $isStaffAction = in_array($action, ['login', 'create_staff', 'create_student', 'change_password', 'forgot_password'], true);
-
-    $students_conn = $isStudentAction ? @getStudentsConnection() : null;
-    $staff_conn = ($isStaffAction || $action === '') ? @getStaffConnection() : null;
-
-    // If required DB is unavailable, return user to login with a clear message (no dead-end error page).
-    if ($isStudentAction && !$students_conn) {
-        $_SESSION['error'] = 'Unable to connect to the student database right now. Please try again shortly.';
-        header('Location: student-login.php');
-        exit();
-    }
-    if ($isStaffAction && !$staff_conn) {
-        $_SESSION['error'] = 'Unable to connect to the system database right now. Please try again shortly.';
-        header('Location: staff-login.php');
-        exit();
-    }
-    if (!$isStudentAction && !$isStaffAction && !@getStaffConnection()) {
-        $_SESSION['error'] = 'Unable to connect to the system database right now. Please try again shortly.';
-        header('Location: staff-login.php');
-        exit();
-    }
+    if ($isStudentAction) { @getStudentsConnection(); }
+    if ($isStaffAction || (!$isStudentAction && !$isStaffAction)) { @getStaffConnection(); }
 } elseif (($_GET['action'] ?? '') === 'check_student') {
-    if (!@getStudentsConnection()) {
-        header('Content-Type: application/json');
-        echo json_encode(['exists' => false, 'has_password' => false, 'error' => 'Database unavailable']);
-        exit();
-    }
+    @getStudentsConnection();
 }
 
 $auth_service = new AuthenticationService();

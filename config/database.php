@@ -254,8 +254,12 @@ if (!function_exists('isnm_mysqli_connect')) {
         }
 
         error_reporting($oldLevel);
-        $msg = $label . ' DB Error: no connection could be established';
-        error_log($msg);
+        $detail = '';
+        // Capture last mysqli connect error safely (no credentials).
+        $lastErr = mysqli_connect_error();
+        if ($lastErr) { $detail = ' (' . preg_replace('/\s+/', ' ', substr((string)$lastErr, 0, 160)) . ')'; }
+        $msg = $label . ' DB Error: no connection could be established' . $detail;
+        error_log($msg . ' [host=' . $host . ' port=' . $port . ' db=' . $db . ' user=' . $user . ']');
         $GLOBALS['isnm_last_db_error'] = $msg;
         return null;
     }
