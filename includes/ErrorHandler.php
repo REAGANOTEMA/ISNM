@@ -3,7 +3,7 @@
  * Centralized Error Handler for ISNM ERP.
  * Replaces scattered error_reporting(0) with unified logging.
  */
-if (class_exists('ErrorHandler', false)) return;
+if (!class_exists('ErrorHandler', false)):
 
 class ErrorHandler {
     private static bool $registered = false;
@@ -105,3 +105,4 @@ class ErrorHandler {
         return 'Unknown';
     }
 }
+endif;

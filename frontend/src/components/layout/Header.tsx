@@ -1,0 +1,270 @@
+import { useEffect, useState, type ReactNode } from 'react';
+import { Link } from 'react-router-dom';
+import {
+  ChevronDown,
+  Menu,
+  X,
+  Phone,
+  Mail,
+  MapPin,
+  GraduationCap,
+  LogIn,
+  UserRound,
+  ArrowRight,
+  Facebook,
+  Instagram,
+  Linkedin,
+  Twitter,
+} from 'lucide-react';
+import { Container } from '@/components/common/Container';
+import { Button } from '@/components/common/Button';
+import { media, phpUrl } from '@/utils/media';
+
+type NavChild = { label: string; href: string };
+type NavItem = { label: string; href?: string; children?: NavChild[] };
+
+const NAV: NavItem[] = [
+  { label: 'Home', href: '/' },
+  {
+    label: 'About',
+    children: [
+      { label: 'About ISNM', href: '/about' },
+      { label: 'Our History', href: '/history' },
+      { label: 'Organogram', href: phpUrl('organogram.php') },
+    ],
+  },
+  { label: 'Programs', href: '/programs' },
+  { label: 'Admissions', href: '/admissions' },
+  {
+    label: 'Explore',
+    children: [
+      { label: 'Gallery', href: '/gallery' },
+      { label: 'Events', href: '/events' },
+      { label: 'Student Life', href: '/student-life' },
+      { label: 'Facilities', href: '/facilities' },
+      { label: 'Clinical Training', href: '/clinical-training' },
+      { label: 'Partnerships', href: '/partnerships' },
+      { label: 'Resources', href: '/resources' },
+    ],
+  },
+  { label: 'News', href: '/news' },
+  {
+    label: 'Get Involved',
+    children: [
+      { label: 'Donate', href: '/donate' },
+      { label: 'Volunteer', href: '/volunteer' },
+    ],
+  },
+  { label: 'Contact', href: '/contact' },
+];
+
+/** Legacy PHP/absolute URLs open directly; app routes go through the router. */
+const isAppRoute = (href: string): boolean =>
+  href.startsWith('/') && !href.startsWith('/ISNM/') && !/^https?:/i.test(href);
+
+function RouteLink({
+  href,
+  className,
+  children,
+  onClick,
+  role,
+}: {
+  href: string;
+  className?: string;
+  children: ReactNode;
+  onClick?: () => void;
+  role?: string;
+}) {
+  if (isAppRoute(href)) {
+    return (
+      <Link to={href} className={className} onClick={onClick} role={role}>
+        {children}
+      </Link>
+    );
+  }
+  return (
+    <a href={href} className={className} onClick={onClick} role={role}>
+      {children}
+    </a>
+  );
+}
+
+function NavLink({ item, onNavigate }: { item: NavItem; onNavigate?: () => void }) {
+  if (item.children) {
+    return (
+      <div className="nav-item has-menu">
+        <button type="button" className="nav-link" aria-haspopup="true">
+          {item.label}
+          <ChevronDown size={15} aria-hidden="true" />
+        </button>
+        <div className="nav-menu" role="menu">
+          {item.children.map((child) => (
+            <RouteLink key={child.href} href={child.href} role="menuitem" className="nav-menu__link" onClick={onNavigate}>
+              {child.label}
+            </RouteLink>
+          ))}
+        </div>
+      </div>
+    );
+  }
+
+  return (
+    <RouteLink href={item.href ?? '/'} className="nav-link" onClick={onNavigate}>
+      {item.label}
+    </RouteLink>
+  );
+}
+
+export function Header() {
+  const [mobileOpen, setMobileOpen] = useState(false);
+  const [scrolled, setScrolled] = useState(false);
+
+  useEffect(() => {
+    const onScroll = () => setScrolled(window.scrollY > 12);
+    onScroll();
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => window.removeEventListener('scroll', onScroll);
+  }, []);
+
+  useEffect(() => {
+    document.body.style.overflow = mobileOpen ? 'hidden' : '';
+    return () => {
+      document.body.style.overflow = '';
+    };
+  }, [mobileOpen]);
+
+  useEffect(() => {
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') setMobileOpen(false);
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, []);
+
+  const close = () => setMobileOpen(false);
+
+  return (
+    <header className="site-header">
+      <div className="topbar">
+        <Container className="topbar__inner">
+          <p className="topbar__motto">
+            <GraduationCap size={15} aria-hidden="true" />
+            Chosen to Serve, Based on a disciplined mind for health action
+          </p>
+          <div className="topbar__contact">
+            <a href="tel:+256782990403">
+              <Phone size={14} aria-hidden="true" /> 0782 990 403
+            </a>
+            <a href="mailto:iganganursingschool@gmail.com">
+              <Mail size={14} aria-hidden="true" /> iganganursingschool@gmail.com
+            </a>
+            <span>
+              <MapPin size={14} aria-hidden="true" /> Iganga, Uganda
+            </span>
+          </div>
+        </Container>
+      </div>
+
+      <div className="masthead">
+        <Container className="masthead__inner">
+          <Link to="/" className="brand" aria-label="ISNM homepage">
+            <img className="brand__logo" src={media('images/school-logo.png')} alt="ISNM logo" width={64} height={64} />
+            <span className="brand__text">
+              <span className="brand__name">Iganga School of Nursing <em>&amp;</em> Midwifery</span>
+              <span className="brand__tagline">Registered with the Ministry of Education &amp; Sports and Uganda Nurses and Midwives Council</span>
+            </span>
+          </Link>
+
+          <div className="masthead__actions">
+            <Button href={phpUrl('application.php')} variant="gold" icon={<ArrowRight size={16} />} className="hide-sm">
+              Apply Now
+            </Button>
+            <button
+              type="button"
+              className="menu-toggle"
+              aria-label={mobileOpen ? 'Close menu' : 'Open menu'}
+              aria-expanded={mobileOpen}
+              onClick={() => setMobileOpen((value) => !value)}
+            >
+              {mobileOpen ? <X size={26} /> : <Menu size={26} />}
+            </button>
+          </div>
+        </Container>
+      </div>
+
+      <nav className={`mainnav${scrolled ? ' is-scrolled' : ''}`} aria-label="Primary">
+        <Container className="mainnav__inner">
+          <div className="mainnav__links">
+            {NAV.map((item) => (
+              <NavLink key={item.label} item={item} />
+            ))}
+          </div>
+          <div className="mainnav__portals">
+            <a href={phpUrl('staff-login.php')} className="nav-portal">
+              <LogIn size={15} aria-hidden="true" /> Staff
+            </a>
+            <a href={phpUrl('student-login.php')} className="nav-portal">
+              <UserRound size={15} aria-hidden="true" /> Student
+            </a>
+          </div>
+        </Container>
+      </nav>
+
+      <div className={`mobile-drawer${mobileOpen ? ' is-open' : ''}`} aria-hidden={!mobileOpen}>
+        <div className="mobile-drawer__panel" role="dialog" aria-modal="true" aria-label="Site menu">
+          <div className="mobile-drawer__head">
+            <img src={media('images/school-logo.png')} alt="ISNM logo" width={48} height={48} />
+            <button type="button" className="menu-toggle" aria-label="Close menu" onClick={close}>
+              <X size={24} />
+            </button>
+          </div>
+
+          <nav className="mobile-drawer__nav" aria-label="Mobile primary">
+            {NAV.map((item) => (
+              <div key={item.label} className="mobile-group">
+                {item.children ? (
+                  <>
+                    <p className="mobile-group__label">{item.label}</p>
+                    {item.children.map((child) => (
+                      <RouteLink key={child.href} href={child.href} onClick={close}>
+                        {child.label}
+                      </RouteLink>
+                    ))}
+                  </>
+                ) : (
+                  <RouteLink href={item.href ?? '/'} onClick={close} className="mobile-group__top">
+                    {item.label}
+                  </RouteLink>
+                )}
+              </div>
+            ))}
+          </nav>
+
+          <div className="mobile-drawer__cta">
+            <Button href={phpUrl('application.php')} variant="gold" icon={<ArrowRight size={16} />} onClick={close}>
+              Apply Now
+            </Button>
+            <Button href={phpUrl('staff-login.php')} variant="outline" icon={<LogIn size={16} />} onClick={close}>
+              Staff Login
+            </Button>
+            <Button href={phpUrl('student-login.php')} variant="outline" icon={<UserRound size={16} />} onClick={close}>
+              Student Login
+            </Button>
+          </div>
+
+          <div className="mobile-drawer__contact">
+            <a href="tel:+256782990403"><Phone size={15} /> 0782 990 403</a>
+            <a href="mailto:iganganursingschool@gmail.com"><Mail size={15} /> Email admissions</a>
+            <div className="mobile-drawer__social">
+              <a href="https://www.facebook.com/igangaschoolofnursing" target="_blank" rel="noopener noreferrer" aria-label="Facebook"><Facebook size={18} /></a>
+              <a href="https://twitter.com/iganganursing" target="_blank" rel="noopener noreferrer" aria-label="Twitter"><Twitter size={18} /></a>
+              <a href="https://www.instagram.com/igangaschoolofnursing" target="_blank" rel="noopener noreferrer" aria-label="Instagram"><Instagram size={18} /></a>
+              <a href="https://www.linkedin.com/company/igangaschoolofnursing" target="_blank" rel="noopener noreferrer" aria-label="LinkedIn"><Linkedin size={18} /></a>
+            </div>
+          </div>
+        </div>
+        <button type="button" className="mobile-drawer__scrim" aria-label="Close menu" onClick={close} tabIndex={-1} />
+      </div>
+    </header>
+  );
+}

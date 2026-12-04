@@ -4,7 +4,7 @@
  * Provides comprehensive error reporting and database diagnostics
  */
 
-if (class_exists('ErrorHandler', false)) return;
+if (!class_exists('ErrorHandler', false)):
 
 require_once __DIR__ . '/../config/database.php';
 
@@ -309,7 +309,10 @@ class ErrorHandler {
         exit;
     }
 }
+endif;
 
 // Initialize error handler
-ErrorHandler::initialize();
+if (method_exists('ErrorHandler', 'initialize')) {
+    ErrorHandler::initialize();
+}
 ?>

@@ -1,4 +1,4 @@
-﻿<?php
+<?php
 /**
  * Universal student lookup Ã¢â‚¬â€ searches igangaschool_system
  * and falls back to Excel data files in students_data/

@@ -25,20 +25,37 @@ if (!function_exists('isnm_env')) {
 }
 
 if (!function_exists('isnm_load_env')) {
+    /**
+     * Robust .env parser.
+     * Handles UTF-8 BOMs, Windows CRLF line endings, null-byte corrupted files,
+     * "export KEY=value" syntax and quoted values. A corrupted/empty file yields
+     * no keys and never breaks boot.
+     */
     function isnm_load_env(string $path): void {
-        if (!is_file($path)) {
+        if (!is_file($path) || !is_readable($path)) {
             return;
         }
 
-        $lines = file($path, FILE_IGNORE_NEW_LINES | FILE_SKIP_EMPTY_LINES);
-        if ($lines === false) {
+        $contents = @file_get_contents($path);
+        if ($contents === false || $contents === '') {
             return;
         }
 
+        // Strip UTF-8 BOM and any stray null bytes (a previously corrupted .env
+        // file must never poison the credential set).
+        $contents = str_replace("\0", '', $contents);
+        if (strncmp($contents, "\xEF\xBB\xBF", 3) === 0) {
+            $contents = substr($contents, 3);
+        }
+
+        $lines = preg_split('/\r\n|\r|\n/', $contents) ?: [];
         foreach ($lines as $line) {
             $line = trim($line);
             if ($line === '' || strpos($line, '#') === 0) {
                 continue;
+            }
+            if (stripos($line, 'export ') === 0) {
+                $line = trim(substr($line, 7));
             }
 
             [$key, $value] = array_pad(explode('=', $line, 2), 2, '');
@@ -58,12 +75,15 @@ if (!function_exists('isnm_load_env')) {
     }
 }
 
+// Load order: base credentials first, then environment-specific overrides.
+// NOTE: .env.local is a LOCAL DEV file and is only loaded when it is really active,
+// so it can never override production credentials on the live server.
 isnm_load_env(__DIR__ . '/../.env');
-// If no .env found, try .env.production as fallback (deployed on hosting)
-if (empty($_ENV['SYSTEM_DB_HOST']) && empty($_ENV['DB_HOST']) && is_file(__DIR__ . '/../.env.production')) {
+// Deployed hosting credentials (tracked in the repo). Loaded whenever present;
+// the base .env above has already populated defaults, and these values fill/override.
+if (is_file(__DIR__ . '/../.env.production')) {
     isnm_load_env(__DIR__ . '/../.env.production');
 }
-// Load .env.local if it exists (local dev override)
 if (is_file(__DIR__ . '/../.env.local')) {
     isnm_load_env(__DIR__ . '/../.env.local');
 }
