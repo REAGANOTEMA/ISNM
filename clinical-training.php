@@ -1,4 +1,4 @@
-﻿<?php /* FRONTEND-SPA-REDIRECT: legacy PHP frontend preserved below; public users go to React SPA. */
+<?php /* FRONTEND-SPA-REDIRECT: legacy PHP frontend preserved below; public users go to React SPA. */
 if (!isset($_GET['legacy'])) {
     $script = str_replace('\\','/', $_SERVER['SCRIPT_NAME'] ?? '/index.php');
     $base = rtrim(str_replace('\\','/', dirname($script)), '/');

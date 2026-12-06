@@ -5,8 +5,9 @@
  */
 session_start();
 if ((isset($_SESSION['student_id']) || isset($_SESSION['type'])) && ($_SESSION['type'] ?? '') === 'student') {
-    header('Location: dashboards/student-portal.php');
+    header('Location: dashboards/student.php');
 } else {
     header('Location: student-login.php');
 }
 exit;
+

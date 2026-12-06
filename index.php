@@ -1,4 +1,4 @@
-﻿<?php
+<?php
 // Frontend entry: redirect to the React + TypeScript SPA (built in /app).
 // PHP remains the backend (API/endpoints). This removes the legacy PHP frontend.
 $script = str_replace('\\', '/', $_SERVER['SCRIPT_NAME'] ?? '/index.php');
