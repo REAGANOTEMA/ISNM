@@ -23,7 +23,7 @@ class Api_Public {
             $website = getWebsiteConnection();
 
             Response::success([
-                'stats' => $this->stats($system),
+                'stats' => $this->stats($system, $website),
                 'news' => $this->news($website, $system),
                 'events' => $this->events($website),
                 'testimonials' => $this->testimonials($website),
@@ -341,33 +341,31 @@ class Api_Public {
         }
     }
 
-    private function stats($system): array {
+    private function stats($system, $website = null): array {
         $stats = [
             'students' => 162,
             'staff' => 33,
-            'programs' => 4,
+            'programs' => 6,
             'practicum' => 6,
             'years' => 15,
             'graduates' => 3000,
         ];
 
-        if (!$system instanceof mysqli) {
-            return $stats;
+        if ($system instanceof mysqli) {
+            $students = $this->count($system, "SELECT COUNT(*) AS c FROM students WHERE status IN ('Active','active','enrolled','Enrolled')");
+            if ($students > 0) {
+                $stats['students'] = $students;
+            }
+
+            $staff = $this->count($system, "SELECT COUNT(*) AS c FROM staff WHERE status = 'Active'");
+            if ($staff > 0) {
+                $stats['staff'] = $staff;
+            }
         }
 
-        $students = $this->count($system, "SELECT COUNT(*) AS c FROM students WHERE status IN ('Active','active','enrolled','Enrolled')");
-        if ($students > 0) {
-            $stats['students'] = $students;
-        }
-
-        $staff = $this->count($system, "SELECT COUNT(*) AS c FROM staff WHERE status = 'Active'");
-        if ($staff > 0) {
-            $stats['staff'] = $staff;
-        }
-
-        $hasActive = @$system->query("SHOW COLUMNS FROM academic_programs LIKE 'is_active'");
-        if ($hasActive && $hasActive->num_rows > 0) {
-            $programs = $this->count($system, "SELECT COUNT(*) AS c FROM academic_programs WHERE is_active = 1");
+        // The public catalogue is the authoritative list of offered programmes.
+        if ($website instanceof mysqli) {
+            $programs = $this->count($website, "SELECT COUNT(DISTINCT program_code) AS c FROM programs WHERE is_active = 1");
             if ($programs > 0) {
                 $stats['programs'] = $programs;
             }

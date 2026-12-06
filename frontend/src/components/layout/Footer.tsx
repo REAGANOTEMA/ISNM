@@ -30,8 +30,8 @@ const EXPLORE = [
 
 const PORTALS = [
   { label: 'Apply Now', href: phpUrl('application.php') },
-  { label: 'Staff Login', href: phpUrl('staff-login.php') },
-  { label: 'Student Login', href: phpUrl('student-login.php') },
+  { label: 'Staff Login', href: '/login?type=staff' },
+  { label: 'Student Login', href: '/login?type=student' },
   { label: 'Donate', href: '/donate' },
   { label: 'Volunteer', href: '/volunteer' },
   { label: 'Contact', href: '/contact' },
@@ -46,7 +46,7 @@ export function Footer() {
       <div className="site-footer__stripe" aria-hidden="true" />
       <Container className="site-footer__grid">
         <div className="site-footer__brand">
-          <img src={media('images/school-logo.png')} alt="ISNM logo" width={72} height={72} className="site-footer__logo" />
+          <img src={media('images/school-logo-clean.png')} alt="ISNM logo" width={72} height={72} className="site-footer__logo" />
           <h2>Iganga School of Nursing &amp; Midwifery</h2>
           <p className="site-footer__motto">â€œChosen to Serveâ€ â€” a disciplined mind for health action.</p>
           <ul className="site-footer__contact">

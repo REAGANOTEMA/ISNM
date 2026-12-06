@@ -7,16 +7,8 @@ import { PageHero } from '@/components/pages/PageHero';
 import { FeatureCard } from '@/components/pages/FeatureCard';
 import { CtaBand } from '@/components/pages/CtaBand';
 import { usePrograms } from '@/hooks/useSiteData';
+import { FALLBACK_PROGRAMS, PROGRAM_BLURBS } from '@/data/programs';
 import { asset, phpUrl } from '@/utils/media';
-
-const BLURBS: Record<string, string> = {
-  CNN: 'Build the clinical foundations of professional nursing practice through rigorous theory, simulation and supervised ward experience.',
-  CNM: 'Develop the skills to support mothers and newborns through pregnancy, delivery and postnatal care in partner hospitals.',
-  DNM: 'An advanced pathway for enrolled nurses to earn a diploma and take on greater clinical and leadership responsibility.',
-  DMM: 'An advanced pathway for enrolled midwives to strengthen practice and progress to diploma-level qualification.',
-  DNE: 'Prepare to teach and mentor the next generation of nurses through a diploma in nursing education.',
-  BNM: 'A degree-level nursing programme combining advanced clinical practice, research and professional leadership.',
-};
 
 const SITES = [
   { name: 'Iganga Hospital', detail: 'Government hospital · 3km from school · 200 bed capacity' },
@@ -46,8 +38,8 @@ const ugx = (value: number | null): string =>
     : new Intl.NumberFormat('en-UG', { style: 'currency', currency: 'UGX', maximumFractionDigits: 0 }).format(value);
 
 export default function ProgramsPage() {
-  const { data, isLoading, isError } = usePrograms();
-  const programmes = data ?? [];
+  const { data, isLoading } = usePrograms();
+  const programmes = data && data.length > 0 ? data : isLoading ? [] : FALLBACK_PROGRAMS;
 
   return (
     <>
@@ -71,12 +63,6 @@ export default function ProgramsPage() {
             title="Choose the pathway that fits your calling"
             subtitle="Our catalogue is loaded live from the school’s academic records so the information you see reflects the current offering."
           />
-
-          {isError ? (
-            <p className="data-notice" role="status">
-              Programme data is temporarily unavailable. Please try again shortly or contact admissions.
-            </p>
-          ) : null}
 
           <div className="program-grid">
             {isLoading
@@ -102,7 +88,7 @@ export default function ProgramsPage() {
                         </span>
                       </p>
                       <p className="program-card__body" style={{ color: 'var(--ink-500)', lineHeight: 1.65 }}>
-                        {BLURBS[programme.code] ?? 'A healthcare programme designed to develop competent, compassionate professionals.'}
+                        {PROGRAM_BLURBS[programme.code] ?? 'A healthcare programme designed to develop competent, compassionate professionals.'}
                       </p>
                       <div className="program-card__actions">
                         <Button href={phpUrl('application.php')} variant="navy" size="sm" icon={<ArrowRight size={14} />}>

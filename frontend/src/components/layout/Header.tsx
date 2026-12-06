@@ -168,7 +168,7 @@ export function Header() {
       <div className="masthead">
         <Container className="masthead__inner">
           <Link to="/" className="brand" aria-label="ISNM homepage">
-            <img className="brand__logo" src={media('images/school-logo.png')} alt="ISNM logo" width={64} height={64} />
+            <img className="brand__logo" src={media('images/school-logo-clean.png')} alt="ISNM logo" width={64} height={64} />
             <span className="brand__text">
               <span className="brand__name">Iganga School of Nursing <em>&amp;</em> Midwifery</span>
               <span className="brand__tagline">Registered with the Ministry of Education &amp; Sports and Uganda Nurses and Midwives Council</span>
@@ -200,12 +200,12 @@ export function Header() {
             ))}
           </div>
           <div className="mainnav__portals">
-            <a href={phpUrl('staff-login.php')} className="nav-portal">
+            <Link to="/login?type=staff" className="nav-portal">
               <LogIn size={15} aria-hidden="true" /> Staff
-            </a>
-            <a href={phpUrl('student-login.php')} className="nav-portal">
+            </Link>
+            <Link to="/login?type=student" className="nav-portal">
               <UserRound size={15} aria-hidden="true" /> Student
-            </a>
+            </Link>
           </div>
         </Container>
       </nav>
@@ -213,7 +213,7 @@ export function Header() {
       <div className={`mobile-drawer${mobileOpen ? ' is-open' : ''}`} aria-hidden={!mobileOpen}>
         <div className="mobile-drawer__panel" role="dialog" aria-modal="true" aria-label="Site menu">
           <div className="mobile-drawer__head">
-            <img src={media('images/school-logo.png')} alt="ISNM logo" width={48} height={48} />
+            <img src={media('images/school-logo-clean.png')} alt="ISNM logo" width={48} height={48} />
             <button type="button" className="menu-toggle" aria-label="Close menu" onClick={close}>
               <X size={24} />
             </button>
@@ -244,10 +244,10 @@ export function Header() {
             <Button href={phpUrl('application.php')} variant="gold" icon={<ArrowRight size={16} />} onClick={close}>
               Apply Now
             </Button>
-            <Button href={phpUrl('staff-login.php')} variant="outline" icon={<LogIn size={16} />} onClick={close}>
+            <Button to="/login?type=staff" variant="outline" icon={<LogIn size={16} />} onClick={close}>
               Staff Login
             </Button>
-            <Button href={phpUrl('student-login.php')} variant="outline" icon={<UserRound size={16} />} onClick={close}>
+            <Button to="/login?type=student" variant="outline" icon={<UserRound size={16} />} onClick={close}>
               Student Login
             </Button>
           </div>

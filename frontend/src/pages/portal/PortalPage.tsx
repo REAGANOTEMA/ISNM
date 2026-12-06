@@ -12,13 +12,15 @@ const PORTALS = [
     icon: GraduationCap,
     title: 'Student Portal',
     text: 'Access your student account, academic records, fees information and school communications.',
-    href: phpUrl('student-login.php'),
+    to: '/login?type=student',
+    href: undefined,
     label: 'Student login',
   },
   {
     icon: BookOpen,
     title: 'Student Library Portal',
     text: 'Sign in to the library portal for learning and reference resources.',
+    to: undefined,
     href: phpUrl('student-library-portal.php'),
     label: 'Library login',
   },
@@ -26,14 +28,16 @@ const PORTALS = [
     icon: Users,
     title: 'Staff Portal',
     text: 'Staff and faculty access to administrative tools, records and internal systems.',
-    href: phpUrl('staff-login.php'),
+    to: '/login?type=staff',
+    href: undefined,
     label: 'Staff login',
   },
   {
     icon: LayoutDashboard,
     title: 'School Management System',
     text: 'Secure administrative dashboard for authorised management and records operations.',
-    href: phpUrl('dashboards/login.php'),
+    to: '/login?type=staff',
+    href: undefined,
     label: 'Management login',
   },
 ];
@@ -61,7 +65,7 @@ export default function PortalPage() {
                     <span className="feature-card__icon"><Icon size={22} /></span>
                     <h3 className="feature-card__title">{portal.title}</h3>
                     <p className="feature-card__body">{portal.text}</p>
-                    <Button href={portal.href} variant="navy" icon={<Lock size={15} />}>
+                    <Button to={portal.to} href={portal.href} variant="navy" icon={<Lock size={15} />}>
                       {portal.label}
                     </Button>
                   </article>

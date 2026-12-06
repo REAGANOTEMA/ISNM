@@ -252,7 +252,7 @@ if ($isnmAppEnv !== 'production' && is_file(__DIR__ . '/../.env.local')) {
 if (!defined('APP_BASE_PATH')) {
     $scriptName = $_SERVER['SCRIPT_NAME'] ?? '/';
     $scriptDir  = dirname($scriptName);
-    $upDirs     = ['dashboards','includes','config','sql','views','logs','students_data'];
+    $upDirs     = ['dashboards','includes','config','sql','views','logs','students_data','api','app','assets','cms','controllers','models','handlers'];
     while (in_array(basename($scriptDir), $upDirs, true) && $scriptDir !== '/') {
         $scriptDir = dirname($scriptDir);
     }

@@ -115,7 +115,11 @@ export function UpdatesSection({ events, news, loading }: UpdatesSectionProps) {
                 <Reveal key={`${item.source}-${item.id}`} delay={position * 80}>
                   <a
                     className="news-card"
-                    href={phpUrl(`news.php?view=single&slug=${encodeURIComponent(item.slug ?? '')}`)}
+                    href={phpUrl(
+                      item.slug
+                        ? `news.php?view=single&slug=${encodeURIComponent(item.slug)}`
+                        : 'news.php',
+                    )}
                   >
                     <span className="news-card__media">
                       {item.featuredImage ? (
@@ -136,7 +140,7 @@ export function UpdatesSection({ events, news, loading }: UpdatesSectionProps) {
           ) : (
             <div className="empty-panel">
               <Newspaper size={24} aria-hidden="true" />
-              <p>No news articles have been published yet. Announcements will appear here as soon as they are published.</p>
+              <p>Newsroom highlights and official announcements are published here throughout the term.</p>
               <a href={phpUrl('news.php')}>Visit the newsroom</a>
             </div>
           )}

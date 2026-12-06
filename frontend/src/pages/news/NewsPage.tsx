@@ -68,7 +68,7 @@ export default function NewsPage() {
           ) : feed.length === 0 ? (
             <div className="empty-state">
               <Megaphone size={28} style={{ margin: '0 auto 12px', color: 'var(--gold-700)' }} />
-              <p>No news has been published yet. Please check back soon or follow us on social media.</p>
+              <p>News, announcements and event highlights are published here throughout the academic year.</p>
             </div>
           ) : (
             <div className="card-grid">

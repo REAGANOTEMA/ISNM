@@ -276,6 +276,9 @@ class EnterpriseAuth {
         $_SESSION['role'] = $user['role_name'] ?? $user['role'] ?? 'staff';
         $_SESSION['full_name'] = $user['full_name'] ?? $user['name'] ?? 'User';
         $_SESSION['email'] = $user['email'] ?? '';
+        $_SESSION['phone'] = $user['phone'] ?? '';
+        $_SESSION['position'] = $user['position'] ?? '';
+        $_SESSION['department'] = $user['department'] ?? '';
         $_SESSION['logged_in'] = true;
         $_SESSION['login_time'] = time();
         $_SESSION['last_activity'] = time();

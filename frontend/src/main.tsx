@@ -8,6 +8,7 @@ import './styles/tokens.css';
 import './styles/global.css';
 import './styles/home.css';
 import './styles/pages.css';
+import './styles/dashboard.css';
 
 const queryClient = new QueryClient({
   defaultOptions: {
@@ -34,7 +35,7 @@ function detectBasename(): string {
     '/about', '/history', '/programs', '/admissions', '/news', '/events',
     '/gallery', '/facilities', '/student-life', '/clinical-training',
     '/partnerships', '/resources', '/contact', '/donate', '/volunteer',
-    '/portal', '/organogram', '/systems',
+    '/portal', '/organogram', '/systems', '/login', '/dashboard',
   ];
   for (const r of routes) {
     const idx = path.toLowerCase().indexOf(r);
@@ -61,3 +62,14 @@ ReactDOM.createRoot(document.getElementById('root') as HTMLElement).render(
     </ErrorBoundary>
   </React.StrictMode>,
 );
+
+// Progressive Web App: register the service worker for installability and
+// offline resilience in production builds only.
+if ('serviceWorker' in navigator && import.meta.env.PROD) {
+  window.addEventListener('load', () => {
+    const swUrl = new URL('sw.js', document.baseURI).toString();
+    navigator.serviceWorker.register(swUrl).catch(() => {
+      /* Service worker is an enhancement; ignore registration failures. */
+    });
+  });
+}
