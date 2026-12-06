@@ -1,3 +1,13 @@
+﻿<?php /* FRONTEND-SPA-REDIRECT: legacy PHP frontend preserved below; public users go to React SPA. */
+if (!isset($_GET['legacy'])) {
+    $script = str_replace('\\','/', $_SERVER['SCRIPT_NAME'] ?? '/index.php');
+    $base = rtrim(str_replace('\\','/', dirname($script)), '/');
+    $app = ($base === '' || $base === '.') ? '/app/' : $base . '/app/';
+    $target = rtrim($app,'/') . '/contact-hr';
+    header('Location: ' . $target, true, 302);
+    exit;
+}
+?>
 <?php $pageTitle = 'Contact Human Resources'; include_once 'shared/_header.php'; ?>
 <style>
 .dept-contact { max-width: 800px; margin: 40px auto; padding: 0 20px; }
@@ -36,10 +46,11 @@
 <div class="dept-details">
 <h4><i class="fas fa-info-circle me-2"></i>About Human Resources</h4>
 <p><i class="fas fa-check-circle me-2"></i> We handle staff recruitment, employment verification, payroll inquiries, and HR policies.</p>
-<p><i class="fab fa-whatsapp me-2"></i> WhatsApp (Airtel): <strong>+256 730 314 979</strong> — WhatsApp only. Call (MTN): <strong>+256 772 514 889</strong>.</p>
+<p><i class="fab fa-whatsapp me-2"></i> WhatsApp (Airtel): <strong>+256 730 314 979</strong> â€” WhatsApp only. Call (MTN): <strong>+256 772 514 889</strong>.</p>
 <p><i class="fas fa-clock me-2"></i> Office Hours: Mon-Fri, 8:00 AM - 5:00 PM</p>
 <p><i class="fas fa-map-marker-alt me-2"></i> Located at Administration Block, ISNM Main Campus</p>
 </div>
 </div>
 </div>
 <?php include_once 'shared/_footer.php'; ?>
+

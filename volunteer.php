@@ -1,3 +1,13 @@
+﻿<?php /* FRONTEND-SPA-REDIRECT: legacy PHP frontend preserved below; public users go to React SPA. */
+if (!isset($_GET['legacy'])) {
+    $script = str_replace('\\','/', $_SERVER['SCRIPT_NAME'] ?? '/index.php');
+    $base = rtrim(str_replace('\\','/', dirname($script)), '/');
+    $app = ($base === '' || $base === '.') ? '/app/' : $base . '/app/';
+    $target = rtrim($app,'/') . '/volunteer';
+    header('Location: ' . $target, true, 302);
+    exit;
+}
+?>
 <?php
 if (session_status() === PHP_SESSION_NONE) session_start();
 if (empty($_SESSION['csrf_token'])) $_SESSION['csrf_token'] = bin2hex(random_bytes(32));

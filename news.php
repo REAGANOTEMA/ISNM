@@ -1,3 +1,13 @@
+﻿<?php /* FRONTEND-SPA-REDIRECT: legacy PHP frontend preserved below; public users go to React SPA. */
+if (!isset($_GET['legacy'])) {
+    $script = str_replace('\\','/', $_SERVER['SCRIPT_NAME'] ?? '/index.php');
+    $base = rtrim(str_replace('\\','/', dirname($script)), '/');
+    $app = ($base === '' || $base === '.') ? '/app/' : $base . '/app/';
+    $target = rtrim($app,'/') . '/news';
+    header('Location: ' . $target, true, 302);
+    exit;
+}
+?>
 <?php
 require_once __DIR__ . '/config/database.php';
 require_once __DIR__ . '/auth-service.php';
@@ -348,7 +358,7 @@ if ($view === 'single' && $slug) {
     $whereClause = $where ? 'WHERE ' . implode(' AND ', $where) : '';
     $orderClause = $is_admin ? 'ORDER BY n.created_at DESC' : 'ORDER BY n.published_at DESC';
 
-    // Count total for pagination — read from website DB 'news' table (primary) + director_news (fallback)
+    // Count total for pagination â€” read from website DB 'news' table (primary) + director_news (fallback)
     $countSql = "SELECT COUNT(*) as total FROM news n $whereClause";
     $totalArticles = 0;
     if (!empty($params)) {
@@ -864,3 +874,4 @@ function deleteNews(id) {
 }
 </script>
 <?php include 'shared/_footer.php'; ?>
+

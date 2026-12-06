@@ -1,3 +1,13 @@
+﻿<?php /* FRONTEND-SPA-REDIRECT: legacy PHP frontend preserved below; public users go to React SPA. */
+if (!isset($_GET['legacy'])) {
+    $script = str_replace('\\','/', $_SERVER['SCRIPT_NAME'] ?? '/index.php');
+    $base = rtrim(str_replace('\\','/', dirname($script)), '/');
+    $app = ($base === '' || $base === '.') ? '/app/' : $base . '/app/';
+    $target = rtrim($app,'/') . '/contact-ict';
+    header('Location: ' . $target, true, 302);
+    exit;
+}
+?>
 <?php $pageTitle = 'Contact ICT Department'; include_once 'shared/_header.php'; ?>
 <style>
 .dept-contact { max-width: 800px; margin: 40px auto; padding: 0 20px; }
@@ -42,3 +52,4 @@
 </div>
 </div>
 <?php include_once 'shared/_footer.php'; ?>
+

@@ -1,11 +1,21 @@
+﻿<?php /* FRONTEND-SPA-REDIRECT: legacy PHP frontend preserved below; public users go to React SPA. */
+if (!isset($_GET['legacy'])) {
+    $script = str_replace('\\','/', $_SERVER['SCRIPT_NAME'] ?? '/index.php');
+    $base = rtrim(str_replace('\\','/', dirname($script)), '/');
+    $app = ($base === '' || $base === '.') ? '/app/' : $base . '/app/';
+    $target = rtrim($app,'/') . '/organogram';
+    header('Location: ' . $target, true, 302);
+    exit;
+}
+?>
 <?php 
 $pageTitle = 'ISNM Organizational Structure';
 include('shared/_header.php');
 ?>
     <style>
-        /* ══════════════════════════════════════════════════════════════
-           ISNM ORGANOGRAM — Hierarchical Tree Layout
-           ══════════════════════════════════════════════════════════════ */
+        /* â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
+           ISNM ORGANOGRAM â€” Hierarchical Tree Layout
+           â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â• */
         :root {
             --isnm-blue: #1A237E;
             --isnm-blue-light: #3949AB;
@@ -43,7 +53,7 @@ include('shared/_header.php');
             -webkit-font-smoothing: antialiased;
         }
 
-        /* ── Ambient background ── */
+        /* â”€â”€ Ambient background â”€â”€ */
         .org-bg {
             position: fixed; inset: 0; z-index: 0; pointer-events: none;
             background:
@@ -70,9 +80,9 @@ include('shared/_header.php');
             100% { opacity: 0.9; transform: scale(1.1); }
         }
 
-        /* ══════════════════════════════════════════════════
+        /* â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
            SCHOOL BANNER
-           ══════════════════════════════════════════════════ */
+           â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â• */
         .school-banner {
             position: relative; z-index: 1;
             max-width: 960px; margin: 0 auto 36px;
@@ -116,9 +126,9 @@ include('shared/_header.php');
         }
         .banner-text p { font-size: 0.85rem; font-style: italic; color: var(--isnm-cream); opacity: 0.7; }
 
-        /* ══════════════════════════════════════════════════
+        /* â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
            PAGE HEADER
-           ══════════════════════════════════════════════════ */
+           â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â• */
         .page-header { position: relative; z-index: 1; text-align: center; margin-bottom: 40px; padding: 0 16px; }
         .page-header h1 {
             font-size: 2rem; font-weight: 800; margin-bottom: 8px;
@@ -127,23 +137,23 @@ include('shared/_header.php');
         }
         .page-header p { font-size: 0.95rem; color: var(--text-secondary); max-width: 480px; margin: 0 auto; }
 
-        /* ══════════════════════════════════════════════════
+        /* â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
            ORG CHART TREE
-           ══════════════════════════════════════════════════ */
+           â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â• */
         .org-chart {
             position: relative; z-index: 1;
             max-width: 1400px; margin: 0 auto; padding: 0 20px 80px;
             overflow-x: auto;
         }
 
-        /* ── Tier (one level of the hierarchy) ── */
+        /* â”€â”€ Tier (one level of the hierarchy) â”€â”€ */
         .org-tier {
             display: flex; flex-direction: column; align-items: center;
             position: relative;
             margin-bottom: 0;
         }
 
-        /* ── Vertical connector between tiers ── */
+        /* â”€â”€ Vertical connector between tiers â”€â”€ */
         .v-line {
             width: 2px; height: 40px;
             background: linear-gradient(180deg, var(--line-color), var(--line-glow), var(--line-color));
@@ -159,7 +169,7 @@ include('shared/_header.php');
             box-shadow: 0 0 8px rgba(255,215,0,0.2);
         }
 
-        /* ── Tier label ── */
+        /* â”€â”€ Tier label â”€â”€ */
         .tier-label {
             display: inline-flex; align-items: center; gap: 7px;
             padding: 5px 16px; border-radius: 20px;
@@ -181,14 +191,14 @@ include('shared/_header.php');
         .org-tier.t-support .tier-label { --tl-color: var(--support); --tl-border: rgba(255,224,130,0.3); --tl-bg: rgba(255,224,130,0.1); }
         .org-tier.t-student .tier-label { --tl-color: var(--student); --tl-border: rgba(255,241,118,0.3); --tl-bg: rgba(255,241,118,0.1); }
 
-        /* ── Cards row ── */
+        /* â”€â”€ Cards row â”€â”€ */
         .tier-cards {
             display: flex; justify-content: center; align-items: flex-start;
             gap: 18px; flex-wrap: wrap;
             position: relative;
         }
 
-        /* ── Horizontal connector bar ── */
+        /* â”€â”€ Horizontal connector bar â”€â”€ */
         .h-bar {
             position: absolute; top: 0;
             height: 2px;
@@ -196,9 +206,9 @@ include('shared/_header.php');
             z-index: 0;
         }
 
-        /* ══════════════════════════════════════════════════
+        /* â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
            ORG CARD
-           ══════════════════════════════════════════════════ */
+           â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â• */
         .org-card {
             position: relative;
             width: 200px;
@@ -261,7 +271,7 @@ include('shared/_header.php');
         .org-card.cat-student { border-color: rgba(255,241,118,0.2); --card-glow: rgba(255,241,118,0.1); }
         .org-card.cat-student:hover { border-color: rgba(255,241,118,0.5); }
 
-        /* ── Root card (DG) — special crown treatment ── */
+        /* â”€â”€ Root card (DG) â€” special crown treatment â”€â”€ */
         .org-card.root-node {
             width: 230px; min-height: 210px;
             border-color: rgba(255,215,0,0.35);
@@ -279,7 +289,7 @@ include('shared/_header.php');
             50% { box-shadow: 0 4px 20px rgba(0,0,0,0.3), 0 0 60px rgba(255,215,0,0.12); }
         }
 
-        /* ── Icon ── */
+        /* â”€â”€ Icon â”€â”€ */
         .card-icon {
             width: 50px; height: 50px; border-radius: 14px;
             display: flex; align-items: center; justify-content: center;
@@ -319,7 +329,7 @@ include('shared/_header.php');
         .card-login:hover { background: rgba(255,215,0,0.18); border-color: rgba(255,215,0,0.5); color: #FFF8DC; transform: scale(1.04); box-shadow: 0 0 20px rgba(255,215,0,0.1); }
         .card-login i { font-size: 0.65rem; }
 
-        /* ── Stagger animation ── */
+        /* â”€â”€ Stagger animation â”€â”€ */
         @keyframes cardReveal {
             from { opacity: 0; transform: translateY(18px) scale(0.97); }
             to { opacity: 1; transform: translateY(0) scale(1); }
@@ -333,16 +343,16 @@ include('shared/_header.php');
         .tier-cards .org-card:nth-child(7) { animation: cardReveal 0.45s ease-out 0.35s both; }
         .tier-cards .org-card:nth-child(8) { animation: cardReveal 0.45s ease-out 0.4s both; }
 
-        /* ══════════════════════════════════════════════════
-           RESPONSIVE — Desktop tree
-           ══════════════════════════════════════════════════ */
+        /* â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
+           RESPONSIVE â€” Desktop tree
+           â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â• */
         @media (min-width: 1100px) {
             .org-card { width: 190px; }
             .org-card.root-node { width: 220px; }
             .tier-cards { gap: 16px; }
         }
 
-        /* ── Tablet ── */
+        /* â”€â”€ Tablet â”€â”€ */
         @media (max-width: 1099px) {
             .org-chart { overflow-x: auto; -webkit-overflow-scrolling: touch; }
             .org-card { width: 180px; min-height: 180px; }
@@ -351,7 +361,7 @@ include('shared/_header.php');
             .v-line { height: 32px; }
         }
 
-        /* ── Mobile: hide tree lines, show card grid ── */
+        /* â”€â”€ Mobile: hide tree lines, show card grid â”€â”€ */
         @media (max-width: 768px) {
             .school-banner { padding: 24px 16px; margin-bottom: 24px; gap: 14px; border-radius: 18px; }
             .school-banner .banner-logo img { width: 50px; height: 50px; }
@@ -411,7 +421,7 @@ include('shared/_header.php');
             .org-chart { padding-bottom: calc(40px + env(safe-area-inset-bottom)); }
         }
 
-        /* ── Touch devices ── */
+        /* â”€â”€ Touch devices â”€â”€ */
         @media (hover: none) and (pointer: coarse) {
             .org-card { -webkit-tap-highlight-color: transparent; }
             .card-login:active { background: rgba(255,215,0,0.2); transform: scale(0.96); }
@@ -422,7 +432,7 @@ include('shared/_header.php');
         <div class="org-bg"></div>
         <div class="stars" id="stars"></div>
 
-        <!-- ═══ SCHOOL BANNER ═══ -->
+        <!-- â•â•â• SCHOOL BANNER â•â•â• -->
         <div class="school-banner">
             <div class="banner-logo"><img src="images/school-logo.png" alt="ISNM Logo"></div>
             <div class="banner-divider"></div>
@@ -434,18 +444,18 @@ include('shared/_header.php');
             <div class="banner-logo"><img src="images/school-logo.png" alt="ISNM Logo"></div>
         </div>
 
-        <!-- ═══ PAGE HEADER ═══ -->
+        <!-- â•â•â• PAGE HEADER â•â•â• -->
         <div class="page-header">
             <h1><i class="fas fa-sitemap"></i> Organizational Structure</h1>
             <p>Click on your position to access your personalized dashboard</p>
         </div>
 
-        <!-- ═══════════════════════════════════════════════════
+        <!-- â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
              ORG CHART TREE
-             ═══════════════════════════════════════════════════ -->
+             â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â• -->
         <div class="org-chart">
 
-            <!-- ── TIER 1: EXECUTIVE (Root) ── -->
+            <!-- â”€â”€ TIER 1: EXECUTIVE (Root) â”€â”€ -->
             <div class="org-tier t-exec">
                 <div class="tier-label"><i class="fas fa-crown"></i> Executive</div>
                 <div class="tier-cards">
@@ -461,7 +471,7 @@ include('shared/_header.php');
 
             <div class="v-line"></div>
 
-            <!-- ── TIER 2: MANAGEMENT ── -->
+            <!-- â”€â”€ TIER 2: MANAGEMENT â”€â”€ -->
             <div class="org-tier t-mgmt">
                 <div class="tier-label"><i class="fas fa-user-tie"></i> Management</div>
                 <div class="tier-cards">
@@ -498,7 +508,7 @@ include('shared/_header.php');
 
             <div class="v-line"></div>
 
-            <!-- ── TIER 3: SCHOOL ADMINISTRATION ── -->
+            <!-- â”€â”€ TIER 3: SCHOOL ADMINISTRATION â”€â”€ -->
             <div class="org-tier t-admin">
                 <div class="tier-label"><i class="fas fa-building"></i> School Administration</div>
                 <div class="tier-cards">
@@ -535,7 +545,7 @@ include('shared/_header.php');
 
             <div class="v-line"></div>
 
-            <!-- ── TIER 4: ADMINISTRATIVE STAFF ── -->
+            <!-- â”€â”€ TIER 4: ADMINISTRATIVE STAFF â”€â”€ -->
             <div class="org-tier t-admin">
                 <div class="tier-label"><i class="fas fa-folder-open"></i> Administrative Staff</div>
                 <div class="tier-cards">
@@ -586,7 +596,7 @@ include('shared/_header.php');
 
             <div class="v-line"></div>
 
-            <!-- ── TIER 5: ACADEMIC STAFF ── -->
+            <!-- â”€â”€ TIER 5: ACADEMIC STAFF â”€â”€ -->
             <div class="org-tier t-academic">
                 <div class="tier-label"><i class="fas fa-chalkboard"></i> Academic Staff</div>
                 <div class="tier-cards">
@@ -623,7 +633,7 @@ include('shared/_header.php');
 
             <div class="v-line"></div>
 
-            <!-- ── TIER 6: SUPPORT STAFF ── -->
+            <!-- â”€â”€ TIER 6: SUPPORT STAFF â”€â”€ -->
             <div class="org-tier t-support">
                 <div class="tier-label"><i class="fas fa-hands-helping"></i> Support Staff</div>
                 <div class="tier-cards">
@@ -688,7 +698,7 @@ include('shared/_header.php');
 
             <div class="v-line"></div>
 
-            <!-- ── TIER 7: STUDENT LEADERSHIP ── -->
+            <!-- â”€â”€ TIER 7: STUDENT LEADERSHIP â”€â”€ -->
             <div class="org-tier t-student">
                 <div class="tier-label"><i class="fas fa-user-graduate"></i> Student Leadership</div>
                 <div class="tier-cards">
@@ -745,3 +755,4 @@ include('shared/_header.php');
     });
     </script>
 <?php include("shared/_footer.php"); ?>
+

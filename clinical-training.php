@@ -1,3 +1,13 @@
+﻿<?php /* FRONTEND-SPA-REDIRECT: legacy PHP frontend preserved below; public users go to React SPA. */
+if (!isset($_GET['legacy'])) {
+    $script = str_replace('\\','/', $_SERVER['SCRIPT_NAME'] ?? '/index.php');
+    $base = rtrim(str_replace('\\','/', dirname($script)), '/');
+    $app = ($base === '' || $base === '.') ? '/app/' : $base . '/app/';
+    $target = rtrim($app,'/') . '/clinical-training';
+    header('Location: ' . $target, true, 302);
+    exit;
+}
+?>
 <?php
 $pageTitle = 'Clinical Training | Iganga School of Nursing and Midwifery';
 require_once 'includes/config_enhanced.php';
@@ -130,3 +140,4 @@ try {
 </main>
 
 <?php include_once 'shared/_footer.php'; ?>
+

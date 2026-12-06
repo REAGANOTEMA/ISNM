@@ -1,7 +1,17 @@
+﻿<?php /* FRONTEND-SPA-REDIRECT: legacy PHP frontend preserved below; public users go to React SPA. */
+if (!isset($_GET['legacy'])) {
+    $script = str_replace('\\','/', $_SERVER['SCRIPT_NAME'] ?? '/index.php');
+    $base = rtrim(str_replace('\\','/', dirname($script)), '/');
+    $app = ($base === '' || $base === '.') ? '/app/' : $base . '/app/';
+    $target = rtrim($app,'/') . '/about';
+    header('Location: ' . $target, true, 302);
+    exit;
+}
+?>
 <?php include('shared/_header.php');?>
 
   <main>
-    <!-- Page Header — Premium 3D with Background Image -->
+    <!-- Page Header â€” Premium 3D with Background Image -->
     <section class="page-header page-header-bg animate-on-scroll" style="background-image: url('images/students-hero.jpg');">
       <div class="decor-shape decor-shape-1"></div>
       <div class="decor-shape decor-shape-2"></div>
@@ -289,7 +299,7 @@
                 </div>
                 <div class="program-details">
                   <h3>Certificate in Nursing</h3>
-                  <div class="program-duration"><i class="fas fa-clock"></i> 2½ Years</div>
+                  <div class="program-duration"><i class="fas fa-clock"></i> 2Â½ Years</div>
                   <p>Comprehensive nursing program with theoretical and practical training</p>
                 </div>
               </div>
@@ -299,7 +309,7 @@
                 </div>
                 <div class="program-details">
                   <h3>Certificate in Midwifery</h3>
-                  <div class="program-duration"><i class="fas fa-clock"></i> 2½ Years</div>
+                  <div class="program-duration"><i class="fas fa-clock"></i> 2Â½ Years</div>
                   <p>Specialized midwifery program with hands on delivery experience</p>
                 </div>
               </div>
@@ -308,8 +318,8 @@
                   <i class="fas fa-user-md"></i>
                 </div>
                 <div class="program-details">
-                  <h3>Diploma in Nursing – Extension</h3>
-                  <div class="program-duration"><i class="fas fa-clock"></i> 1½ Years</div>
+                  <h3>Diploma in Nursing â€“ Extension</h3>
+                  <div class="program-duration"><i class="fas fa-clock"></i> 1Â½ Years</div>
                   <p>Advanced program for enrolled nurses seeking diploma qualification</p>
                 </div>
               </div>
@@ -318,8 +328,8 @@
                   <i class="fas fa-stethoscope"></i>
                 </div>
                 <div class="program-details">
-                  <h3>Diploma in Midwifery – Extension</h3>
-                  <div class="program-duration"><i class="fas fa-clock"></i> 1½ Years</div>
+                  <h3>Diploma in Midwifery â€“ Extension</h3>
+                  <div class="program-duration"><i class="fas fa-clock"></i> 1Â½ Years</div>
                   <p>Advanced program for enrolled midwives</p>
                 </div>
               </div>

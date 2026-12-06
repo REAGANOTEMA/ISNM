@@ -1,4 +1,4 @@
-import { ArrowRight, BookOpen, GraduationCap, Lock, ShieldCheck, Users } from 'lucide-react';
+﻿import { ArrowRight, BookOpen, GraduationCap, LayoutDashboard, Lock, ShieldCheck, Users } from 'lucide-react';
 import { Container } from '@/components/common/Container';
 import { Reveal } from '@/components/common/Reveal';
 import { SectionHeading } from '@/components/common/SectionHeading';
@@ -28,6 +28,13 @@ const PORTALS = [
     text: 'Staff and faculty access to administrative tools, records and internal systems.',
     href: phpUrl('staff-login.php'),
     label: 'Staff login',
+  },
+  {
+    icon: LayoutDashboard,
+    title: 'School Management System',
+    text: 'Secure administrative dashboard for authorised management and records operations.',
+    href: phpUrl('dashboards/login.php'),
+    label: 'Management login',
   },
 ];
 
@@ -112,3 +119,5 @@ export default function PortalPage() {
     </>
   );
 }
+
+

@@ -1,3 +1,13 @@
+﻿<?php /* FRONTEND-SPA-REDIRECT: legacy PHP frontend preserved below; public users go to React SPA. */
+if (!isset($_GET['legacy'])) {
+    $script = str_replace('\\','/', $_SERVER['SCRIPT_NAME'] ?? '/index.php');
+    $base = rtrim(str_replace('\\','/', dirname($script)), '/');
+    $app = ($base === '' || $base === '.') ? '/app/' : $base . '/app/';
+    $target = rtrim($app,'/') . '/systems_home';
+    header('Location: ' . $target, true, 302);
+    exit;
+}
+?>
 <!DOCTYPE html>
 <html>
 <head>
@@ -160,7 +170,7 @@
         }
         
         .feature-list li:before {
-            content: "✓ ";
+            content: "âœ“ ";
             color: #27ae60;
             font-weight: bold;
             margin-right: 8px;
@@ -345,17 +355,17 @@
 <body>
     <div class="container">
         <div class="header">
-            <h1>🎓 ISNM Management Systems</h1>
+            <h1>ðŸŽ“ ISNM Management Systems</h1>
             <p>Comprehensive Financial & Human Resources Management Platform</p>
             <p class="subtitle">Iganga School of Nursing and Midwifery</p>
-            <span class="status-badge">✓ Production Ready</span>
+            <span class="status-badge">âœ“ Production Ready</span>
         </div>
         
         <div class="systems-grid">
             <!-- Bursar Card -->
             <div class="system-card">
                 <div class="card-header bursar">
-                    <div class="card-icon">💼</div>
+                    <div class="card-icon">ðŸ’¼</div>
                     <h2>Bursar Portal</h2>
                     <p>Financial Management System</p>
                 </div>
@@ -386,7 +396,7 @@
             <!-- HR Card -->
             <div class="system-card">
                 <div class="card-header hr">
-                    <div class="card-icon">👥</div>
+                    <div class="card-icon">ðŸ‘¥</div>
                     <h2>HR Portal</h2>
                     <p>Human Resources Management System</p>
                 </div>
@@ -417,7 +427,7 @@
         
         <!-- Quick Start Section -->
         <div class="info-section">
-            <h2>🚀 Quick Start Guide</h2>
+            <h2>ðŸš€ Quick Start Guide</h2>
             <div class="info-grid">
                 <div class="info-item">
                     <h3>Step 1: Run SQL Scripts</h3>
@@ -440,7 +450,7 @@
         
         <!-- Documentation Section -->
         <div class="info-section">
-            <h2>📚 Documentation & Resources</h2>
+            <h2>ðŸ“š Documentation & Resources</h2>
             <div class="quick-links">
                 <a href="database/setup_all_databases.php" class="quick-link">
                     <i class="fas fa-book"></i>
@@ -463,7 +473,7 @@
         
         <!-- System Statistics -->
         <div class="info-section">
-            <h2>📊 System Statistics</h2>
+            <h2>ðŸ“Š System Statistics</h2>
             <div class="info-grid">
                 <div class="info-item">
                     <h3>43+</h3>
@@ -494,30 +504,30 @@
         
         <!-- Features Summary -->
         <div class="info-section">
-            <h2>✨ System Highlights</h2>
+            <h2>âœ¨ System Highlights</h2>
             <div class="info-grid">
                 <div class="info-item">
-                    <h3>🎨 Professional Design</h3>
+                    <h3>ðŸŽ¨ Professional Design</h3>
                     <p>Illustrious gradient UI with modern components, smooth animations, and professional color schemes.</p>
                 </div>
                 <div class="info-item">
-                    <h3>🔒 Secure</h3>
+                    <h3>ðŸ”’ Secure</h3>
                     <p>Password hashing, prepared statements, input sanitization, role based access, and activity logging.</p>
                 </div>
                 <div class="info-item">
-                    <h3>📱 Responsive</h3>
+                    <h3>ðŸ“± Responsive</h3>
                     <p>Works seamlessly on desktop, tablet, and mobile devices with adaptive layouts.</p>
                 </div>
                 <div class="info-item">
-                    <h3>⚡ Performance</h3>
+                    <h3>âš¡ Performance</h3>
                     <p>Optimized queries, proper indexing, and efficient database design for fast operations.</p>
                 </div>
                 <div class="info-item">
-                    <h3>📊 Analytics</h3>
+                    <h3>ðŸ“Š Analytics</h3>
                     <p>Real time dashboards with statistics, charts, and comprehensive reporting capabilities.</p>
                 </div>
                 <div class="info-item">
-                    <h3>🔄 Integration</h3>
+                    <h3>ðŸ”„ Integration</h3>
                     <p>Seamless integration between Bursar and HR systems for unified operations.</p>
                 </div>
             </div>
@@ -526,8 +536,8 @@
         <!-- Footer -->
         <div class="footer">
             <p><strong>ISNM Financial & HR Management Systems</strong></p>
-            <p>Professional • Complete • Production Ready</p>
-            <p>© <?php echo date('Y'); ?> Iganga School of Nursing and Midwifery. All rights reserved.</p>
+            <p>Professional â€¢ Complete â€¢ Production Ready</p>
+            <p>Â© <?php echo date('Y'); ?> Iganga School of Nursing and Midwifery. All rights reserved.</p>
             <p style="margin-top: 20px; font-size: 11px; color: #999;">
                 For support and customization, contact your system administrator.
             </p>
@@ -535,3 +545,4 @@
     </div>
 </body>
 </html>
+

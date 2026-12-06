@@ -1,3 +1,13 @@
+﻿<?php /* FRONTEND-SPA-REDIRECT: legacy PHP frontend preserved below; public users go to React SPA. */
+if (!isset($_GET['legacy'])) {
+    $script = str_replace('\\','/', $_SERVER['SCRIPT_NAME'] ?? '/index.php');
+    $base = rtrim(str_replace('\\','/', dirname($script)), '/');
+    $app = ($base === '' || $base === '.') ? '/app/' : $base . '/app/';
+    $target = rtrim($app,'/') . '/history';
+    header('Location: ' . $target, true, 302);
+    exit;
+}
+?>
 <?php include('shared/_header.php');?>
 
   <main>
@@ -81,7 +91,7 @@
           <span class="tag tag-gold"><i class="fas fa-road"></i> Milestones</span>
           <h2 class="section-title">Our Journey</h2>
           <div class="section-divider section-divider-center"></div>
-          <p class="section-subtitle">From humble beginnings to a beacon of healthcare education — tracing the milestones that shaped ISNM</p>
+          <p class="section-subtitle">From humble beginnings to a beacon of healthcare education â€” tracing the milestones that shaped ISNM</p>
         </div>
         <div class="timeline-classic">
           <div class="timeline-entry animate-slide-up animate-on-scroll animate-delay-1" style="animation-delay: 0.1s;">
@@ -275,7 +285,7 @@
               <h3>Leadership Philosophy</h3>
             </div>
             <p class="philosophy-text">Our leadership team is committed to maintaining high standards of education, ensuring student welfare, 
-            and fostering an environment that produces competent healthcare professionals. We believe in servant leadership — leading by example, 
+            and fostering an environment that produces competent healthcare professionals. We believe in servant leadership â€” leading by example, 
             empowering both staff and students to reach their full potential. Through transparent governance, continuous professional development, 
             and a culture of mutual respect, we create a nurturing academic community where excellence thrives. Every decision is guided by our 
             core values of integrity, compassion, innovation, and a steadfast dedication to improving healthcare outcomes in Uganda and beyond.</p>
