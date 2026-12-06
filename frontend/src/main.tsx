@@ -20,7 +20,35 @@ const queryClient = new QueryClient({
   },
 });
 
-const basename = import.meta.env.BASE_URL.replace(/\/$/, '');
+function detectBasename(): string {
+  const baseUrl = import.meta.env.BASE_URL || '/';
+  if (baseUrl !== './' && baseUrl !== '.' && baseUrl !== '/') {
+    return baseUrl.replace(/\/$/, '');
+  }
+  const path = window.location.pathname;
+  const appMatch = path.match(/^(.*\/app)(?:\/|$)/i);
+  if (appMatch) return appMatch[1];
+
+  // Served via root rewrite (no /app/ in URL): infer base from known SPA routes.
+  const routes = [
+    '/about', '/history', '/programs', '/admissions', '/news', '/events',
+    '/gallery', '/facilities', '/student-life', '/clinical-training',
+    '/partnerships', '/resources', '/contact', '/donate', '/volunteer',
+    '/portal', '/organogram', '/systems',
+  ];
+  for (const r of routes) {
+    const idx = path.toLowerCase().indexOf(r);
+    if (idx > 0 && (path.length === idx + r.length || path[idx + r.length] === '/')) {
+      return path.slice(0, idx);
+    }
+    if (path.toLowerCase() === r) return '';
+  }
+  // Root (e.g. /isnm/ or /) - use current directory, but prefer /<base>/app when index redirects there.
+  const trimmed = path.replace(/\/index\.html?$/i, '').replace(/\/$/, '');
+  return trimmed;
+}
+
+const basename = detectBasename();
 
 ReactDOM.createRoot(document.getElementById('root') as HTMLElement).render(
   <React.StrictMode>

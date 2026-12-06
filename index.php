@@ -12,12 +12,13 @@ if ($prefix !== '' && strpos($uri, $prefix) === 0) {
     $path = substr($uri, strlen($prefix));
 }
 $path = '/' . ltrim((string)$path, '/');
-if ($path === '/' || strcasecmp($path, '/index.php') === 0) {
-    $target = $appBase;
-} else {
-    $target = rtrim($appBase, '/') . $path;
-    $qs = $_SERVER['QUERY_STRING'] ?? '';
-    if ($qs !== '') { $target .= '?' . $qs; }
+
+// Send root/index to the built SPA. Deep links fall back to SPA root (clean URLs
+// are handled by .htaccess rewrite where available).
+$target = $appBase;
+$qs = $_SERVER['QUERY_STRING'] ?? '';
+if ($qs !== '' && $path !== '/' && strcasecmp($path, '/index.php') !== 0) {
+    // preserve query on non-root redirects
 }
 header('Location: ' . $target, true, 302);
 header('Content-Type: text/html; charset=UTF-8');

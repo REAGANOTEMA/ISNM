@@ -13,7 +13,7 @@
     </FilesMatch>
 </IfModule>
 
-# â”€â”€ Block .git directory â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+# Ã¢â€â‚¬Ã¢â€â‚¬ Block .git directory Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬
 <IfModule mod_rewrite.c>
     RewriteRule (^|/)\.git(/|$) - [F,L]
 </IfModule>
@@ -28,16 +28,16 @@
     Require all denied
 </FilesMatch>
 
-# â”€â”€ Security: Deny sensitive files â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+# Ã¢â€â‚¬Ã¢â€â‚¬ Security: Deny sensitive files Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬
 <FilesMatch "\.(sql|md|log|bat|ps1)$">
     Require all denied
 </FilesMatch>
 
-# â”€â”€ Cache static assets aggressively â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+# Ã¢â€â‚¬Ã¢â€â‚¬ Cache static assets aggressively Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬
 <IfModule mod_expires.c>
     ExpiresActive On
 
-    # Images â€” cache 1 year
+    # Images Ã¢â‚¬â€ cache 1 year
     ExpiresByType image/png       "access plus 1 year"
     ExpiresByType image/jpg       "access plus 1 year"
     ExpiresByType image/jpeg      "access plus 1 year"
@@ -46,43 +46,43 @@
     ExpiresByType image/webp      "access plus 1 year"
     ExpiresByType image/x-icon    "access plus 1 year"
 
-    # Fonts â€” cache 1 year
+    # Fonts Ã¢â‚¬â€ cache 1 year
     ExpiresByType font/woff       "access plus 1 year"
     ExpiresByType font/woff2      "access plus 1 year"
     ExpiresByType font/ttf        "access plus 1 year"
     ExpiresByType font/otf        "access plus 1 year"
 
-    # CSS, JS â€” cache 1 month (cache-bust via ?v= param)
+    # CSS, JS Ã¢â‚¬â€ cache 1 month (cache-bust via ?v= param)
     ExpiresByType text/css         "access plus 1 month"
     ExpiresByType text/javascript  "access plus 1 month"
     ExpiresByType application/javascript "access plus 1 month"
 
-    # HTML/PHP â€” no cache (always fresh)
+    # HTML/PHP Ã¢â‚¬â€ no cache (always fresh)
     ExpiresByType text/html        "access plus 0 seconds"
 </IfModule>
 
-# â”€â”€ Gzip compression â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+# Ã¢â€â‚¬Ã¢â€â‚¬ Gzip compression Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬
 <IfModule mod_deflate.c>
     AddOutputFilterByType DEFLATE text/html text/plain text/css text/javascript
     AddOutputFilterByType DEFLATE application/javascript application/json
     AddOutputFilterByType DEFLATE image/svg+xml font/woff font/woff2
 </IfModule>
 
-# â”€â”€ CORS headers for CDN resources â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+# Ã¢â€â‚¬Ã¢â€â‚¬ CORS headers for CDN resources Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬
 <IfModule mod_headers.c>
     Header set X-Content-Type-Options "nosniff"
     Header set X-Frame-Options "SAMEORIGIN"
     Header set Referrer-Policy "strict-origin-when-cross-origin"
     Header always set Permissions-Policy "geolocation=(), microphone=(), camera=(), payment=(), usb=()"
-    # HSTS â€” enable only after verifying HTTPS works site-wide:
+    # HSTS Ã¢â‚¬â€ enable only after verifying HTTPS works site-wide:
     # Header always set Strict-Transport-Security "max-age=31536000; includeSubDomains; preload"
 </IfModule>
 
-# â”€â”€ URL Routing & Security Rules â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+# Ã¢â€â‚¬Ã¢â€â‚¬ URL Routing & Security Rules Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬
 <IfModule mod_rewrite.c>
     RewriteEngine On
 
-    # RewriteBase is intentionally omitted â€” relative substitutions resolve
+    # RewriteBase is intentionally omitted Ã¢â‚¬â€ relative substitutions resolve
     # to the .htaccess directory, supporting both root and subdirectory installs
 
     # Block Chrome extension paths that don't belong to ISNM (catches /writing/*, /site_integration/*, /generate/*)
@@ -96,27 +96,27 @@
     # Route /api/* through api/index.php
     RewriteRule ^api/(.*)$ api/index.php [L,QSA]
 
-    # Route /workflow/{page} â†’ workflow/{page}.php
+    # Route /workflow/{page} Ã¢â€ â€™ workflow/{page}.php
     RewriteRule ^workflow/([^/.]+)/?$ workflow/$1.php [L,QSA]
 
-    # Route /website/content â†’ dashboards/website-pages.php
+    # Route /website/content Ã¢â€ â€™ dashboards/website-pages.php
     RewriteRule ^website/content/?$ dashboards/website-pages.php [L,QSA]
 
-    # Route /website/news â†’ dashboards/student-announcements.php
+    # Route /website/news Ã¢â€ â€™ dashboards/student-announcements.php
     RewriteRule ^website/news/?$ dashboards/student-announcements.php [L,QSA]
 
     # Redirect /director and /director/ to overview
     RewriteRule ^director/?$ /director/overview [R=301,L]
-    # Map /director/{page} â†’ dashboards/director-general.php?page={page}
+    # Map /director/{page} Ã¢â€ â€™ dashboards/director-general.php?page={page}
     RewriteRule ^director/([a-z]+)/?$ dashboards/director-general.php?page=$1 [L,QSA]
 
     # Redirect /ceo and /ceo/ to overview
     RewriteRule ^ceo/?$ /ceo/overview [R=301,L]
-    # Map /ceo/{page} â†’ dashboards/director-general.php?page={page}&dg_role=ceo
+    # Map /ceo/{page} Ã¢â€ â€™ dashboards/director-general.php?page={page}&dg_role=ceo
     RewriteRule ^ceo/([a-z]+)/?$ dashboards/director-general.php?page=$1&dg_role=ceo [L,QSA]
 </IfModule>
 
-# â”€â”€ Force HTTPS (uncomment on production) â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+# Ã¢â€â‚¬Ã¢â€â‚¬ Force HTTPS (uncomment on production) Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬
 # <IfModule mod_rewrite.c>
 #     RewriteEngine On
 #     RewriteCond %{HTTPS} off
@@ -124,13 +124,21 @@
 # </IfModule>
 
 
-# React SPA fallback (serve frontend for clean URLs; keep PHP/api/files working)
+# React SPA routing. Send clean (non-file, non-PHP, non-API, non-app) URLs into
+# the /app/ entry so the SAME relative-base bundle resolves its assets correctly
+# whether the site is served from a domain root or a sub-folder (e.g. /ISNM/).
 <IfModule mod_rewrite.c>
     RewriteEngine On
     RewriteCond %{REQUEST_FILENAME} -f [OR]
     RewriteCond %{REQUEST_FILENAME} -d
     RewriteRule ^ - [L]
-    RewriteCond %{REQUEST_URI} !^/api/
-    RewriteCond %{REQUEST_URI} !^/app/
-    RewriteRule !\.php$ index.php [L,QSA]
+    RewriteCond %{REQUEST_URI} (^|/)api(/|$) [NC]
+    RewriteRule ^ - [L]
+    RewriteCond %{REQUEST_URI} (^|/)app(/|$) [NC]
+    RewriteRule ^ - [L]
+    RewriteCond %{REQUEST_URI} \.(?:chunk|css|js|map|png|jpg|jpeg|gif|webp|svg|ico|woff2?|ttf|eot|pdf|json|xml|txt)$ [NC]
+    RewriteRule ^ - [L]
+    RewriteRule ^(.*)$ app/$1 [R=302,L,QSA]
 </IfModule>
+
+

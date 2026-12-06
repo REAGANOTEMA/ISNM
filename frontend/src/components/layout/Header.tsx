@@ -30,7 +30,7 @@ const NAV: NavItem[] = [
     children: [
       { label: 'About ISNM', href: '/about' },
       { label: 'Our History', href: '/history' },
-      { label: 'Organogram', href: phpUrl('organogram.php') },
+      { label: 'Organogram', href: '/organogram' },
     ],
   },
   { label: 'Programs', href: '/programs' },
@@ -268,3 +268,4 @@ export function Header() {
     </header>
   );
 }
+

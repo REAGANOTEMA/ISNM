@@ -99,6 +99,63 @@ if (!function_exists('isnm_load_env')) {
     }
 }
 
+if (!function_exists('isnm_env_file_values')) {
+    /**
+     * Read the RAW values for every key from every env file, WITHOUT applying
+     * precedence. The first key wins for the resolved constants (see load order
+     * below), but this collector lets the connection layer try the value from
+     * *any* file. That way a stale .env on a live host can never mask a valid
+     * credential that only lives in .env.production (or vice-versa).
+     *
+     * Returns [ KEY => [value1, value2, ...] ].
+     */
+    function isnm_env_file_values(): array {
+        static $cache = null;
+        if ($cache !== null) {
+            return $cache;
+        }
+        $cache = [];
+        $files = [
+            __DIR__ . '/../.env.production',
+            __DIR__ . '/../.env',
+            __DIR__ . '/../.env.local',
+        ];
+        foreach ($files as $path) {
+            if (!is_file($path) || !is_readable($path)) {
+                continue;
+            }
+            $contents = @file_get_contents($path);
+            if ($contents === false || $contents === '') {
+                continue;
+            }
+            $contents = str_replace("\0", '', $contents);
+            if (strncmp($contents, "\xEF\xBB\xBF", 3) === 0) {
+                $contents = substr($contents, 3);
+            }
+            foreach (preg_split('/\r\n|\r|\n/', $contents) ?: [] as $line) {
+                $line = trim($line);
+                if ($line === '' || $line[0] === '#') {
+                    continue;
+                }
+                if (stripos($line, 'export ') === 0) {
+                    $line = trim(substr($line, 7));
+                }
+                [$key, $value] = array_pad(explode('=', $line, 2), 2, '');
+                $key = trim($key);
+                $value = trim($value);
+                if ($value !== '' && (($value[0] === '"' && substr($value, -1) === '"') || ($value[0] === "'" && substr($value, -1) === "'"))) {
+                    $value = substr($value, 1, -1);
+                }
+                if ($key === '') {
+                    continue;
+                }
+                $cache[$key][] = $value;
+            }
+        }
+        return $cache;
+    }
+}
+
 // Load order, lowest priority first. Later files override earlier ones, EXCEPT
 // that keys provided by the real process environment are never overwritten.
 //   1. .env.production — tracked defaults (safe fallback if .env is absent)
@@ -240,32 +297,84 @@ if (!function_exists('isnm_mysqli_connect')) {
         mysqli_report(MYSQLI_REPORT_OFF);
         $oldLevel = error_reporting(0);
 
-        // Hosting credentials are loaded ONLY from environment variables / .env.
-        // No passwords are stored in source. Set DB_IGANGA_*_USER / DB_IGANGA_*_PASS
-        // in an untracked .env.production (or the deployment environment) to connect
-        // as the hosting user. Every entry below is empty unless explicitly configured.
-        $hostingCreds = [
-            'igangaschool_system'  => ['user' => isnm_env('DB_IGANGA_SYSTEM_USER',  ''), 'pass' => isnm_env('DB_IGANGA_SYSTEM_PASS',  '')],
-            'igangaschool_website' => ['user' => isnm_env('DB_IGANGA_WEBSITE_USER', ''), 'pass' => isnm_env('DB_IGANGA_WEBSITE_PASS', '')],
-            // Legacy aliases -> system database
-            'igangaschool_students' => ['user' => isnm_env('DB_IGANGA_STUDENTS_USER', ''), 'pass' => isnm_env('DB_IGANGA_STUDENTS_PASS', '')],
-            'igangaschool_staffs'   => ['user' => isnm_env('DB_IGANGA_STAFFS_USER',   ''), 'pass' => isnm_env('DB_IGANGA_STAFFS_PASS',   '')],
-            'igangaschool_ict'      => ['user' => isnm_env('DB_IGANGA_ICT_USER',      ''), 'pass' => isnm_env('DB_IGANGA_ICT_PASS',      '')],
-            'igangaschoolofl_students_db' => ['user' => isnm_env('DB_IGANGAOFL_STUDENTS_USER', ''), 'pass' => isnm_env('DB_IGANGAOFL_STUDENTS_PASS', '')],
-            'igangaschoolofl_staffs_db'   => ['user' => isnm_env('DB_IGANGAOFL_STAFFS_USER',   ''), 'pass' => isnm_env('DB_IGANGAOFL_STAFFS_PASS',   '')],
-            'igangaschoolofl_ict'         => ['user' => isnm_env('DB_IGANGAOFL_ICT_USER',      ''), 'pass' => isnm_env('DB_IGANGAOFL_ICT_PASS',      '')],
-            'igangaschoolofl_website_db'  => ['user' => isnm_env('DB_IGANGAOFL_WEBSITE_USER', ''), 'pass' => isnm_env('DB_IGANGAOFL_WEBSITE_PASS', '')],
+        // Credentials are resolved from the environment AND from every env file.
+        // No passwords are hard-coded. For each database we try ALL known
+        // user/password pairs (configured value, DB_IGANGA_* overrides, and the
+        // raw value from each of .env.production / .env / .env.local). This makes
+        // login resilient: a stale value on one host can never block a valid
+        // credential that exists in another source. Only real (non-root) users
+        // with an explicitly supplied username are attempted.
+        $aliasToBase = [
+            'igangaschool_students'        => 'igangaschool_system',
+            'igangaschool_staffs'          => 'igangaschool_system',
+            'igangaschool_ict'             => 'igangaschool_system',
+            'igangaschoolofl_students_db'  => 'igangaschool_system',
+            'igangaschoolofl_staffs_db'    => 'igangaschool_system',
+            'igangaschoolofl_ict'          => 'igangaschool_system',
+            'igangaschoolofl_website_db'   => 'igangaschool_website',
+        ];
+        $baseDb = $aliasToBase[$db] ?? $db;
+
+        $credPairKeys = [
+            'igangaschool_system' => [
+                ['SYSTEM_DB_USER', 'SYSTEM_DB_PASS'],
+                ['DB_IGANGA_SYSTEM_USER', 'DB_IGANGA_SYSTEM_PASS'],
+                ['DB_IGANGA_STUDENTS_USER', 'DB_IGANGA_STUDENTS_PASS'],
+                ['DB_IGANGA_STAFFS_USER', 'DB_IGANGA_STAFFS_PASS'],
+                ['DB_IGANGA_ICT_USER', 'DB_IGANGA_ICT_PASS'],
+            ],
+            'igangaschool_website' => [
+                ['WEBSITE_DB_USER', 'WEBSITE_DB_PASS'],
+                ['DB_IGANGA_WEBSITE_USER', 'DB_IGANGA_WEBSITE_PASS'],
+                ['DB_IGANGAOFL_WEBSITE_USER', 'DB_IGANGAOFL_WEBSITE_PASS'],
+            ],
         ];
 
-        $credSet = [];
-        // 1. Hosting creds first (only when fully supplied via environment)
-        if (isset($hostingCreds[$db]) && $hostingCreds[$db]['user'] !== '' && $hostingCreds[$db]['pass'] !== '') {
-            $credSet[] = $hostingCreds[$db] + ['db' => $db];
-        }
-        // 2. Configured credentials — no root or empty-password fallback.
-        $credSet[] = ['user' => $user, 'pass' => $pass, 'db' => $db];
+        $rawPairs = []; // [ [user, pass], ... ]
+        // 1. Configured/resolved credentials first.
+        $rawPairs[] = [$user, $pass];
 
-        // Deduplicate
+        // 2. Every value found in the env files (each file separately).
+        $envFiles = isnm_env_file_values();
+        foreach (($credPairKeys[$baseDb] ?? []) as [$uKey, $pKey]) {
+            $users = $envFiles[$uKey] ?? [];
+            $passes = $envFiles[$pKey] ?? [];
+            foreach ($passes as $idx => $pVal) {
+                $uVal = $users[$idx] ?? ($users[0] ?? '');
+                if ($uVal !== '') {
+                    $rawPairs[] = [$uVal, $pVal];
+                }
+            }
+            // 3. Also the live process environment overrides, if present.
+            $uEnv = isnm_env($uKey, null);
+            $pEnv = isnm_env($pKey, null);
+            if ($uEnv !== null && $uEnv !== '') {
+                $rawPairs[] = [$uEnv, (string) ($pEnv ?? '')];
+            }
+        }
+
+        $credSet = [];
+        $seen = [];
+        foreach ($rawPairs as [$u, $p]) {
+            $u = trim((string) $u);
+            if ($u === '' || strcasecmp($u, 'root') === 0) {
+                continue; // never attempt root or empty username
+            }
+            $key = $u . '|' . (string) $p;
+            if (isset($seen[$key])) {
+                continue;
+            }
+            $seen[$key] = true;
+            $credSet[] = ['user' => $u, 'pass' => (string) $p, 'db' => $db];
+        }
+
+        // Final safety net: the configured credential is always attempted.
+        $safetyKey = $user . '|' . $pass;
+        if ($user !== '' && strcasecmp($user, 'root') !== 0 && !isset($seen[$safetyKey])) {
+            $credSet[] = ['user' => $user, 'pass' => $pass, 'db' => $db];
+        }
+
+        // Deduplicate (legacy block kept for compatibility)
         $seen = [];
         $credSet = array_values(array_filter($credSet, function($c) use (&$seen) {
             $key = $c['user'] . '|' . $c['pass'];
