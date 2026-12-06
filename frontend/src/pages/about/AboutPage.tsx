@@ -59,8 +59,8 @@ const OBJECTIVES = [
 const PROGRAMMES = [
   { icon: Stethoscope, title: 'Certificate in Nursing', text: 'Comprehensive nursing programme with theoretical and practical training.' },
   { icon: Heart, title: 'Certificate in Midwifery', text: 'Specialised midwifery programme with hands-on delivery experience.' },
-  { icon: BookOpen, title: 'Diploma in Nursing — Extension', text: 'Advanced programme for enrolled nurses seeking a diploma qualification.' },
-  { icon: GraduationCap, title: 'Diploma in Midwifery — Extension', text: 'Advanced programme for enrolled midwives.' },
+  { icon: BookOpen, title: 'Diploma in Nursing (Extension)', text: 'Advanced programme for enrolled nurses seeking a diploma qualification.' },
+  { icon: GraduationCap, title: 'Diploma in Midwifery (Extension)', text: 'Advanced programme for enrolled midwives.' },
 ];
 
 export default function AboutPage() {
@@ -95,8 +95,8 @@ export default function AboutPage() {
               <div className="prose">
                 <p>
                   Our mission is to have a healthy and disease-free community by providing quality
-                  healthcare education. Everything we do is guided by our motto —{' '}
-                  <strong>&ldquo;Chosen to Serve&rdquo;</strong> — and by a disciplined mind for health
+                  healthcare education. Everything we do is guided by our motto,{' '}
+                  <strong>&ldquo;Chosen to Serve&rdquo;</strong>, and by a disciplined mind for health
                   action.
                 </p>
                 <p>
@@ -141,7 +141,7 @@ export default function AboutPage() {
             <Reveal delay={160}>
               <FeatureCard icon={<Sparkles size={24} />} title="Motto">
                 <p>
-                  &ldquo;Chosen to Serve&rdquo; — a disciplined mind for health action.
+                  &ldquo;Chosen to Serve&rdquo;, a disciplined mind for health action.
                 </p>
               </FeatureCard>
             </Reveal>

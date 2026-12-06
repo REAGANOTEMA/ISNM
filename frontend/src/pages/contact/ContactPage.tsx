@@ -59,7 +59,7 @@ export default function ContactPage() {
       <PageHero
         eyebrow="Contact Us"
         title="Our Contact Information"
-        subtitle="Get in touch with Iganga School of Nursing and Midwifery — we are here to help and answer any questions you may have."
+        subtitle="Get in touch with Iganga School of Nursing and Midwifery, we are here to help and answer any questions you may have."
         image={asset('about-campus.jpg')}
         crumbs={[{ label: 'Home', to: '/' }, { label: 'Contact' }]}
       />
@@ -75,7 +75,7 @@ export default function ContactPage() {
                     <h3>Our location</h3>
                     <p>P.O. Box 418, Iganga, Uganda</p>
                     <p>Before C.M.S Trading Centre</p>
-                    <p>Along Jinja–Iganga Highway, after Nekoli Guest House</p>
+                    <p>Along Jinja,Iganga Highway, after Nekoli Guest House</p>
                   </div>
                 </div>
               </Reveal>
@@ -168,7 +168,7 @@ export default function ContactPage() {
                   <textarea id="message" name="message" value={form.message} onChange={update('message')} required />
                 </div>
 
-                {/* Honeypot — hidden from users, catches bots. */}
+                {/* Honeypot, hidden from users, catches bots. */}
                 <input
                   type="text"
                   name="website"
@@ -217,7 +217,7 @@ export default function ContactPage() {
             <Reveal delay={120}>
               <div className="prose">
                 <p><strong>Postal address:</strong> P.O. Box 418, Iganga, Uganda</p>
-                <p><strong>Directions:</strong> Before C.M.S Trading Centre, along the Jinja–Iganga Highway, after Nekoli Guest House.</p>
+                <p><strong>Directions:</strong> Before C.M.S Trading Centre, along the Jinja,Iganga Highway, after Nekoli Guest House.</p>
                 <p>
                   For admissions enquiries, use the admissions office contacts above. For general enquiries,
                   call the Principal’s office or send us a message using the form.

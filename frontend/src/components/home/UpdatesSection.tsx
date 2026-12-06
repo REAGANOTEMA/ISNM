@@ -35,7 +35,7 @@ export function UpdatesSection({ events, news, loading }: UpdatesSectionProps) {
         <SectionHeading
           eyebrow="Latest updates"
           title="News & Events"
-          subtitle="Where our community meets — the school calendar and the newsroom."
+          subtitle="Where our community meets, the school calendar and the newsroom."
           id="updates-title"
         />
 
@@ -62,7 +62,7 @@ export function UpdatesSection({ events, news, loading }: UpdatesSectionProps) {
                   <Reveal key={event.id} delay={position * 80}>
                     <a className="event-card" href={phpUrl('events.php')}>
                       <span className="event-card__date" aria-hidden="true">
-                        <strong>{date ? date.getDate() : '—'}</strong>
+                        <strong>{date ? date.getDate() : ''}</strong>
                         <em>{date ? new Intl.DateTimeFormat('en-GB', { month: 'short' }).format(date) : ''}</em>
                       </span>
                       <span className="event-card__body">

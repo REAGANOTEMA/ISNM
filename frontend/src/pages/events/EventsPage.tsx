@@ -27,7 +27,7 @@ export default function EventsPage() {
       <PageHero
         eyebrow="Events"
         title="Where our community meets."
-        subtitle="Learning beyond the timetable — ceremonies, workshops and community activities that shape the ISNM experience."
+        subtitle="Learning beyond the timetable, ceremonies, workshops and community activities that shape the ISNM experience."
         image={asset('hero-4.jpg')}
         crumbs={[{ label: 'Home', to: '/' }, { label: 'Events' }]}
       />

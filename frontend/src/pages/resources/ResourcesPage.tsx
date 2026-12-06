@@ -50,7 +50,7 @@ export default function ResourcesPage() {
       <PageHero
         eyebrow="Resources"
         title="Everything you need, in one place."
-        subtitle="Prepare with confidence — application, registration and clinical placement guidance for current and prospective students."
+        subtitle="Prepare with confidence, application, registration and clinical placement guidance for current and prospective students."
         image={asset('facilities-library.jpg')}
         crumbs={[{ label: 'Home', to: '/' }, { label: 'Resources' }]}
       />

@@ -44,7 +44,7 @@ export default function FacilitiesPage() {
       <PageHero
         eyebrow="Facilities"
         title="Spaces built for practice."
-        subtitle="Where theory becomes skill — modern classrooms, a skills laboratory, a library and a computer lab that support nursing and midwifery education."
+        subtitle="Where theory becomes skill, modern classrooms, a skills laboratory, a library and a computer lab that support nursing and midwifery education."
         image={asset('facilities-lab.jpg')}
         crumbs={[{ label: 'Home', to: '/' }, { label: 'Facilities' }]}
       />

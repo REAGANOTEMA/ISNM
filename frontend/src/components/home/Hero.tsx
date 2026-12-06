@@ -15,21 +15,27 @@ const HERO_IMAGES = [
 
 export function Hero() {
   const [index, setIndex] = useState(0);
+  const [paused, setPaused] = useState(false);
   const reducedMotion = useMemo(
     () => typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches,
     [],
   );
 
   useEffect(() => {
-    if (reducedMotion) return;
+    if (reducedMotion || paused) return;
     const timer = window.setInterval(() => {
       setIndex((current) => (current + 1) % HERO_IMAGES.length);
     }, 6500);
     return () => window.clearInterval(timer);
-  }, [reducedMotion]);
+  }, [reducedMotion, paused]);
 
   return (
-    <section className="hero" aria-label="Welcome to Iganga School of Nursing and Midwifery">
+    <section
+      className="hero"
+      aria-label="Welcome to Iganga School of Nursing and Midwifery"
+      onMouseEnter={() => setPaused(true)}
+      onMouseLeave={() => setPaused(false)}
+    >
       <div className="hero__media" aria-hidden="true">
         {HERO_IMAGES.map((src, position) => (
           <img
@@ -58,7 +64,7 @@ export function Hero() {
         <p className="hero__motto">“Chosen to Serve, Based on a disciplined mind for health action.”</p>
 
         <p className="hero__copy">
-          A premier nursing and midwifery institution in Iganga, Uganda — shaping compassionate,
+          A premier nursing and midwifery institution in Iganga, Uganda, shaping compassionate,
           competent healthcare professionals through rigorous academics, clinical excellence and
           disciplined practice.
         </p>
@@ -90,6 +96,20 @@ export function Hero() {
           </div>
         </dl>
       </Container>
+
+      <div className="hero__dots" role="tablist" aria-label="Campus highlights">
+        {HERO_IMAGES.map((source, position) => (
+          <button
+            key={source}
+            type="button"
+            role="tab"
+            aria-selected={position === index}
+            aria-label={`Show highlight ${position + 1}`}
+            className={`hero__dot${position === index ? ' is-active' : ''}`}
+            onClick={() => setIndex(position)}
+          />
+        ))}
+      </div>
 
       <a className="hero__scroll" href="#stats" aria-label="Scroll to statistics">
         <span>Explore</span>

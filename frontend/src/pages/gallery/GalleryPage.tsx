@@ -21,7 +21,7 @@ export default function GalleryPage() {
       <PageHero
         eyebrow="Gallery"
         title="The story, in pictures."
-        subtitle="Moments worth remembering — through the year at Iganga School of Nursing and Midwifery."
+        subtitle="Moments worth remembering, through the year at Iganga School of Nursing and Midwifery."
         image={asset('hero-1.jpg')}
         crumbs={[{ label: 'Home', to: '/' }, { label: 'Gallery' }]}
       />

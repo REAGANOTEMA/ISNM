@@ -88,7 +88,7 @@ export default function AdmissionsPage() {
       <PageHero
         eyebrow="Admissions"
         title="Your calling begins here."
-        subtitle="An education shaped by service. Review the pathways, prepare your documents, and submit your application online — we guide you from first enquiry through registration and orientation."
+        subtitle="An education shaped by service. Review the pathways, prepare your documents, and submit your application online, we guide you from first enquiry through registration and orientation."
         image={asset('about-students.jpg')}
         crumbs={[{ label: 'Home', to: '/' }, { label: 'Admissions' }]}
         actions={

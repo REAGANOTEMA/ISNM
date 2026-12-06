@@ -39,7 +39,7 @@ export default function PartnershipsPage() {
       <PageHero
         eyebrow="Partnerships"
         title="Better health, built together."
-        subtitle="Collaboration with consequence — working with hospitals, institutions, communities and supporters to strengthen healthcare education."
+        subtitle="Collaboration with consequence, working with hospitals, institutions, communities and supporters to strengthen healthcare education."
         image={asset('hero-5.jpg')}
         crumbs={[{ label: 'Home', to: '/' }, { label: 'Partnerships' }]}
       />

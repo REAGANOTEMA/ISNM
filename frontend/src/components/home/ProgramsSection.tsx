@@ -21,14 +21,14 @@ const PROGRAMS = [
   },
   {
     icon: <Stethoscope size={24} />,
-    title: 'Diploma in Nursing — Extension',
+    title: 'Diploma in Nursing (Extension)',
     duration: '1½ years',
     description: 'An advanced programme for enrolled nurses seeking diploma qualification and professional growth.',
     features: ['Advanced nursing concepts', 'Leadership training', 'Research methodology'],
   },
   {
     icon: <UserRound size={24} />,
-    title: 'Diploma in Midwifery — Extension',
+    title: 'Diploma in Midwifery (Extension)',
     duration: '1½ years',
     description: 'An advanced programme for enrolled midwives pursuing higher clinical and professional competence.',
     features: ['Advanced midwifery skills', 'High-risk pregnancy management', 'Neonatal care specialisation'],

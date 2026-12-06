@@ -29,7 +29,7 @@ export default function DonatePage() {
       <PageHero
         eyebrow="Support ISNM"
         title="Make a Difference"
-        subtitle="Your donation transforms healthcare education — helping us train competent, caring nurses and midwives for Uganda."
+        subtitle="Your donation transforms healthcare education, helping us train competent, caring nurses and midwives for Uganda."
         image={asset('cta-graduates.jpg')}
         crumbs={[{ label: 'Home', to: '/' }, { label: 'Donate' }]}
         actions={

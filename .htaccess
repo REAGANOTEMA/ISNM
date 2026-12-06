@@ -138,7 +138,9 @@
     RewriteRule ^ - [L]
     RewriteCond %{REQUEST_URI} \.(?:chunk|css|js|map|png|jpg|jpeg|gif|webp|svg|ico|woff2?|ttf|eot|pdf|json|xml|txt)$ [NC]
     RewriteRule ^ - [L]
-    RewriteRule ^(.*)$ app/$1 [R=302,L,QSA]
+    # Build a correct absolute URL path: <dir>[/route] -> <dir>/app/route
+    RewriteCond %{REQUEST_URI} ^(.*)/([^/]+?)/?$
+    RewriteRule ^ %1/app/%2 [R=302,L,QSA]
 </IfModule>
 
 

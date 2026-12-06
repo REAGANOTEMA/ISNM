@@ -94,7 +94,7 @@ export default function ProgramsPage() {
                       <p className="program-card__meta">
                         <span>
                           <Clock size={14} aria-hidden="true" />
-                          <strong>{programme.durationYears ?? '—'} years</strong>
+                          <strong>{programme.durationYears ?? 'N/A'} years</strong>
                         </span>
                         <span>
                           <Wallet size={14} aria-hidden="true" />

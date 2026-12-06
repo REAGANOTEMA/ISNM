@@ -62,7 +62,7 @@ export default function HistoryPage() {
       <PageHero
         eyebrow="Our History"
         title="A Legacy of Healthcare Excellence"
-        subtitle="From humble beginnings to a beacon of healthcare education — tracing the milestones that shaped Iganga School of Nursing and Midwifery."
+        subtitle="From humble beginnings to a beacon of healthcare education, tracing the milestones that shaped Iganga School of Nursing and Midwifery."
         image={asset('hero-2.jpg')}
         crumbs={[{ label: 'Home', to: '/' }, { label: 'About', to: '/about' }, { label: 'Our History' }]}
       />
@@ -146,7 +146,7 @@ export default function HistoryPage() {
               <SectionHeading align="left" title="Servant leadership, lasting legacy" />
               <div className="prose">
                 <blockquote className="quote-card__text" style={{ borderLeft: '3px solid var(--gold-500)', paddingLeft: 18 }}>
-                  &ldquo;We believe in servant leadership — leading by example, empowering both staff and
+                  &ldquo;We believe in servant leadership, leading by example, empowering both staff and
                   students to reach their full potential.&rdquo;
                 </blockquote>
                 <p>

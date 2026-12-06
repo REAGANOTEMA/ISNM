@@ -220,6 +220,49 @@
   }
 }
 
+/* Cinematic slide indicators */
+.hero__dots {
+  position: absolute;
+  right: clamp(18px, 4vw, 54px);
+  bottom: clamp(30px, 5vw, 54px);
+  z-index: 3;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.hero__dot {
+  width: 9px;
+  height: 9px;
+  padding: 0;
+  border: 1px solid rgba(255, 255, 255, 0.55);
+  border-radius: var(--radius-full);
+  background: transparent;
+  cursor: pointer;
+  transition:
+    width var(--dur) var(--ease),
+    background-color var(--dur) var(--ease),
+    border-color var(--dur) var(--ease);
+}
+
+.hero__dot:hover {
+  border-color: var(--gold-500);
+}
+
+.hero__dot.is-active {
+  width: 30px;
+  border-color: var(--gold-500);
+  background: var(--gold-500);
+}
+
+@media (max-width: 720px) {
+  .hero__dots {
+    right: 50%;
+    transform: translateX(50%);
+    bottom: 24px;
+  }
+}
+
 /* ------------------------------------------------------------
    Stats band
    ------------------------------------------------------------ */

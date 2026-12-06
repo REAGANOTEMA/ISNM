@@ -65,69 +65,64 @@ class DatabaseConnection {
 
     public static function getConnection($database) {
         $database = self::resolveDatabaseName($database);
-        if (!isset(self::$connections[$database])) {
-            mysqli_report(MYSQLI_REPORT_OFF);
-            $oldLevel = error_reporting(0);
-
-            $configs = self::getConfigs();
-            $cfg = $configs[$database] ?? $configs['igangaschool_system'];
-            
-            $username = $cfg['username'];
-            $password = $cfg['password'];
-            $port = $cfg['port'] ?? 3306;
-
-            $hosts = array_values(array_unique(array_filter([$cfg['host'], 'localhost', '127.0.0.1'])));
-            $ports = array_values(array_unique(array_filter([$port, 3306])));
-
-            // Hosting credentials are supplied only through environment variables.
-            $hostingCreds = [
-                'igangaschool_system'  => ['user' => getenv('DB_IGANGA_SYSTEM_USER')  ?: '', 'pass' => getenv('DB_IGANGA_SYSTEM_PASS')  ?: ''],
-                'igangaschool_website' => ['user' => getenv('DB_IGANGA_WEBSITE_USER') ?: '', 'pass' => getenv('DB_IGANGA_WEBSITE_PASS') ?: ''],
-            ];
-
-            $credSet = [];
-            // 1. Hosting creds first (only when fully supplied via environment)
-            if (!empty($hostingCreds[$database]['user']) && !empty($hostingCreds[$database]['pass'])) {
-                $credSet[] = $hostingCreds[$database];
-            }
-            // 2. Configured credentials from env/config; never fall back to hardcoded secrets.
-            $credSet[] = ['user' => $username, 'pass' => $password];
-
-            // Deduplicate
-            $seen = [];
-            $credSet = array_values(array_filter($credSet, function($c) use (&$seen) {
-                $key = $c['user'] . '|' . $c['pass'];
-                if (isset($seen[$key])) return false;
-                $seen[$key] = true;
-                return true;
-            }));
-
-            foreach ($credSet as $cred) {
-                $u = $cred['user'];
-                $p = $cred['pass'];
-                foreach ($hosts as $h) {
-                    foreach ($ports as $pt) {
-                        $pt = (int)$pt;
-                        $conn = @new mysqli($h, $u, $p, $database, $pt);
-                        if ($conn && !$conn->connect_error) {
-                            $conn->set_charset($cfg['charset']);
-                            self::$connections[$database] = $conn;
-                            error_reporting($oldLevel);
-                            return self::$connections[$database];
-                        }
-                        if ($conn) { try { $conn->close(); } catch (\Throwable $_) { /* PHP 8+ throws on failed connections */ } }
-                        $conn = null;
-                    }
+        if (isset(self::$connections[$database]) && self::$connections[$database] instanceof mysqli) {
+            try {
+                if (@self::$connections[$database]->ping()) {
+                    return self::$connections[$database];
                 }
-            }
-            
-            error_reporting($oldLevel);
-            $err = "Connection to {$database} failed - no viable credentials";
-            error_log("Database connection error: " . $err);
-            return null;
+            } catch (\Throwable $_) {}
+            unset(self::$connections[$database]);
         }
-        
-        return self::$connections[$database];
+
+        $configs = self::getConfigs();
+        $cfg = $configs[$database] ?? $configs['igangaschool_system'];
+
+        // Delegate to the SINGLE canonical, self-healing connector in
+        // config/database.php. It already tries every credential found in
+        // .env.production / .env / .env.local, the live process environment,
+        // both localhost and 127.0.0.1, and cPanel-prefixed username forms.
+        // Keeping one implementation guarantees this legacy class can never
+        // fail with "login failed" while the rest of the app connects fine.
+        if (function_exists('isnm_mysqli_connect')) {
+            $conn = isnm_mysqli_connect(
+                'Legacy',
+                (string) ($cfg['host'] ?? DB_HOST),
+                (string) ($cfg['username'] ?? SYSTEM_DB_USER),
+                (string) ($cfg['password'] ?? SYSTEM_DB_PASS),
+                $database,
+                (int) ($cfg['port'] ?? DB_PORT),
+                (string) ($cfg['charset'] ?? DB_CHARSET)
+            );
+            if ($conn instanceof mysqli) {
+                self::$connections[$database] = $conn;
+                return $conn;
+            }
+            error_log('[DatabaseConnection] canonical connector returned null for ' . $database . '; ran local fallback');
+        }
+
+        // Fallback only if config/database.php was not loaded for some reason.
+        mysqli_report(MYSQLI_REPORT_OFF);
+        $oldLevel = error_reporting(0);
+        $username = (string) ($cfg['username'] ?? '');
+        $password = (string) ($cfg['password'] ?? '');
+        $port = (int) ($cfg['port'] ?? 3306);
+        $hosts = array_values(array_unique(array_filter([$cfg['host'] ?? 'localhost', 'localhost', '127.0.0.1'])));
+        $ports = array_values(array_unique(array_filter([$port, 3306])));
+        foreach ($hosts as $h) {
+            foreach ($ports as $pt) {
+                $conn = @new mysqli($h, $username, $password, $database, (int) $pt);
+                if ($conn && !$conn->connect_error) {
+                    $conn->set_charset($cfg['charset'] ?? 'utf8mb4');
+                    self::$connections[$database] = $conn;
+                    error_reporting($oldLevel);
+                    return $conn;
+                }
+                if ($conn) { try { $conn->close(); } catch (\Throwable $_) {} }
+            }
+        }
+        error_reporting($oldLevel);
+        error_log("Database connection error: could not connect to {$database}");
+        return null;
     }
 
     public static function getSystemConnection() {

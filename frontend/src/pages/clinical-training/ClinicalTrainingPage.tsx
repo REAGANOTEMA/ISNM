@@ -48,7 +48,7 @@ export default function ClinicalTrainingPage() {
       <PageHero
         eyebrow="Clinical Training"
         title="From classroom to patient care."
-        subtitle="Practice with purpose — supervised clinical training that turns knowledge into safe, compassionate care."
+        subtitle="Practice with purpose, supervised clinical training that turns knowledge into safe, compassionate care."
         image={asset('facilities-lab.jpg')}
         crumbs={[{ label: 'Home', to: '/' }, { label: 'Clinical Training' }]}
       />

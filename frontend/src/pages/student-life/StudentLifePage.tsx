@@ -38,7 +38,7 @@ export default function StudentLifePage() {
       <PageHero
         eyebrow="Student Life"
         title="Life together, learning together."
-        subtitle="More than a place to study — a community where discipline, care and service shape the next generation of health professionals."
+        subtitle="More than a place to study, a community where discipline, care and service shape the next generation of health professionals."
         image={asset('about-students.jpg')}
         crumbs={[{ label: 'Home', to: '/' }, { label: 'Student Life' }]}
       />

@@ -53,7 +53,7 @@ export default function VolunteerPage() {
                 <p>
                   Volunteers bring energy, expertise and perspective to our school. Whether you can
                   offer a few hours a week or a longer placement, your contribution helps students
-                  learn and grow — and strengthens healthcare in the communities we serve.
+                  learn and grow, and strengthens healthcare in the communities we serve.
                 </p>
                 <ul>
                   {BENEFITS.map((benefit) => (

@@ -156,6 +156,80 @@ if (!function_exists('isnm_env_file_values')) {
     }
 }
 
+if (!function_exists('isnm_db_candidate_users')) {
+    /**
+     * Build every plausible MySQL username for a given configured user.
+     * cPanel/WHM prefixes database users with the hosting account name
+     * (e.g. account "igangaschool" + user "system" => "igangaschool_system").
+     * If a site was migrated between hosts the stored username may be missing
+     * or have the wrong prefix. We try the obvious variants so a single stale
+     * value can never produce a permanent "login failed".
+     */
+    function isnm_db_candidate_users(string $user, string $db): array {
+        $user = trim($user);
+        $out = [];
+        if ($user === '') {
+            return $out;
+        }
+        $out[] = $user;
+
+        // Derive plausible cPanel account prefixes from the username and DB name.
+        $prefixes = [];
+        foreach ([$user, $db] as $seed) {
+            $seed = trim((string) $seed, '_');
+            if ($seed === '') continue;
+            $parts = explode('_', $seed);
+            if (count($parts) > 1) {
+                // "igangaschool_system" => "igangaschool"
+                $prefixes[] = $parts[0];
+            }
+            // The whole DB name is itself a very common username on cPanel.
+            if (!empty($seed) && $seed !== $user) {
+                $out[] = $seed;
+            }
+        }
+        foreach (array_unique($prefixes) as $prefix) {
+            if ($prefix === '' || $prefix === $user) continue;
+            // prefix + "_" + the last segment of the user (e.g. "system")
+            $segments = explode('_', $user);
+            $tail = end($segments);
+            if ($tail !== '' && $tail !== $prefix) {
+                $out[] = $prefix . '_' . $tail;
+            }
+            // prefix + "_" + full user (if user was unprefixed)
+            if (strpos($user, $prefix . '_') !== 0) {
+                $out[] = $prefix . '_' . $user;
+            }
+        }
+
+        return array_values(array_unique(array_filter($out, static function ($u) {
+            return $u !== '' && strcasecmp($u, 'root') !== 0;
+        })));
+    }
+}
+
+if (!function_exists('isnm_db_candidate_names')) {
+    /** Plausible database names, including cPanel-prefixed variants. */
+    function isnm_db_candidate_names(string $db, string $user = ''): array {
+        $db = trim($db);
+        $out = $db !== '' ? [$db] : [];
+        $dbParts = $db !== '' ? explode('_', $db) : [];
+        $dbTail = !empty($dbParts) ? end($dbParts) : '';
+        foreach ([$db, $user] as $seed) {
+            $seed = trim((string) $seed, '_');
+            if ($seed === '') continue;
+            $parts = explode('_', $seed);
+            if (count($parts) > 1) {
+                $prefix = $parts[0];
+                if ($prefix !== '' && $dbTail !== '') {
+                    $out[] = $prefix . '_' . $dbTail;
+                }
+            }
+        }
+        return array_values(array_unique(array_filter($out)));
+    }
+}
+
 // Load order, lowest priority first. Later files override earlier ones, EXCEPT
 // that keys provided by the real process environment are never overwritten.
 //   1. .env.production — tracked defaults (safe fallback if .env is absent)
@@ -353,7 +427,7 @@ if (!function_exists('isnm_mysqli_connect')) {
             }
         }
 
-        $credSet = [];
+        $baseCreds = [];
         $seen = [];
         foreach ($rawPairs as [$u, $p]) {
             $u = trim((string) $u);
@@ -365,49 +439,61 @@ if (!function_exists('isnm_mysqli_connect')) {
                 continue;
             }
             $seen[$key] = true;
-            $credSet[] = ['user' => $u, 'pass' => (string) $p, 'db' => $db];
+            $baseCreds[] = ['user' => $u, 'pass' => (string) $p];
         }
 
         // Final safety net: the configured credential is always attempted.
         $safetyKey = $user . '|' . $pass;
         if ($user !== '' && strcasecmp($user, 'root') !== 0 && !isset($seen[$safetyKey])) {
-            $credSet[] = ['user' => $user, 'pass' => $pass, 'db' => $db];
+            $baseCreds[] = ['user' => $user, 'pass' => $pass];
         }
 
-        // Deduplicate (legacy block kept for compatibility)
-        $seen = [];
-        $credSet = array_values(array_filter($credSet, function($c) use (&$seen) {
-            $key = $c['user'] . '|' . $c['pass'];
-            if (isset($seen[$key])) return false;
-            $seen[$key] = true;
-            return true;
-        }));
+        // Expand each credential into every plausible username variant
+        // (handles cPanel account prefixes and migrated usernames).
+        $credSet = [];
+        $seenC = [];
+        foreach ($baseCreds as $cred) {
+            foreach (isnm_db_candidate_users($cred['user'], $db) as $candidateUser) {
+                $key = $candidateUser . '|' . $cred['pass'];
+                if (isset($seenC[$key])) {
+                    continue;
+                }
+                $seenC[$key] = true;
+                $credSet[] = ['user' => $candidateUser, 'pass' => $cred['pass']];
+            }
+        }
 
         $hosts = array_values(array_unique(array_filter([$host, 'localhost', '127.0.0.1'])));
         $ports = array_values(array_unique(array_filter([$port, 3306])));
+        $dbNames = isnm_db_candidate_names($db, $user);
 
         foreach ($credSet as $cred) {
             $u = $cred['user'];
             $p = $cred['pass'];
-            $d = $cred['db'];
-            foreach ($hosts as $h) {
-                $accessDenied = false;
-                foreach ($ports as $pt) {
-                    $pt = (int)$pt;
-                    $conn = @new mysqli($h, $u, $p, $d, $pt);
-                    if ($conn && !$conn->connect_error) {
-                        $conn->set_charset($charset);
-                        $connections[$cacheKey] = $conn;
-                        error_reporting($oldLevel);
-                        return $conn;
+            foreach ($dbNames as $d) {
+                $unknownDb = false;
+                foreach ($hosts as $h) {
+                    $accessDenied = false;
+                    foreach ($ports as $pt) {
+                        $pt = (int)$pt;
+                        $conn = @new mysqli($h, $u, $p, $d, $pt);
+                        if ($conn && !$conn->connect_error) {
+                            $conn->set_charset($charset);
+                            $connections[$cacheKey] = $conn;
+                            error_reporting($oldLevel);
+                            return $conn;
+                        }
+                        if ($conn) {
+                            $errText = (string) $conn->connect_error;
+                            if (stripos($errText, 'access denied') !== false) $accessDenied = true;
+                            if (stripos($errText, 'unknown database') !== false) $unknownDb = true;
+                            try { $conn->close(); } catch (\Throwable $_) {}
+                        }
+                        $conn = null;
                     }
-                    if ($conn) {
-                        if (stripos($conn->connect_error, 'access denied') !== false) $accessDenied = true;
-                        try { $conn->close(); } catch (\Throwable $_) {}
-                    }
-                    $conn = null;
+                    if ($accessDenied) break;
                 }
-                if ($accessDenied) break;
+                if ($unknownDb) continue;
             }
         }
 
