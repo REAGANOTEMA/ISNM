@@ -31,7 +31,21 @@ if (!function_exists('isnm_load_env')) {
      * "export KEY=value" syntax and quoted values. A corrupted/empty file yields
      * no keys and never breaks boot.
      */
-    function isnm_load_env(string $path): void {
+    function isnm_load_env(string $path, bool $override = false): void {
+        // Capture (once) the keys that were supplied by the *real* process
+        // environment (cPanel, Apache SetEnv, Passenger, Docker, systemd, a
+        // Windows service account, etc.). Those must always win over any file so
+        // a stale committed .env.production can never clobber live credentials.
+        static $protectedKeys = null;
+        if ($protectedKeys === null) {
+            $protectedKeys = [];
+            foreach (array_keys($_ENV + $_SERVER) as $k) {
+                if (is_string($k) && $k !== '' && getenv($k) !== false) {
+                    $protectedKeys[$k] = true;
+                }
+            }
+        }
+
         if (!is_file($path) || !is_readable($path)) {
             return;
         }
@@ -66,26 +80,41 @@ if (!function_exists('isnm_load_env')) {
                 $value = substr($value, 1, -1);
             }
 
-            if ($key !== '') {
-                $_ENV[$key] = $value;
-                $_SERVER[$key] = $value;
-                putenv($key . '=' . $value);
+            if ($key === '') {
+                continue;
             }
+            // A live process environment variable always takes precedence.
+            if (isset($protectedKeys[$key])) {
+                continue;
+            }
+            // Respect higher-priority files that were loaded earlier unless this
+            // file is explicitly allowed to override them.
+            if (!$override && getenv($key) !== false) {
+                continue;
+            }
+            $_ENV[$key] = $value;
+            $_SERVER[$key] = $value;
+            putenv($key . '=' . $value);
         }
     }
 }
 
-// Load order: base credentials first, then environment-specific overrides.
-// NOTE: .env.local is a LOCAL DEV file and is only loaded when it is really active,
-// so it can never override production credentials on the live server.
-isnm_load_env(__DIR__ . '/../.env');
-// Deployed hosting credentials (tracked in the repo). Loaded whenever present;
-// the base .env above has already populated defaults, and these values fill/override.
+// Load order, lowest priority first. Later files override earlier ones, EXCEPT
+// that keys provided by the real process environment are never overwritten.
+//   1. .env.production — tracked defaults (safe fallback if .env is absent)
+//   2. .env            — server/operator-specific values (wins over defaults)
+//   3. .env.local      — local development only (wins over everything on disk)
+// This guarantees the live host can override credentials by editing .env, and a
+// stale committed .env.production can no longer break a correctly configured host.
 if (is_file(__DIR__ . '/../.env.production')) {
     isnm_load_env(__DIR__ . '/../.env.production');
 }
-if (is_file(__DIR__ . '/../.env.local')) {
-    isnm_load_env(__DIR__ . '/../.env.local');
+isnm_load_env(__DIR__ . '/../.env', true);
+// .env.local is a LOCAL-DEVELOPMENT file. Never let it override live
+// credentials, even if it was accidentally uploaded to the server.
+$isnmAppEnv = strtolower((string) isnm_env('APP_ENV', 'production'));
+if ($isnmAppEnv !== 'production' && is_file(__DIR__ . '/../.env.local')) {
+    isnm_load_env(__DIR__ . '/../.env.local', true);
 }
 
 // ── Auto-detect session cookie path from actual deployment location ──

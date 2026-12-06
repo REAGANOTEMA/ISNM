@@ -4,7 +4,6 @@ import { Reveal } from '@/components/common/Reveal';
 import { SectionHeading } from '@/components/common/SectionHeading';
 import { Button } from '@/components/common/Button';
 import { PageHero } from '@/components/pages/PageHero';
-import { FeatureCard } from '@/components/pages/FeatureCard';
 import { CtaBand } from '@/components/pages/CtaBand';
 import { asset, phpUrl } from '@/utils/media';
 

@@ -1,4 +1,4 @@
-import { ArrowRight, ClipboardCheck, Eye, MessageSquare, ShieldCheck, Stethoscope } from 'lucide-react';
+import { ArrowRight, ClipboardCheck, MessageSquare, ShieldCheck, Stethoscope } from 'lucide-react';
 import { Container } from '@/components/common/Container';
 import { Reveal } from '@/components/common/Reveal';
 import { SectionHeading } from '@/components/common/SectionHeading';

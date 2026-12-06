@@ -1,5 +1,4 @@
 import { Link } from 'react-router-dom';
-import type { ReactNode } from 'react';
 import {
   MapPin,
   Phone,
@@ -38,13 +37,6 @@ const PORTALS = [
   { label: 'Contact', href: '/contact' },
   { label: 'Organogram', href: phpUrl('organogram.php') },
 ];
-
-const isAppRoute = (href: string): boolean =>
-  href.startsWith('/') && !href.startsWith('/ISNM/') && !/^https?:/i.test(href);
-
-function FootLink({ href, children }: { href: string; children: ReactNode }) {
-  return isAppRoute(href) ? <Link to={href}>{children}</Link> : <a href={href}>{children}</a>;
-}
 
 export function Footer() {
   const year = new Date().getFullYear();

@@ -255,6 +255,25 @@ class AuthenticationService {
         return ($r && $r->num_rows === 1) ? $r->fetch_assoc() : null;
     }
 
+    /**
+     * Generic authentication dispatcher used by the JSON API (/api/auth/login).
+     * Delegates to the existing, role-specific flows (authenticateStaff /
+     * authenticateStudent) so API logins behave exactly like the PHP login pages.
+     *
+     * @param string      $identifier Staff email OR student index number
+     * @param string      $password
+     * @param string      $type       'staff' (default) or 'student'
+     * @return array{success:bool,message?:string,user?:array,first_login?:bool}
+     */
+    public function authenticate($identifier, $password, $type = 'staff') {
+        $identifier = is_string($identifier) ? $identifier : '';
+        $type       = strtolower(trim((string) $type));
+        if ($type === 'student') {
+            return $this->authenticateStudent($identifier, '', '', $password);
+        }
+        return $this->authenticateStaff($identifier, $password);
+    }
+
     public function authenticateStudent($indexNumber, $fullName = '', $phoneNumber = '', $password = null) {
         $indexNumber = sanitizeInput($indexNumber);
         $fullName    = sanitizeInput($fullName);

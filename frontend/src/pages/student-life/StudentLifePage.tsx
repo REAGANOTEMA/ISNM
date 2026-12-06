@@ -1,4 +1,4 @@
-import { ArrowRight, BookOpenCheck, HeartHandshake, Home, Sparkles, Users } from 'lucide-react';
+import { ArrowRight, BookOpenCheck, HeartHandshake, Home, Users } from 'lucide-react';
 import { Container } from '@/components/common/Container';
 import { Reveal } from '@/components/common/Reveal';
 import { SectionHeading } from '@/components/common/SectionHeading';

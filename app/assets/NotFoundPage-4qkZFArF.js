@@ -1,6 +1,0 @@
-import{j as n,k as e,C as s,L as a,B as o,A as t,p as i}from"./index-ByWXOMbX.js";/**
- * @license lucide-react v0.446.0 - ISC
- *
- * This source code is licensed under the ISC license.
- * See the LICENSE file in the root directory of this source tree.
- */const r=n("House",[["path",{d:"M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8",key:"5wwlr5"}],["path",{d:"M3 10a2 2 0 0 1 .709-1.528l7-5.999a2 2 0 0 1 2.582 0l7 5.999A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z",key:"1d0kgt"}]]);function c(){return e.jsx("section",{className:"not-found",children:e.jsxs(s,{className:"not-found__inner",children:[e.jsx("p",{className:"eyebrow",children:"Error 404"}),e.jsx("h1",{children:"Page not found"}),e.jsx("p",{children:"The page you requested does not exist or may have moved. You can return to the homepage or continue to the main ISNM website."}),e.jsxs("div",{className:"not-found__actions",children:[e.jsxs(a,{to:"/",className:"btn btn--gold btn--md",children:[e.jsx("span",{className:"btn__icon","aria-hidden":"true",children:e.jsx(r,{size:16})}),e.jsx("span",{children:"Back to homepage"})]}),e.jsx(o,{href:i("index.php"),variant:"outline",icon:e.jsx(t,{size:16}),children:"Main website"})]})]})})}export{c as default};

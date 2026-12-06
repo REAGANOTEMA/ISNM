@@ -1,4 +1,6 @@
-const API_BASE = (import.meta.env.VITE_API_BASE_URL || '/ISNM/api').replace(/\/+$/, '');
+import { API_BASE as RESOLVED_API_BASE } from '@/utils/base';
+
+const API_BASE = RESOLVED_API_BASE;
 
 export class ApiError extends Error {
   readonly status: number;

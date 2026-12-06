@@ -1,7 +1,4 @@
-const stripTrailing = (value: string) => value.replace(/\/+$/, '');
-
-const MEDIA_BASE = stripTrailing(import.meta.env.VITE_MEDIA_BASE_URL || '/ISNM');
-const PHP_BASE = stripTrailing(import.meta.env.VITE_PHP_BASE_URL || '/ISNM');
+import { MEDIA_BASE, PHP_BASE } from './base';
 
 /** Resolve a media path served by the PHP host (images, uploads, etc.). */
 export const media = (path: string): string =>

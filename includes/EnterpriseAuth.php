@@ -145,8 +145,29 @@ class EnterpriseAuth {
         ];
     }
 
+    /**
+     * True when the current request is being served by the JSON API router
+     * (api/index.php). Used so API clients receive JSON errors instead of an
+     * HTML login redirect that the React frontend cannot interpret.
+     */
+    private function isApiRequest(): bool {
+        $script = str_replace('\\', '/', (string)($_SERVER['SCRIPT_NAME'] ?? ''));
+        if (stripos($script, '/api/') !== false) {
+            return true;
+        }
+        $uri = str_replace('\\', '/', (string)($_SERVER['REQUEST_URI'] ?? ''));
+        if (preg_match('#/api(/|$|\?)#i', $uri)) {
+            return true;
+        }
+        $accept = (string)($_SERVER['HTTP_ACCEPT'] ?? '');
+        return stripos($accept, 'application/json') !== false;
+    }
+
     public function requireAuth(): void {
         if (!$this->isAuthenticated()) {
+            if ($this->isApiRequest()) {
+                Response::unauthorized('Authentication required');
+            }
             $loginUrl = $this->getUserType() === 'student' ? '../student-login.php' : '../organogram.php';
             Response::redirect($loginUrl);
         }
