@@ -67,8 +67,8 @@ ReactDOM.createRoot(document.getElementById('root') as HTMLElement).render(
 // offline resilience in production builds only.
 if ('serviceWorker' in navigator && import.meta.env.PROD) {
   window.addEventListener('load', () => {
-    const swUrl = new URL('sw.js', document.baseURI).toString();
-    navigator.serviceWorker.register(swUrl).catch(() => {
+    const swUrl = new URL('sw.js', window.location.href).toString();
+    navigator.serviceWorker.register(swUrl, { scope: './' }).catch(() => {
       /* Service worker is an enhancement; ignore registration failures. */
     });
   });

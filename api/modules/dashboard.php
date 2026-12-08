@@ -4,9 +4,9 @@
  * Role-aware dashboard data for the React + TypeScript frontend.
  *
  * Routes:
- *   GET /api/dashboard/overview  — user, role modules, real stats, announcements
- *   GET /api/dashboard/modules   — grouped role-specific modules only
- *   GET /api/dashboard/module    — inline read-only data for a single module
+ *   GET /api/dashboard/overview  â€” user, role modules, real stats, announcements
+ *   GET /api/dashboard/modules   â€” grouped role-specific modules only
+ *   GET /api/dashboard/module    â€” inline read-only data for a single module
  *
  * All data is read from the existing system / website databases through the
  * canonical connection helpers. Nothing is written, dropped or reset here.
@@ -192,7 +192,7 @@ class Api_Dashboard
             return [[
                 'label' => 'System',
                 'value' => 'Offline',
-                'hint'  => 'Database unavailable — please contact ICT',
+                'hint'  => 'Database unavailable â€” please contact ICT',
                 'tone'  => 'warning',
             ]];
         }
@@ -232,7 +232,7 @@ class Api_Dashboard
         $row = $this->firstRow($system, "SELECT full_name, index_number, program, status FROM students WHERE id = $id LIMIT 1");
         if ($row) {
             $stats[] = ['label' => 'Student',        'value' => (string) ($row['full_name'] ?: 'Student'), 'hint' => (string) ($row['index_number'] ?: ''), 'tone' => 'navy', 'icon' => 'user'];
-            $stats[] = ['label' => 'Programme',      'value' => (string) ($row['program'] ?: '—'),          'hint' => 'Current programme', 'tone' => 'blue', 'icon' => 'book'];
+            $stats[] = ['label' => 'Programme',      'value' => (string) ($row['program'] ?: 'â€”'),          'hint' => 'Current programme', 'tone' => 'blue', 'icon' => 'book'];
             $stats[] = ['label' => 'Status',         'value' => (string) ($row['status'] ?: 'Active'),      'hint' => 'Enrolment status', 'tone' => 'green', 'icon' => 'check'];
         }
         $balance = $this->firstRow($system, "SELECT COALESCE(SUM(balance),0) bal FROM student_invoices WHERE student_id = $id");
@@ -340,93 +340,161 @@ class Api_Dashboard
     {
         $k = $key . ' ' . $this->slug($title);
         $system = getSystemConnection();
+        $role = (string) ($_SESSION['role'] ?? '');
 
-        if ($this->contains($k, ['student-management', 'student-records', 'student-directory', 'student-search', 'student-lookup', 'student-management'])) {
-            if ($isStudent || !$system instanceof mysqli) return null;
-            $rows = $this->allRows($system,
-                "SELECT id, full_name, index_number, program, status
-                 FROM students WHERE status NOT IN ('Deleted') ORDER BY id DESC LIMIT 40");
-            return [
-                'kind'    => 'table',
-                'columns' => [
-                    ['key' => 'full_name',    'label' => 'Student'],
-                    ['key' => 'index_number', 'label' => 'Index No.'],
-                    ['key' => 'program',      'label' => 'Programme'],
-                    ['key' => 'status',       'label' => 'Status'],
-                ],
-                'rows'    => $rows,
-                'note'    => 'Showing the 40 most recent student records.',
-            ];
+        if ($this->contains($k, ['student-management', 'student-records', 'student-directory', 'student-search', 'student-lookup', 'all-students', 'admitted-students', 'active-students'])) {
+            if ($isStudent || !$system instanceof mysqli) return $this->studentSelf($system);
+            $rows = $this->safeRows($system,
+                "SELECT full_name, index_number, program, status FROM students WHERE status NOT IN ('Deleted') ORDER BY id DESC LIMIT 40",
+                ["SELECT full_name, index_number, program, status FROM students ORDER BY id DESC LIMIT 40"]);
+            return ['kind'=>'table','columns'=>[['key'=>'full_name','label'=>'Student'],['key'=>'index_number','label'=>'Index No.'],['key'=>'program','label'=>'Programme'],['key'=>'status','label'=>'Status']],'rows'=>$rows,'summary'=>[],'note'=>'Latest student records (read-only preview). Use "Open full module" for full actions.'];
         }
 
-        if ($this->contains($k, ['staff-directory', 'staff-overview', 'staff-lookup', 'staff-management'])) {
+        if ($this->contains($k, ['admission', 'applicant', 'application'])) {
             if ($isStudent || !$system instanceof mysqli) return null;
-            $rows = $this->allRows($system,
-                "SELECT s.full_name, s.position, s.department, COALESCE(sr.role_name, s.position) AS role_name, s.status
-                 FROM staff s LEFT JOIN staff_roles sr ON s.role_id = sr.id
-                 ORDER BY s.full_name ASC LIMIT 60");
-            return [
-                'kind'    => 'table',
-                'columns' => [
-                    ['key' => 'full_name',   'label' => 'Staff'],
-                    ['key' => 'role_name',   'label' => 'Role'],
-                    ['key' => 'department',  'label' => 'Department'],
-                    ['key' => 'status',      'label' => 'Status'],
-                ],
-                'rows'    => $rows,
-                'note'    => 'Current staff directory.',
-            ];
+            $rows = $this->safeRows($system,
+                "SELECT full_name, program_applied AS program, phone, status, created_at AS date FROM student_applications ORDER BY id DESC LIMIT 40",
+                ["SELECT name AS full_name, course AS program, phone, status, created_at AS date FROM applications ORDER BY id DESC LIMIT 40"]);
+            if (!$rows) return ['kind'=>'info','columns'=>[],'rows'=>[],'summary'=>[],'note'=>'Open the full module to manage applications and admissions.'];
+            return ['kind'=>'table','columns'=>[['key'=>'full_name','label'=>'Applicant'],['key'=>'program','label'=>'Programme'],['key'=>'phone','label'=>'Phone'],['key'=>'status','label'=>'Status'],['key'=>'date','label'=>'Date']],'rows'=>$rows,'summary'=>[],'note'=>'Recent applications (read-only preview).'];
         }
 
-        if ($this->contains($k, ['programmes', 'program-management', 'programs', 'academic-programs'])) {
+        if ($this->contains($k, ['staff-directory', 'staff-overview', 'staff-lookup', 'staff-management', 'staff-list', 'all-staff', 'employee', 'leave', 'hr'])) {
+            if ($isStudent || !$system instanceof mysqli) return null;
+            $rows = $this->safeRows($system,
+                "SELECT s.full_name, COALESCE(sr.role_name, s.position) AS role_name, s.department, s.status FROM staff s LEFT JOIN staff_roles sr ON s.role_id = sr.id ORDER BY s.full_name ASC LIMIT 60",
+                ["SELECT full_name, position AS role_name, department, status FROM staff ORDER BY full_name ASC LIMIT 60"]);
+            return ['kind'=>'table','columns'=>[['key'=>'full_name','label'=>'Staff'],['key'=>'role_name','label'=>'Role'],['key'=>'department','label'=>'Department'],['key'=>'status','label'=>'Status']],'rows'=>$rows,'summary'=>[],'note'=>'Current staff directory (read-only preview).'];
+        }
+
+        if ($this->contains($k, ['programmes', 'program-management', 'programs', 'academic-programs', 'courses', 'course', 'curriculum'])) {
             if (!$system instanceof mysqli) return null;
-            $rows = $this->allRows($system,
-                "SELECT program_code, program_name, program_type, duration_years, total_fee
-                 FROM academic_programs ORDER BY program_name ASC");
-            return [
-                'kind'    => 'table',
-                'columns' => [
-                    ['key' => 'program_name',  'label' => 'Programme'],
-                    ['key' => 'program_code',  'label' => 'Code'],
-                    ['key' => 'program_type',  'label' => 'Type'],
-                    ['key' => 'duration_years','label' => 'Years'],
-                ],
-                'rows'    => $rows,
-                'note'    => 'Active academic programmes.',
-            ];
+            $rows = $this->safeRows($system,
+                "SELECT program_code, program_name, program_type, duration_years FROM academic_programs ORDER BY program_name ASC",
+                ["SELECT code AS program_code, name AS program_name, type AS program_type, duration AS duration_years FROM programs ORDER BY name ASC"]);
+            return ['kind'=>'table','columns'=>[['key'=>'program_name','label'=>'Programme'],['key'=>'program_code','label'=>'Code'],['key'=>'program_type','label'=>'Type'],['key'=>'duration_years','label'=>'Years']],'rows'=>$rows,'summary'=>[],'note'=>'Academic programmes configured in the system.'];
         }
 
-        if ($this->contains($k, ['announcement'])) {
-            return ['kind' => 'list', 'rows' => $this->announcements(10), 'note' => 'Latest public announcements.'];
+        if ($this->contains($k, ['announcement', 'news', 'notice', 'circular', 'communication'])) {
+            $rows = $this->announcements(12);
+            return ['kind'=>'list','columns'=>[],'rows'=>$rows,'summary'=>[],'note'=>'Latest announcements/notices (read-only preview).'];
         }
 
-        if ($this->contains($k, ['notification'])) {
+        if ($this->contains($k, ['notification', 'inbox', 'message'])) {
             if ($isStudent) return null;
             $rows = $this->buildActivity(false);
-            return ['kind' => 'list', 'rows' => $rows, 'note' => 'Your recent notifications.'];
+            return ['kind'=>'list','columns'=>[],'rows'=>$rows,'summary'=>[],'note'=>'Your recent notifications/messages.'];
         }
 
-        if ($this->contains($k, ['fees', 'student-fees', 'bursar', 'payments', 'financial'])) {
-            if ($isStudent || !$this->canSeeFinance((string) ($_SESSION['role'] ?? '')) || !$system instanceof mysqli) {
-                return null;
+        if ($this->contains($k, ['fees', 'student-fees', 'bursar', 'payments', 'financial', 'invoice', 'receipt', 'revenue', 'expenditure', 'budget', 'ledger', 'accounts', 'payroll', 'finance'])) {
+            if (!$system instanceof mysqli) return null;
+            if ($isStudent) {
+                $id = (int) ($_SESSION['user_id'] ?? 0);
+                $sum = $this->safeFirstRow($system, "SELECT COUNT(*) invoices, COALESCE(SUM(net_amount),0) billed, COALESCE(SUM(amount_paid),0) paid, COALESCE(SUM(balance),0) balance FROM student_invoices WHERE student_id = $id");
+                if ($sum) {
+                    return ['kind'=>'summary','columns'=>[],'rows'=>[],'summary'=>[['label'=>'Invoices','value'=>(string)($sum['invoices']??'0')],['label'=>'Billed','value'=>$this->money((float)($sum['billed']??0))],['label'=>'Paid','value'=>$this->money((float)($sum['paid']??0))],['label'=>'Balance','value'=>$this->money((float)($sum['balance']??0))]],'note'=>'Your fee summary. Open full module for details and receipts.'];
+                }
             }
-            $summary = $this->firstRow($system, "SELECT COUNT(*) invoices, COALESCE(SUM(net_amount),0) billed, COALESCE(SUM(amount_paid),0) paid, COALESCE(SUM(balance),0) balance FROM student_invoices");
-            return [
-                'kind'    => 'summary',
-                'summary' => [
-                    ['label' => 'Invoices',    'value' => (string) ($summary['invoices'] ?? '0')],
-                    ['label' => 'Billed',      'value' => $this->money((float) ($summary['billed'] ?? 0))],
-                    ['label' => 'Collected',   'value' => $this->money((float) ($summary['paid'] ?? 0))],
-                    ['label' => 'Outstanding', 'value' => $this->money((float) ($summary['balance'] ?? 0))],
-                ],
-                'note'    => 'Financial summary across all student invoices.',
-            ];
+            $summary = $this->safeFirstRow($system, "SELECT COUNT(*) invoices, COALESCE(SUM(net_amount),0) billed, COALESCE(SUM(amount_paid),0) paid, COALESCE(SUM(balance),0) balance FROM student_invoices");
+            if ($summary) {
+                return ['kind'=>'summary','columns'=>[],'rows'=>[],'summary'=>[['label'=>'Invoices','value'=>(string)($summary['invoices']??'0')],['label'=>'Billed','value'=>$this->money((float)($summary['billed']??0))],['label'=>'Collected','value'=>$this->money((float)($summary['paid']??0))],['label'=>'Outstanding','value'=>$this->money((float)($summary['balance']??0))]],'note'=>'Financial summary (read-only preview). Open full module for transactions and actions.'];
+            }
+        }
+
+        if ($this->contains($k, ['attendance'])) {
+            if (!$system instanceof mysqli) return null;
+            $rows = $this->safeRows($system,
+                "SELECT attendance_date AS date, class_name AS class, status, COUNT(*) AS total FROM student_attendance GROUP BY attendance_date, class_name, status ORDER BY attendance_date DESC LIMIT 30",
+                ["SELECT date, class_name AS class, status, COUNT(*) AS total FROM attendance GROUP BY date, class_name, status ORDER BY date DESC LIMIT 30"]);
+            if ($rows) return ['kind'=>'table','columns'=>[['key'=>'date','label'=>'Date'],['key'=>'class','label'=>'Class'],['key'=>'status','label'=>'Status'],['key'=>'total','label'=>'Count']],'rows'=>$rows,'summary'=>[],'note'=>'Recent attendance summary (read-only preview).'];
+        }
+
+        if ($this->contains($k, ['timetable', 'schedule', 'calendar'])) {
+            if (!$system instanceof mysqli) return null;
+            $rows = $this->safeRows($system,
+                "SELECT day_of_week AS day, start_time, end_time, course_name AS course, venue FROM timetables ORDER BY FIELD(day_of_week,'Monday','Tuesday','Wednesday','Thursday','Friday','Saturday','Sunday'), start_time LIMIT 40",
+                ["SELECT day, start_time, end_time, subject AS course, venue FROM timetable ORDER BY id DESC LIMIT 40"]);
+            if ($rows) return ['kind'=>'table','columns'=>[['key'=>'day','label'=>'Day'],['key'=>'start_time','label'=>'Start'],['key'=>'end_time','label'=>'End'],['key'=>'course','label'=>'Course/Subject'],['key'=>'venue','label'=>'Venue']],'rows'=>$rows,'summary'=>[],'note'=>'Timetable preview. Open full module for full schedule management.'];
+        }
+
+        if ($this->contains($k, ['exam', 'result', 'grade', 'mark', 'transcript'])) {
+            if (!$system instanceof mysqli) return null;
+            $rows = $this->safeRows($system,
+                "SELECT s.full_name AS student, er.course_name AS course, er.score, er.grade, er.term FROM exam_results er LEFT JOIN students s ON s.id = er.student_id ORDER BY er.id DESC LIMIT 40",
+                ["SELECT student_name AS student, subject AS course, marks AS score, grade, term FROM results ORDER BY id DESC LIMIT 40"]);
+            if ($rows) return ['kind'=>'table','columns'=>[['key'=>'student','label'=>'Student'],['key'=>'course','label'=>'Course'],['key'=>'score','label'=>'Score'],['key'=>'grade','label'=>'Grade'],['key'=>'term','label'=>'Term']],'rows'=>$rows,'summary'=>[],'note'=>'Recent results preview. Open full module for full exam/result management.'];
+        }
+
+        if ($this->contains($k, ['library', 'book'])) {
+            if (!$system instanceof mysqli) return null;
+            $rows = $this->safeRows($system,
+                "SELECT title, author, category, status FROM library_books ORDER BY id DESC LIMIT 40",
+                ["SELECT title, author, category, status FROM books ORDER BY id DESC LIMIT 40"]);
+            if ($rows) return ['kind'=>'table','columns'=>[['key'=>'title','label'=>'Title'],['key'=>'author','label'=>'Author'],['key'=>'category','label'=>'Category'],['key'=>'status','label'=>'Status']],'rows'=>$rows,'summary'=>[],'note'=>'Library records preview.'];
+        }
+
+        if ($this->contains($k, ['asset', 'inventory', 'store', 'stock', 'procurement'])) {
+            if (!$system instanceof mysqli) return null;
+            $rows = $this->safeRows($system,
+                "SELECT item_name AS item, category, quantity, condition_status AS status FROM inventory_items ORDER BY id DESC LIMIT 40",
+                ["SELECT name AS item, category, quantity, status FROM assets ORDER BY id DESC LIMIT 40"]);
+            if ($rows) return ['kind'=>'table','columns'=>[['key'=>'item','label'=>'Item'],['key'=>'category','label'=>'Category'],['key'=>'quantity','label'=>'Qty'],['key'=>'status','label'=>'Status']],'rows'=>$rows,'summary'=>[],'note'=>'Inventory/assets preview.'];
+        }
+
+        if ($this->contains($k, ['hostel', 'accommodation', 'room'])) {
+            if (!$system instanceof mysqli) return null;
+            $rows = $this->safeRows($system,
+                "SELECT room_name AS room, room_type AS type, capacity, status FROM hostel_rooms ORDER BY room_name ASC LIMIT 40",
+                ["SELECT name AS room, type, capacity, status FROM rooms ORDER BY name ASC LIMIT 40"]);
+            if ($rows) return ['kind'=>'table','columns'=>[['key'=>'room','label'=>'Room'],['key'=>'type','label'=>'Type'],['key'=>'capacity','label'=>'Capacity'],['key'=>'status','label'=>'Status']],'rows'=>$rows,'summary'=>[],'note'=>'Accommodation preview.'];
+        }
+
+        if ($this->contains($k, ['clinical', 'placement', 'rotation'])) {
+            if (!$system instanceof mysqli) return null;
+            $rows = $this->safeRows($system,
+                "SELECT student_name AS student, facility, department, start_date, status FROM clinical_placements ORDER BY id DESC LIMIT 40",
+                ["SELECT student_name AS student, hospital AS facility, ward AS department, start_date, status FROM placements ORDER BY id DESC LIMIT 40"]);
+            if ($rows) return ['kind'=>'table','columns'=>[['key'=>'student','label'=>'Student'],['key'=>'facility','label'=>'Facility'],['key'=>'department','label'=>'Department'],['key'=>'start_date','label'=>'Start'],['key'=>'status','label'=>'Status']],'rows'=>$rows,'summary'=>[],'note'=>'Clinical placement preview.'];
         }
 
         return null;
     }
 
-    /* --------------------------------------------------------------------- */
+    private function studentSelf($system): ?array
+    {
+        if (!$system instanceof mysqli) return null;
+        $id = (int) ($_SESSION['user_id'] ?? 0);
+        if ($id <= 0) return null;
+        $row = $this->safeFirstRow($system, "SELECT full_name, index_number, program, status, email, phone FROM students WHERE id = $id LIMIT 1");
+        if (!$row) return null;
+        $summary = [];
+        foreach ([['full_name','Name'],['index_number','Index No.'],['program','Programme'],['status','Status'],['email','Email'],['phone','Phone']] as [$k,$label]) {
+            if (isset($row[$k]) && $row[$k] !== '') $summary[] = ['label'=>$label,'value'=>(string)$row[$k]];
+        }
+        return ['kind'=>'summary','columns'=>[],'rows'=>[],'summary'=>$summary,'note'=>'Your student profile summary.'];
+    }
+
+    private function safeRows(mysqli $conn, string $sql, array $fallbacks = []): array
+    {
+        $rows = $this->allRows($conn, $sql);
+        if ($rows) return $rows;
+        foreach ($fallbacks as $q) {
+            $rows = $this->allRows($conn, $q);
+            if ($rows) return $rows;
+        }
+        return [];
+    }
+
+    private function safeFirstRow(mysqli $conn, string $sql, array $fallbacks = []): ?array
+    {
+        $row = $this->firstRow($conn, $sql);
+        if ($row) return $row;
+        foreach ($fallbacks as $q) {
+            $row = $this->firstRow($conn, $q);
+            if ($row) return $row;
+        }
+        return null;
+    }    /* --------------------------------------------------------------------- */
     /* Helpers                                                               */
     /* --------------------------------------------------------------------- */
 

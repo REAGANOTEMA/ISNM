@@ -1271,12 +1271,12 @@
 .page-hero, .hero, .about-hero, .programs-hero { overflow: clip; }
 @media (max-width: 900px) {
   .page-hero { min-height: 46vh; }
-  .page-hero__content { padding-block: 56px; }
+  .page-hero__inner { padding-block: 56px; }
 }
 @media (max-width: 640px) {
   .page-hero { min-height: 38vh; }
-  .page-hero__content { padding-block: 44px; }
-  .page-hero h1 { font-size: clamp(1.9rem, 9vw, 2.8rem); line-height: 1.12; }
+  .page-hero__inner { padding-block: 44px; }
+  .page-hero__title, .page-hero h1 { font-size: clamp(1.9rem, 9vw, 2.8rem); line-height: 1.12; }
   .leader-grid { grid-template-columns: 1fr 1fr; gap: 14px; }
   .program-detail__body { padding: 20px 18px; }
   .program-detail__body h3 { font-size: 1.35rem; }

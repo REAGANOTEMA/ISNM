@@ -1,4 +1,4 @@
-﻿import { API_BASE as RESOLVED_API_BASE } from '@/utils/base';
+import { API_BASE as RESOLVED_API_BASE } from '@/utils/base';
 
 const API_BASE = RESOLVED_API_BASE;
 
@@ -22,10 +22,10 @@ interface ApiEnvelope<T> {
 async function request<T>(path: string, init: RequestInit): Promise<T> {
   const clean = path.startsWith('/') ? path : '/' + path;
   const base = API_BASE.replace(/\/+$/, '');
-  // If base is relative (e.g. "./api"), resolve against current page.
+  // API_BASE is normalized to absolute/absolute-path by utils/base.ts.
   const url = base.startsWith('http') || base.startsWith('/')
     ? base + clean
-    : new URL(base + '/', window.location.href).pathname.replace(/\/+$/, '') + clean;
+    : new URL(base + '/', window.location.href).origin + new URL(base + '/', window.location.href).pathname.replace(/\/+$/, '') + clean;
 
   const response = await fetch(url, {
     credentials: 'include',

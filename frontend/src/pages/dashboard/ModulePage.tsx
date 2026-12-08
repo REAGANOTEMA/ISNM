@@ -11,7 +11,7 @@ interface ModuleLocationState {
 }
 
 function formatCell(value: string | number | null | undefined): string {
-  if (value === null || value === undefined || value === '') return '—';
+  if (value === null || value === undefined || value === '') return 'â€”';
   return String(value);
 }
 
@@ -157,8 +157,7 @@ export default function ModulePage() {
               {detail.kind === 'info' && (
                 <div className="dash-module-page__info">
                   <p>
-                    This module keeps its existing full functionality in the management system. Use the
-                    button above to open it with your current permissions preserved.
+                    This module is available in your role workspace. Live preview data appears here when available, and the full management actions remain available in the original module (permissions preserved).
                   </p>
                   {module?.href && (
                     <a className="dash-btn" href={phpUrl(module.href)} target="_blank" rel="noopener noreferrer">

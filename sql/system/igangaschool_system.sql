@@ -3,9 +3,9 @@
 -- https://www.phpmyadmin.net/
 --
 -- Host: localhost:3306
--- Generation Time: Oct 10, 2026 at 10:20 AM
--- Server version: 10.11.19-MariaDB
--- PHP Version: 8.4.26
+-- Generation Time: Dec 08, 2026 at 11:12 AM
+-- Server version: 10.11.20-MariaDB
+-- PHP Version: 8.4.28
 
 SET SQL_MODE = "NO_AUTO_VALUE_ON_ZERO";
 START TRANSACTION;
@@ -330,7 +330,25 @@ INSERT INTO `academic_programs` (`id`, `program_code`, `program_name`, `program_
 (1, 'DIP-NUR', 'Diploma in Nursing', 'Diploma', 'Nursing', 3.0, 0.00, 'Active', '2026-07-16 15:12:12', '2026-07-16 15:12:12'),
 (2, 'DIP-MID', 'Diploma in Midwifery', 'Diploma', 'Midwifery', 3.0, 0.00, 'Active', '2026-07-16 15:12:12', '2026-07-16 15:12:12'),
 (3, 'CERT-EN', 'Certificate in Enrolled Nursing', 'Certificate', 'Nursing', 2.0, 0.00, 'Active', '2026-07-16 15:12:12', '2026-07-16 15:12:12'),
-(4, 'CERT-MID', 'Certificate in Midwifery', 'Certificate', 'Midwifery', 2.0, 0.00, 'Active', '2026-07-16 15:12:12', '2026-07-16 15:12:12');
+(4, 'CERT-MID', 'Certificate in Midwifery', 'Certificate', 'Midwifery', 2.0, 0.00, 'Active', '2026-07-16 15:12:12', '2026-07-16 15:12:12'),
+(5, 'PGM-2', 'Certificate in Nursing', 'Certificate', NULL, 2.0, 0.00, 'Active', '2026-10-10 08:32:04', '2026-10-10 08:32:04'),
+(6, 'PGM-5', 'Diploma in Nursing Education', 'Diploma', NULL, 3.0, 0.00, 'Active', '2026-10-10 08:32:04', '2026-10-10 08:32:04'),
+(7, 'PGM-6', 'Bachelor of Science in Nursing', 'Degree', NULL, 4.0, 0.00, 'Active', '2026-10-10 08:32:04', '2026-10-10 08:32:04'),
+(8, 'PGM-8', 'Certificate in Nursing', 'Certificate', NULL, 2.0, 0.00, 'Active', '2026-10-10 08:32:04', '2026-10-10 08:32:04'),
+(9, 'PGM-11', 'Diploma in Nursing Education', 'Diploma', NULL, 3.0, 0.00, 'Active', '2026-10-10 08:32:04', '2026-10-10 08:32:04'),
+(10, 'PGM-12', 'Bachelor of Science in Nursing', 'Degree', NULL, 4.0, 0.00, 'Active', '2026-10-10 08:32:04', '2026-10-10 08:32:04'),
+(11, 'PGM-14', 'Certificate in Nursing', 'Certificate', NULL, 2.0, 0.00, 'Active', '2026-10-10 08:32:04', '2026-10-10 08:32:04'),
+(12, 'PGM-17', 'Diploma in Nursing Education', 'Diploma', NULL, 3.0, 0.00, 'Active', '2026-10-10 08:32:04', '2026-10-10 08:32:04'),
+(13, 'PGM-18', 'Bachelor of Science in Nursing', 'Degree', NULL, 4.0, 0.00, 'Active', '2026-10-10 08:32:04', '2026-10-10 08:32:04'),
+(14, 'PGM-20', 'Certificate in Nursing', 'Certificate', NULL, 2.0, 0.00, 'Active', '2026-10-10 08:32:04', '2026-10-10 08:32:04'),
+(15, 'PGM-23', 'Diploma in Nursing Education', 'Diploma', NULL, 3.0, 0.00, 'Active', '2026-10-10 08:32:04', '2026-10-10 08:32:04'),
+(16, 'PGM-24', 'Bachelor of Science in Nursing', 'Degree', NULL, 4.0, 0.00, 'Active', '2026-10-10 08:32:04', '2026-10-10 08:32:04'),
+(17, 'PGM-26', 'Certificate in Nursing', 'Certificate', NULL, 2.0, 0.00, 'Active', '2026-10-10 08:32:04', '2026-10-10 08:32:04'),
+(18, 'PGM-29', 'Diploma in Nursing Education', 'Diploma', NULL, 3.0, 0.00, 'Active', '2026-10-10 08:32:04', '2026-10-10 08:32:04'),
+(19, 'PGM-30', 'Bachelor of Science in Nursing', 'Degree', NULL, 4.0, 0.00, 'Active', '2026-10-10 08:32:04', '2026-10-10 08:32:04'),
+(20, 'PGM-32', 'Certificate in Nursing', 'Certificate', NULL, 2.0, 0.00, 'Active', '2026-10-10 08:32:04', '2026-10-10 08:32:04'),
+(21, 'PGM-35', 'Diploma in Nursing Education', 'Diploma', NULL, 3.0, 0.00, 'Active', '2026-10-10 08:32:04', '2026-10-10 08:32:04'),
+(22, 'PGM-36', 'Bachelor of Science in Nursing', 'Degree', NULL, 4.0, 0.00, 'Active', '2026-10-10 08:32:04', '2026-10-10 08:32:04');
 
 -- --------------------------------------------------------
 
@@ -15754,14 +15772,14 @@ CREATE TABLE `staff` (
 --
 
 INSERT INTO `staff` (`id`, `staff_id`, `full_name`, `email`, `phone`, `date_of_birth`, `gender`, `nin`, `password`, `role_id`, `position`, `department`, `is_active`, `status`, `hire_date`, `last_login`, `login_attempts`, `locked_until`, `is_first_login`, `password_changed`, `profile_photo`, `staff_category`, `created_at`, `updated_at`, `highest_qualification`, `year_of_experience`, `resignation_date`, `address`, `marital_status`, `nationality`, `religion`, `passport`) VALUES
-(1, 'DG-001', 'Director General', 'directorgeneral@igangaschoolofnursingandmidwifery.ac.ug', '', NULL, NULL, NULL, '$2y$10$y.BKuKDLYdoUeFMfgXtqQOO3h4fYssrcoZB3aKgDX.VrvY4uqVG7q', 1, 'Director General', 'Executive', 1, 'Active', '2026-07-15', '2026-07-30 13:30:27', 0, NULL, 0, 1, NULL, 'non-teaching', '2026-07-15 10:07:19', '2026-07-30 13:30:27', NULL, 0, NULL, NULL, NULL, 'Ugandan', NULL, NULL),
+(1, 'DG-001', 'Director General Doris', 'directorgeneral@igangaschoolofnursingandmidwifery.ac.ug', '', NULL, NULL, NULL, '$2y$10$y.BKuKDLYdoUeFMfgXtqQOO3h4fYssrcoZB3aKgDX.VrvY4uqVG7q', 1, 'Director General', 'Executive', 1, 'Active', '2026-07-15', '2026-10-10 13:27:23', 0, NULL, 0, 1, NULL, 'non-teaching', '2026-07-15 10:07:19', '2026-10-10 13:28:10', NULL, 0, NULL, NULL, NULL, 'Ugandan', NULL, NULL),
 (2, 'CEO-001', 'Chief Executive Officer', 'ceo@igangaschoolofnursingandmidwifery.ac.ug', NULL, NULL, NULL, NULL, '$2y$10$WXB/sJwqKDHMUDZpYj3VZOwdj4Nrpw3lGGE2b/SYkAbODyglBOD8q', 2, 'CEO', 'Executive', 1, 'Active', '2026-07-15', NULL, 0, NULL, 0, 1, NULL, 'non-teaching', '2026-07-15 10:07:19', '2026-07-16 19:01:39', NULL, 0, NULL, NULL, NULL, 'Ugandan', NULL, NULL),
 (3, 'DA-001', 'Director Academics', 'directoracademic@igangaschoolofnursingandmidwifery.ac.ug', NULL, NULL, NULL, NULL, '$2y$10$erOn9wIoOagBWYuWUdD0j.Gihha85DXHtW.2Tdf2G1NxA98UrrB7y', 3, 'Director Academics', 'Academic Affairs', 1, 'Active', '2026-07-15', NULL, 0, NULL, 0, 1, NULL, 'non-teaching', '2026-07-15 10:07:19', '2026-07-16 19:01:39', NULL, 0, NULL, NULL, NULL, 'Ugandan', NULL, NULL),
 (4, 'DF-001', 'Director Finance', 'finance@igangaschoolofnursingandmidwifery.ac.ug', NULL, NULL, NULL, NULL, '$2y$10$y.BKuKDLYdoUeFMfgXtqQOO3h4fYssrcoZB3aKgDX.VrvY4uqVG7q', 4, 'Director Finance', 'Finance', 1, 'Active', '2026-07-15', '2026-07-21 14:46:29', 0, NULL, 0, 1, NULL, 'non-teaching', '2026-07-15 10:07:19', '2026-07-21 14:46:29', NULL, 0, NULL, NULL, NULL, 'Ugandan', NULL, NULL),
 (5, 'PRIN-001', 'School Principal', 'principal@igangaschoolofnursingandmidwifery.ac.ug', NULL, NULL, NULL, NULL, '$2y$10$u7JCF3voi9a1vA606rayJuxMZNiFPC0KY0/JKG24uiocTgwhBvX4O', 7, 'School Principal', 'Administration', 1, 'Active', '2026-07-15', '2026-07-30 13:30:15', 0, NULL, 0, 1, NULL, 'non-teaching', '2026-07-15 10:07:19', '2026-07-30 13:30:15', NULL, 0, NULL, NULL, NULL, 'Ugandan', NULL, NULL),
 (6, 'DP-001', 'Deputy Principal', 'dep-principal@igangaschoolofnursingandmidwifery.ac.ug', NULL, NULL, NULL, NULL, '$2y$10$7AaHUF/Nok9WVUjeHdMRWesGEQ7IVm5/lOwFvhmd3rm2DU9P6WXwO', 8, 'Deputy Principal', 'Administration', 1, 'Active', '2026-07-15', NULL, 0, NULL, 0, 1, NULL, 'non-teaching', '2026-07-15 10:07:19', '2026-07-16 19:01:39', NULL, 0, NULL, NULL, NULL, 'Ugandan', NULL, NULL),
 (7, 'AR-001', 'Academic Registrar', 'academicregistrar@igangaschoolofnursingandmidwifery.ac.ug', NULL, NULL, NULL, NULL, '$2y$10$WXB/sJwqKDHMUDZpYj3VZOwdj4Nrpw3lGGE2b/SYkAbODyglBOD8q', 9, 'Academic Registrar', 'Academic Registrar', 1, 'Active', '2026-07-15', '2026-07-16 15:12:12', 0, NULL, 0, 1, NULL, 'non-teaching', '2026-07-15 10:07:19', '2026-07-16 19:01:39', NULL, 0, NULL, NULL, NULL, 'Ugandan', NULL, NULL),
-(8, 'HR-001', 'HR Manager', 'hr-manager@igangaschoolofnursingandmidwifery.ac.ug', NULL, NULL, NULL, NULL, '$2y$10$R9gdnzRVbjZSfYyWLMLNQuCGR8kALruSeGNve8gp0vk/XO5FDV4LW', 12, 'HR Manager', 'Human Resources', 1, 'Active', '2026-07-15', '2026-07-24 08:48:47', 0, NULL, 0, 1, NULL, 'non-teaching', '2026-07-15 10:07:19', '2026-07-24 08:48:47', NULL, 0, NULL, NULL, NULL, 'Ugandan', NULL, NULL),
+(8, 'HR-001', 'HR Manager', 'hr-manager@igangaschoolofnursingandmidwifery.ac.ug', NULL, NULL, NULL, NULL, '$2y$10$R9gdnzRVbjZSfYyWLMLNQuCGR8kALruSeGNve8gp0vk/XO5FDV4LW', 12, 'HR Manager', 'Human Resources', 1, 'Active', '2026-07-15', '2026-10-10 08:31:23', 0, NULL, 0, 1, NULL, 'non-teaching', '2026-07-15 10:07:19', '2026-10-10 08:31:23', NULL, 0, NULL, NULL, NULL, 'Ugandan', NULL, NULL),
 (9, 'SEC-001', 'School Secretary', 'secretary@igangaschoolofnursingandmidwifery.ac.ug', NULL, NULL, NULL, NULL, '$2y$10$WXB/sJwqKDHMUDZpYj3VZOwdj4Nrpw3lGGE2b/SYkAbODyglBOD8q', 11, 'School Secretary', 'Administration', 1, 'Active', '2026-07-15', '2026-07-21 14:25:41', 0, NULL, 0, 1, NULL, 'non-teaching', '2026-07-15 10:07:19', '2026-07-21 14:25:41', NULL, 0, NULL, NULL, NULL, 'Ugandan', NULL, NULL),
 (10, 'LIB-001', 'School Librarian', 'library@igangaschoolofnursingandmidwifery.ac.ug', NULL, NULL, NULL, NULL, '$2y$10$u7JCF3voi9a1vA606rayJuxMZNiFPC0KY0/JKG24uiocTgwhBvX4O', 13, 'School Librarian', 'Library', 1, 'Active', '2026-07-15', '2026-07-16 15:16:59', 0, NULL, 0, 1, NULL, 'non-teaching', '2026-07-15 10:07:19', '2026-07-16 19:01:39', NULL, 0, NULL, NULL, NULL, 'Ugandan', NULL, NULL),
 (11, 'NUR-001', 'Head of Nursing', 'nursing-dep@igangaschoolofnursingandmidwifery.ac.ug', NULL, NULL, NULL, NULL, '$2y$10$yekD0q9asIJGIeIRauUlw.uquoCYqTrY3f6PmIzxCgraB8UUjLR.O', 14, 'Head of Nursing', 'Nursing', 1, 'Active', '2026-07-15', NULL, 0, NULL, 0, 1, NULL, 'non-teaching', '2026-07-15 10:07:19', '2026-07-16 19:01:39', NULL, 0, NULL, NULL, NULL, 'Ugandan', NULL, NULL),
@@ -15775,7 +15793,7 @@ INSERT INTO `staff` (`id`, `staff_id`, `full_name`, `email`, `phone`, `date_of_b
 (19, 'SEC2-001', 'Security Officer', 'security@igangaschoolofnursingandmidwifery.ac.ug', NULL, NULL, NULL, NULL, '$2y$10$0TXXDluAYavgyjrnMqYqquhxnAn1FpQkPobTPEkth.FP5gEj3cHB.', 18, 'Security Officer', 'Security', 1, 'Active', '2026-07-15', NULL, 0, NULL, 0, 1, NULL, 'non-teaching', '2026-07-15 10:07:19', '2026-07-16 19:01:40', NULL, 0, NULL, NULL, NULL, 'Ugandan', NULL, NULL),
 (20, 'STO-001', 'Storekeeper', 'store@igangaschoolofnursingandmidwifery.ac.ug', NULL, NULL, NULL, NULL, '$2y$10$i1iR9ophK7vfAGM3zZRiieq/KAd14faOFPBT9Wd.30G6vh9T9Jhp2', 19, 'Storekeeper', 'Store', 1, 'Active', '2026-07-15', NULL, 0, NULL, 0, 1, NULL, 'non-teaching', '2026-07-15 10:07:19', '2026-07-16 19:01:40', NULL, 0, NULL, NULL, NULL, 'Ugandan', NULL, NULL),
 (21, 'G-001', 'Guild President', 'guildpresident@igangaschoolofnursingandmidwifery.ac.ug', NULL, NULL, NULL, NULL, '$2y$10$yekD0q9asIJGIeIRauUlw.uquoCYqTrY3f6PmIzxCgraB8UUjLR.O', 23, 'Guild President', 'Student Government', 1, 'Active', '2026-07-15', NULL, 0, NULL, 0, 1, NULL, 'non-teaching', '2026-07-15 10:07:19', '2026-07-16 19:01:39', NULL, 0, NULL, NULL, NULL, 'Ugandan', NULL, NULL),
-(22, 'ADM-001', 'Director Admissions', 'admissions@igangaschoolofnursingandmidwifery.ac.ug', NULL, NULL, NULL, NULL, '$2y$10$g1IB4tmEP35yggGeDEb3R.CvE1XIokmSshxw/7BkfSaD3isN7R9Yy', 6, 'Director Admissions', 'Admissions', 1, 'Active', '2026-07-15', '2026-07-20 18:38:02', 0, NULL, 0, 1, NULL, 'non-teaching', '2026-07-15 10:07:19', '2026-07-20 18:38:02', NULL, 0, NULL, NULL, NULL, 'Ugandan', NULL, NULL),
+(22, 'ADM-001', 'Director Admissions', 'admissions@igangaschoolofnursingandmidwifery.ac.ug', NULL, NULL, NULL, NULL, '$2y$10$g1IB4tmEP35yggGeDEb3R.CvE1XIokmSshxw/7BkfSaD3isN7R9Yy', 6, 'Director Admissions', 'Admissions', 1, 'Active', '2026-07-15', '2026-11-16 05:14:41', 0, NULL, 0, 1, NULL, 'non-teaching', '2026-07-15 10:07:19', '2026-11-16 05:14:41', NULL, 0, NULL, NULL, NULL, 'Ugandan', NULL, NULL),
 (23, 'ICT-001', 'Director ICT', 'dannybict@igangaschoolofnursingandmidwifery.ac.ug', NULL, NULL, NULL, NULL, '$2y$10$WXB/sJwqKDHMUDZpYj3VZOwdj4Nrpw3lGGE2b/SYkAbODyglBOD8q', 5, 'Director ICT', 'ICT', 1, 'Active', '2026-07-15', '2026-07-29 11:50:23', 0, NULL, 0, 1, NULL, 'non-teaching', '2026-07-15 10:07:19', '2026-07-29 11:50:23', NULL, 0, NULL, NULL, NULL, 'Ugandan', NULL, NULL),
 (24, 'SKL-001', 'Skills Lab Manager', 'skillslab@igangaschoolofnursingandmidwifery.ac.ug', NULL, NULL, NULL, NULL, '$2y$10$WXB/sJwqKDHMUDZpYj3VZOwdj4Nrpw3lGGE2b/SYkAbODyglBOD8q', 27, 'Skills Lab Manager', 'Skills Laboratory', 1, 'Active', '2026-07-15', NULL, 0, NULL, 0, 1, NULL, 'non-teaching', '2026-07-15 10:07:19', '2026-07-16 19:01:39', NULL, 0, NULL, NULL, NULL, 'Ugandan', NULL, NULL),
 (25, 'CLB-001', 'Computer Lab Manager', 'computerlab@igangaschoolofnursingandmidwifery.ac.ug', NULL, NULL, NULL, NULL, '$2y$10$L8E0ikt7T0FpFDjPUYX8eenzvzzKCsviru2UO/.sYd.GCzXdgQ1DC', 26, 'Computer Lab Manager', 'ICT', 1, 'Active', '2026-07-15', '2026-07-26 11:19:59', 0, NULL, 0, 1, NULL, 'non-teaching', '2026-07-15 10:07:19', '2026-07-26 11:19:59', NULL, 0, NULL, NULL, NULL, 'Ugandan', NULL, NULL),
@@ -28347,7 +28365,7 @@ ALTER TABLE `academic_curriculum_development`
 -- AUTO_INCREMENT for table `academic_programs`
 --
 ALTER TABLE `academic_programs`
-  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=5;
+  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=23;
 
 --
 -- AUTO_INCREMENT for table `academic_records`
