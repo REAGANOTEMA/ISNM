@@ -91,30 +91,31 @@ export function Footer() {
         </nav>
 
         <div className="site-footer__col site-footer__developer">
-          <h3>Designed &amp; Developed by</h3>
+          <p className="site-footer__devkicker">Designed &amp; Developed by</p>
           <a href="https://reagansoftinnovation.com" target="_blank" rel="noopener noreferrer" className="site-footer__devbrand" aria-label="ReaganSoft Innovation Limited">
-            <img src={media('images/reagansoft-innovation-logo.png')} alt="ReaganSoft Innovation logo" className="site-footer__devlogo" loading="lazy" />
-            <div className="site-footer__devwordmark">
+            <span className="site-footer__devlogo-wrap">
+              <img src={media('images/reagansoft-innovation-logo.png')} alt="ReaganSoft Innovation logo" className="site-footer__devlogo" loading="lazy" />
+            </span>
+            <span className="site-footer__devwordmark">
               <strong>ReaganSoft Innovation Limited</strong>
-              <span>Innovate. Automate. Transform.</span>
-            </div>
+              <span>Software &bull; Web &bull; Systems</span>
+            </span>
           </a>
-          <img src={media('images/reagansoft-innovation-moto.png')} alt="ReaganSoft Innovation - Innovate. Automate. Transform." className="site-footer__devmotto" loading="lazy" />
+          <div className="site-footer__devactions">
+            <a href="https://reagansoftinnovation.com" target="_blank" rel="noopener noreferrer" className="site-footer__devpill">Website</a>
+            <a href="https://wa.me/256772514889" target="_blank" rel="noopener noreferrer" className="site-footer__devpill site-footer__devpill--gold">WhatsApp</a>
+          </div>
           <ul className="site-footer__devlinks">
-            <li><a href="https://reagansoftinnovation.com" target="_blank" rel="noopener noreferrer">reagansoftinnovation.com</a></li>
-            <li><a href="https://wa.me/256772514889" target="_blank" rel="noopener noreferrer">MTN &bull; +256 772 514 889</a></li>
-            <li><a href="https://wa.me/256730314979" target="_blank" rel="noopener noreferrer">Airtel &bull; +256 730 314 979</a></li>
+            <li><a href="https://reagansoftinnovation.com" target="_blank" rel="noopener noreferrer"><Globe size={14} /> reagansoftinnovation.com</a></li>
+            <li><a href="https://wa.me/256772514889" target="_blank" rel="noopener noreferrer"><Phone size={14} /> +256 772 514 889 <small>(MTN)</small></a></li>
+            <li><a href="https://wa.me/256730314979" target="_blank" rel="noopener noreferrer"><Phone size={14} /> +256 730 314 979 <small>(Airtel)</small></a></li>
           </ul>
-          <a className="site-footer__support" href="https://wa.me/256772514889" target="_blank" rel="noopener noreferrer">
-            <MessageCircle size={16} /> Contact developer support
-          </a>
         </div>
       </Container>
 
       <div className="site-footer__bottom">
         <Container className="site-footer__bottom-inner">
           <p>Ã‚Â© {year} Iganga School of Nursing and Midwifery. All rights reserved.</p>
-          <p className="site-footer__bottom-motto">Training Healers. Saving Lives.</p>
           <p>
             Designed &amp; developed by{' '}
             <a href="https://reagansoftinnovation.com" target="_blank" rel="noopener noreferrer">ReaganSoft Innovation Limited</a>
