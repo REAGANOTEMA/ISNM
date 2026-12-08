@@ -1,4 +1,4 @@
-import { API_BASE as RESOLVED_API_BASE } from '@/utils/base';
+﻿import { API_BASE as RESOLVED_API_BASE } from '@/utils/base';
 
 const API_BASE = RESOLVED_API_BASE;
 
@@ -19,20 +19,22 @@ interface ApiEnvelope<T> {
   errors?: unknown;
 }
 
-/** Typed JSON GET against the existing PHP API router (same-origin, session cookies). */
-export async function apiGet<T>(path: string, signal?: AbortSignal): Promise<T> {
-  const url = `${API_BASE}${path.startsWith('/') ? path : `/${path}`}`;
+async function request<T>(path: string, init: RequestInit): Promise<T> {
+  const clean = path.startsWith('/') ? path : '/' + path;
+  const base = API_BASE.replace(/\/+$/, '');
+  // If base is relative (e.g. "./api"), resolve against current page.
+  const url = base.startsWith('http') || base.startsWith('/')
+    ? base + clean
+    : new URL(base + '/', window.location.href).pathname.replace(/\/+$/, '') + clean;
 
   const response = await fetch(url, {
-    method: 'GET',
     credentials: 'include',
-    headers: { Accept: 'application/json' },
-    signal,
+    ...init,
+    headers: { Accept: 'application/json', ...(init.headers || {}) },
   });
 
   const raw = (await response.text()).replace(/^\uFEFF/, '');
   let body: ApiEnvelope<T> | null = null;
-
   try {
     body = raw ? (JSON.parse(raw) as ApiEnvelope<T>) : null;
   } catch {
@@ -40,35 +42,20 @@ export async function apiGet<T>(path: string, signal?: AbortSignal): Promise<T> 
   }
 
   if (!response.ok || !body || body.success === false) {
-    throw new ApiError(body?.message || `Request failed (${response.status})`, response.status);
+    throw new ApiError(body?.message || 'Request failed (' + response.status + ')', response.status);
   }
 
   return (body.data ?? (body as unknown)) as T;
 }
 
-/** Typed JSON POST against the PHP API router (same-origin, session cookies). */
-export async function apiPost<T>(path: string, payload: unknown): Promise<T> {
-  const url = `${API_BASE}${path.startsWith('/') ? path : `/${path}`}`;
+export async function apiGet<T>(path: string, signal?: AbortSignal): Promise<T> {
+  return request<T>(path, { method: 'GET', signal });
+}
 
-  const response = await fetch(url, {
+export async function apiPost<T>(path: string, payload: unknown): Promise<T> {
+  return request<T>(path, {
     method: 'POST',
-    credentials: 'include',
-    headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+    headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify(payload),
   });
-
-  const raw = (await response.text()).replace(/^\uFEFF/, '');
-  let body: ApiEnvelope<T> | null = null;
-
-  try {
-    body = raw ? (JSON.parse(raw) as ApiEnvelope<T>) : null;
-  } catch {
-    throw new ApiError('The server returned an unexpected response.', response.status);
-  }
-
-  if (!response.ok || !body || body.success === false) {
-    throw new ApiError(body?.message || `Request failed (${response.status})`, response.status);
-  }
-
-  return (body.data ?? (body as unknown)) as T;
 }
