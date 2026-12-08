@@ -1,0 +1,58 @@
+﻿
+/* ReaganSoft developer branding */
+.site-footer__devbrand {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  text-decoration: none;
+  padding: 14px 16px;
+  border-radius: 16px;
+  background: linear-gradient(135deg, rgba(255,255,255,0.08), rgba(255,255,255,0.02));
+  border: 1px solid rgba(255,255,255,0.12);
+  box-shadow: 0 10px 30px rgba(0,0,0,0.25), inset 0 1px 0 rgba(255,255,255,0.12);
+  backdrop-filter: blur(6px);
+  margin: 10px 0 14px;
+  transition: transform .25s ease, box-shadow .25s ease, border-color .25s ease;
+}
+.site-footer__devbrand:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 16px 40px rgba(0,0,0,0.35), 0 0 0 1px rgba(247,181,56,0.25);
+  border-color: rgba(247,181,56,0.35);
+}
+.site-footer__devlogo {
+  width: 64px;
+  height: 64px;
+  object-fit: contain;
+  filter: drop-shadow(0 6px 14px rgba(0,0,0,0.35));
+  flex: 0 0 auto;
+  border-radius: 10px;
+}
+.site-footer__devwordmark strong {
+  display: block;
+  color: #fff;
+  font-size: 1rem;
+  line-height: 1.25;
+  letter-spacing: 0.01em;
+}
+.site-footer__devwordmark span {
+  display: block;
+  margin-top: 4px;
+  color: #f3c46a;
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+}
+.site-footer__devmotto {
+  display: block;
+  width: min(260px, 100%);
+  height: auto;
+  margin: 4px 0 14px;
+  filter: drop-shadow(0 6px 18px rgba(247,140,40,0.25));
+  opacity: 0.95;
+}
+.site-footer__devlinks li a { word-break: break-word; }
+@media (max-width: 640px) {
+  .site-footer__devbrand { padding: 12px; gap: 12px; }
+  .site-footer__devlogo { width: 54px; height: 54px; }
+}

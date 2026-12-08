@@ -9,7 +9,6 @@ import {
   Instagram,
   Linkedin,
   Twitter,
-  GraduationCap,
   ArrowRight,
 } from 'lucide-react';
 import { Container } from '@/components/common/Container';
@@ -48,10 +47,10 @@ export function Footer() {
         <div className="site-footer__brand">
           <img src={media('images/school-logo-clean.png')} alt="ISNM logo" width={72} height={72} className="site-footer__logo" />
           <h2>Iganga School of Nursing &amp; Midwifery</h2>
-          <p className="site-footer__motto">â€œChosen to Serveâ€ â€” a disciplined mind for health action.</p>
+          <p className="site-footer__motto">&ldquo;Chosen to Serve&rdquo; &mdash; a disciplined mind for health action.</p>
           <ul className="site-footer__contact">
             <li><MapPin size={16} aria-hidden="true" /> P.O. Box 418, Iganga, Uganda</li>
-            <li><Phone size={16} aria-hidden="true" /> 0782 990 403 Â· 0782 633 253 Â· 0753 393 340</li>
+            <li><Phone size={16} aria-hidden="true" /> 0782 990 403 &bull; 0782 633 253 &bull; 0753 393 340</li>
             <li>
               <MessageCircle size={16} aria-hidden="true" />{' '}
               <a href="https://wa.me/256784341555" target="_blank" rel="noopener noreferrer">+256 784 341 555 (WhatsApp)</a>
@@ -93,14 +92,18 @@ export function Footer() {
 
         <div className="site-footer__col site-footer__developer">
           <h3>Designed &amp; Developed by</h3>
-          <a href="https://reagansoftinnovation.com" target="_blank" rel="noopener noreferrer" className="site-footer__devname">
-            <GraduationCap size={18} /> ReaganSoft Innovation Limited
+          <a href="https://reagansoftinnovation.com" target="_blank" rel="noopener noreferrer" className="site-footer__devbrand" aria-label="ReaganSoft Innovation Limited">
+            <img src={media('images/reagansoft-innovation-logo.png')} alt="ReaganSoft Innovation logo" className="site-footer__devlogo" loading="lazy" />
+            <div className="site-footer__devwordmark">
+              <strong>ReaganSoft Innovation Limited</strong>
+              <span>Innovate. Automate. Transform.</span>
+            </div>
           </a>
-          <p>Building reliable digital systems for Uganda&apos;s institutions.</p>
-          <ul>
+          <img src={media('images/reagansoft-innovation-moto.png')} alt="ReaganSoft Innovation - Innovate. Automate. Transform." className="site-footer__devmotto" loading="lazy" />
+          <ul className="site-footer__devlinks">
             <li><a href="https://reagansoftinnovation.com" target="_blank" rel="noopener noreferrer">reagansoftinnovation.com</a></li>
-            <li><a href="https://wa.me/256772514889" target="_blank" rel="noopener noreferrer">MTN Â· +256 772 514 889</a></li>
-            <li><a href="https://wa.me/256730314979" target="_blank" rel="noopener noreferrer">Airtel Â· +256 730 314 979</a></li>
+            <li><a href="https://wa.me/256772514889" target="_blank" rel="noopener noreferrer">MTN &bull; +256 772 514 889</a></li>
+            <li><a href="https://wa.me/256730314979" target="_blank" rel="noopener noreferrer">Airtel &bull; +256 730 314 979</a></li>
           </ul>
           <a className="site-footer__support" href="https://wa.me/256772514889" target="_blank" rel="noopener noreferrer">
             <MessageCircle size={16} /> Contact developer support
@@ -110,7 +113,7 @@ export function Footer() {
 
       <div className="site-footer__bottom">
         <Container className="site-footer__bottom-inner">
-          <p>Â© {year} Iganga School of Nursing and Midwifery. All rights reserved.</p>
+          <p>Ã‚Â© {year} Iganga School of Nursing and Midwifery. All rights reserved.</p>
           <p className="site-footer__bottom-motto">Training Healers. Saving Lives.</p>
           <p>
             Designed &amp; developed by{' '}
@@ -121,4 +124,5 @@ export function Footer() {
     </footer>
   );
 }
+
 
