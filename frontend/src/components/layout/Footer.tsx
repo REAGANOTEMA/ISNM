@@ -45,7 +45,7 @@ export function Footer() {
       <div className="site-footer__stripe" aria-hidden="true" />
       <Container className="site-footer__grid">
         <div className="site-footer__brand">
-          <img src={media('images/school-logo-clean.png')} alt="ISNM logo" width={72} height={72} className="site-footer__logo" />
+          <img src={media('images/school-logo-clean.png')} alt="ISNM logo" width={72} height={72} className="site-footer__logo" loading="lazy" decoding="async" />
           <h2>Iganga School of Nursing &amp; Midwifery</h2>
           <p className="site-footer__motto">&ldquo;Chosen to Serve&rdquo; &mdash; a disciplined mind for health action.</p>
           <ul className="site-footer__contact">
@@ -94,7 +94,7 @@ export function Footer() {
           <p className="site-footer__devkicker">Designed &amp; Developed by</p>
           <a href="https://reagansoftinnovation.com" target="_blank" rel="noopener noreferrer" className="site-footer__devbrand" aria-label="ReaganSoft Innovation Limited">
             <span className="site-footer__devlogo-wrap">
-              <img src={media('images/reagansoft-innovation-logo.png')} alt="ReaganSoft Innovation logo" className="site-footer__devlogo" loading="lazy" />
+              <img src={media('images/reagansoft-innovation-logo.png')} alt="ReaganSoft Innovation logo" className="site-footer__devlogo" loading="lazy" decoding="async" />
             </span>
             <span className="site-footer__devwordmark">
               <strong>ReaganSoft Innovation Limited</strong>
@@ -115,7 +115,7 @@ export function Footer() {
 
       <div className="site-footer__bottom">
         <Container className="site-footer__bottom-inner">
-          <p>Ã‚Â© {year} Iganga School of Nursing and Midwifery. All rights reserved.</p>
+          <p>ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚© {year} Iganga School of Nursing and Midwifery. All rights reserved.</p>
           <p>
             Designed &amp; developed by{' '}
             <a href="https://reagansoftinnovation.com" target="_blank" rel="noopener noreferrer">ReaganSoft Innovation Limited</a>

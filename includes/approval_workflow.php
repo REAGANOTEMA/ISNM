@@ -117,7 +117,7 @@ function processApprovalAction($requestId, $staffId, $actionType, $comments = nu
             $stage = $stageStmt->get_result()->fetch_assoc();
             $stageStmt->close();
             if ($stage && !empty($stage['assigned_role_name'])) {
-                // Stage has a specific role assigned Ã¢â‚¬â€ only that role can act
+                // Stage has a specific role assigned Ã¢â‚¬” only that role can act
                 $roleStmt = $conn->prepare("SELECT sr.role_name, sr.role_level FROM staff s JOIN staff_roles sr ON s.role_id = sr.id WHERE s.id = ?");
                 if ($roleStmt) {
                     $roleStmt->bind_param('i', $staffId);
@@ -130,7 +130,7 @@ function processApprovalAction($requestId, $staffId, $actionType, $comments = nu
                     }
                 }
             } elseif ($stage && empty($stage['assigned_role_name']) && $actionType === 'approve') {
-                // No role assigned on stage Ã¢â‚¬â€ only Director General (role_level=1) may approve
+                // No role assigned on stage Ã¢â‚¬” only Director General (role_level=1) may approve
                 if ($userLevel > 1) {
                     error_log("processApprovalAction: No assigned role on stage, only Director General (level=1) can approve. User $staffId has level $userLevel");
                     return false;

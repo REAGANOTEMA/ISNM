@@ -9,7 +9,7 @@ if (!isset($_GET['legacy'])) {
 }
 ?>
 <?php
-// Legacy URL â€” use the main organogram page
+// Legacy URL — use the main organogram page
 header('Location: organogram.php', true, 301);
 exit;
 

@@ -149,7 +149,7 @@ if ($staff) {
     try { $staff->query("ALTER TABLE `{$staff_db}`.`examination_records` ADD UNIQUE INDEX IF NOT EXISTS uq_student_course_exam (student_id, course_code, exam_type)"); } catch (Exception $e) { error_log('academic-registrar: ' . $e->getMessage()); }
 }
 
-// Ã¢â€â‚¬Ã¢â€â‚¬ Seed starter data if tables are empty Ã¢â€â‚¬Ã¢â€â‚¬
+// Ã¢”â‚¬Ã¢”â‚¬ Seed starter data if tables are empty Ã¢”â‚¬Ã¢”â‚¬
 if ($staff) {
     $r = $staff->query("SELECT COUNT(*) c FROM grade_scales");
     if ($r && ($row = $r->fetch_assoc()) && $row['c'] == 0) {
@@ -1267,7 +1267,7 @@ function archiveDoc(type, id) {
 
 function escJs(str) { if (!str) return ''; return String(str).replace(/\\/g, '\\\\').replace(/'/g, "\\'").replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/>/g, '&gt;'); }
 
-/* Ã¢â€â‚¬Ã¢â€â‚¬ Auto-inject CSRF token into all POST forms Ã¢â€â‚¬Ã¢â€â‚¬ */
+/* Ã¢”â‚¬Ã¢”â‚¬ Auto-inject CSRF token into all POST forms Ã¢”â‚¬Ã¢”â‚¬ */
 (function() {
     var csrf = '<?= htmlspecialchars($_SESSION['csrf_token'] ?? '') ?>';
     if (!csrf) return;
@@ -2133,7 +2133,7 @@ document.addEventListener('click', function(e) {
 
 <?php include __DIR__ . '/../includes/dashboard_footer.php'; ?>
 
-<!-- Ã¢â€¢ÂÃ¢â€¢ÂÃ¢â€¢Â AJAX MODULE LOADING Ã¢â€¢ÂÃ¢â€¢ÂÃ¢â€¢Â -->
+<!-- Ã¢•Ã¢•Ã¢• AJAX MODULE LOADING Ã¢•Ã¢•Ã¢• -->
 <div id="ajaxLoadingOverlay" style="display:none;position:fixed;top:0;left:0;right:0;bottom:0;background:rgba(255,255,255,.7);z-index:9999;align-items:center;justify-content:center;">
   <div style="text-align:center;padding:30px;background:#fff;border-radius:14px;box-shadow:0 8px 30px rgba(0,0,0,.12);">
     <i class="fas fa-spinner fa-spin" style="font-size:28px;color:#3b82f6;"></i>

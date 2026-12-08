@@ -4,9 +4,9 @@
  * Role-aware dashboard data for the React + TypeScript frontend.
  *
  * Routes:
- *   GET /api/dashboard/overview  â€” user, role modules, real stats, announcements
- *   GET /api/dashboard/modules   â€” grouped role-specific modules only
- *   GET /api/dashboard/module    â€” inline read-only data for a single module
+ *   GET /api/dashboard/overview  — user, role modules, real stats, announcements
+ *   GET /api/dashboard/modules   — grouped role-specific modules only
+ *   GET /api/dashboard/module    — inline read-only data for a single module
  *
  * All data is read from the existing system / website databases through the
  * canonical connection helpers. Nothing is written, dropped or reset here.
@@ -192,7 +192,7 @@ class Api_Dashboard
             return [[
                 'label' => 'System',
                 'value' => 'Offline',
-                'hint'  => 'Database unavailable â€” please contact ICT',
+                'hint'  => 'Database unavailable — please contact ICT',
                 'tone'  => 'warning',
             ]];
         }
@@ -232,7 +232,7 @@ class Api_Dashboard
         $row = $this->firstRow($system, "SELECT full_name, index_number, program, status FROM students WHERE id = $id LIMIT 1");
         if ($row) {
             $stats[] = ['label' => 'Student',        'value' => (string) ($row['full_name'] ?: 'Student'), 'hint' => (string) ($row['index_number'] ?: ''), 'tone' => 'navy', 'icon' => 'user'];
-            $stats[] = ['label' => 'Programme',      'value' => (string) ($row['program'] ?: 'â€”'),          'hint' => 'Current programme', 'tone' => 'blue', 'icon' => 'book'];
+            $stats[] = ['label' => 'Programme',      'value' => (string) ($row['program'] ?: '—'),          'hint' => 'Current programme', 'tone' => 'blue', 'icon' => 'book'];
             $stats[] = ['label' => 'Status',         'value' => (string) ($row['status'] ?: 'Active'),      'hint' => 'Enrolment status', 'tone' => 'green', 'icon' => 'check'];
         }
         $balance = $this->firstRow($system, "SELECT COALESCE(SUM(balance),0) bal FROM student_invoices WHERE student_id = $id");

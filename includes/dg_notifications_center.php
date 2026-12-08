@@ -4,9 +4,9 @@
  * Aggregates notifications from all system modules into a unified tabbed feed.
  *
  * Requires these variables in the parent scope:
- *   $conn         Ã¢â‚¬â€ staffs_db (igangaschool_system)
- *   $studentsConn Ã¢â‚¬â€ students_db (igangaschool_system)
- *   $websiteConn  Ã¢â‚¬â€ website_db (igangaschool_website)
+ *   $conn         Ã¢â‚¬” staffs_db (igangaschool_system)
+ *   $studentsConn Ã¢â‚¬” students_db (igangaschool_system)
+ *   $websiteConn  Ã¢â‚¬” website_db (igangaschool_website)
  *
  * Usage (inside DG dashboard):
  *   include __DIR__ . '/../includes/dg_notifications_center.php';
@@ -127,7 +127,7 @@ function dgGatherNotifications($conn, $studentsConn, $websiteConn, int $userId):
         return isset($readKeys[$key]) ? 1 : 0;
     };
 
-    // Ã¢â€â‚¬Ã¢â€â‚¬ 1. director_news (staffs_db) Ã¢â€â‚¬Ã¢â€â‚¬
+    // Ã¢”â‚¬Ã¢”â‚¬ 1. director_news (staffs_db) Ã¢”â‚¬Ã¢”â‚¬
     if ($conn) {
         $r = $conn->query("SELECT id, title, content AS message, created_at, 'published' AS status FROM director_news WHERE status='published' ORDER BY created_at DESC LIMIT 30");
         if ($r) {
@@ -149,7 +149,7 @@ function dgGatherNotifications($conn, $studentsConn, $websiteConn, int $userId):
         }
     }
 
-    // Ã¢â€â‚¬Ã¢â€â‚¬ 2. staff_activity_log (staffs_db) Ã¢â€â‚¬Ã¢â€â‚¬
+    // Ã¢”â‚¬Ã¢”â‚¬ 2. staff_activity_log (staffs_db) Ã¢”â‚¬Ã¢”â‚¬
     if ($conn) {
         $r = $conn->query("SELECT id, activity_type, activity_description, created_at FROM staff_activity_log ORDER BY created_at DESC LIMIT 50");
         if ($r) {
@@ -196,7 +196,7 @@ function dgGatherNotifications($conn, $studentsConn, $websiteConn, int $userId):
         }
     }
 
-    // Ã¢â€â‚¬Ã¢â€â‚¬ 3. announcements (students_db via $studentsConn or $conn FQN) Ã¢â€â‚¬Ã¢â€â‚¬
+    // Ã¢”â‚¬Ã¢”â‚¬ 3. announcements (students_db via $studentsConn or $conn FQN) Ã¢”â‚¬Ã¢”â‚¬
     $annConn = $studentsConn ?: $conn;
     if ($annConn) {
         $db = defined('DB_STUDENTS_RAW') ? DB_STUDENTS_RAW : 'igangaschool_system';
@@ -227,7 +227,7 @@ function dgGatherNotifications($conn, $studentsConn, $websiteConn, int $userId):
         } catch (Exception $e) { error_log('dg_notifications announcements: ' . $e->getMessage()); }
     }
 
-    // Ã¢â€â‚¬Ã¢â€â‚¬ 4. student_applications (website_db) Ã¢â€â‚¬Ã¢â€â‚¬
+    // Ã¢”â‚¬Ã¢”â‚¬ 4. student_applications (website_db) Ã¢”â‚¬Ã¢”â‚¬
     if ($websiteConn) {
         try {
             $r = $websiteConn->query("SELECT id, first_name, surname, program_applied, submitted_at, status FROM student_applications WHERE status IN ('Pending','Approved','Rejected') ORDER BY submitted_at DESC LIMIT 30");
@@ -241,7 +241,7 @@ function dgGatherNotifications($conn, $studentsConn, $websiteConn, int $userId):
                         'tab' => 'admissions',
                         'type' => 'application',
                         'title' => "New Application: $name",
-                        'message' => ($row['program_applied'] ?? '') . ' Ã¢â‚¬â€ ' . ($row['status'] ?? 'Pending'),
+                        'message' => ($row['program_applied'] ?? '') . ' Ã¢â‚¬” ' . ($row['status'] ?? 'Pending'),
                         'created_at' => $row['submitted_at'],
                         'is_read' => $isRead($key),
                         'icon' => 'fas fa-file-alt',
@@ -253,7 +253,7 @@ function dgGatherNotifications($conn, $studentsConn, $websiteConn, int $userId):
         } catch (Exception $e) { error_log('dg_notifications applications: ' . $e->getMessage()); }
     }
 
-    // Ã¢â€â‚¬Ã¢â€â‚¬ 5. contact_submissions (website_db) Ã¢â€â‚¬Ã¢â€â‚¬
+    // Ã¢”â‚¬Ã¢”â‚¬ 5. contact_submissions (website_db) Ã¢”â‚¬Ã¢”â‚¬
     if ($websiteConn) {
         try {
             $r = $websiteConn->query("SELECT id, first_name, last_name, subject, created_at, status FROM contact_submissions WHERE status IN ('unread','resolved') ORDER BY created_at DESC LIMIT 30");
@@ -278,7 +278,7 @@ function dgGatherNotifications($conn, $studentsConn, $websiteConn, int $userId):
         } catch (Exception $e) { error_log('dg_notifications contacts: ' . $e->getMessage()); }
     }
 
-    // Ã¢â€â‚¬Ã¢â€â‚¬ 6. volunteer_applications (website_db) Ã¢â€â‚¬Ã¢â€â‚¬
+    // Ã¢”â‚¬Ã¢”â‚¬ 6. volunteer_applications (website_db) Ã¢”â‚¬Ã¢”â‚¬
     if ($websiteConn) {
         try {
             $r = $websiteConn->query("SELECT id, first_name, last_name, profession, opportunity, created_at, status FROM volunteer_applications WHERE status IN ('pending','approved','rejected') ORDER BY created_at DESC LIMIT 30");
@@ -291,7 +291,7 @@ function dgGatherNotifications($conn, $studentsConn, $websiteConn, int $userId):
                         'tab' => 'all',
                         'type' => 'volunteer',
                         'title' => "Volunteer: $name",
-                        'message' => ($row['profession'] ?? '') . ' Ã¢â‚¬â€ ' . ($row['opportunity'] ?? ''),
+                        'message' => ($row['profession'] ?? '') . ' Ã¢â‚¬” ' . ($row['opportunity'] ?? ''),
                         'created_at' => $row['created_at'],
                         'is_read' => $isRead($key),
                         'icon' => 'fas fa-hands-helping',
@@ -303,7 +303,7 @@ function dgGatherNotifications($conn, $studentsConn, $websiteConn, int $userId):
         } catch (Exception $e) { error_log('dg_notifications volunteers: ' . $e->getMessage()); }
     }
 
-    // Ã¢â€â‚¬Ã¢â€â‚¬ 7. donations (website_db) Ã¢â€â‚¬Ã¢â€â‚¬
+    // Ã¢”â‚¬Ã¢”â‚¬ 7. donations (website_db) Ã¢”â‚¬Ã¢”â‚¬
     if ($websiteConn) {
         try {
             $r = $websiteConn->query("SELECT id, donor_name, amount, created_at, status FROM donations WHERE status IN ('pending','verified','cancelled') ORDER BY created_at DESC LIMIT 30");
@@ -316,7 +316,7 @@ function dgGatherNotifications($conn, $studentsConn, $websiteConn, int $userId):
                         'tab' => 'finance',
                         'type' => 'donation',
                         'title' => "Donation from {$row['donor_name']}",
-                        'message' => "UGX $amount Ã¢â‚¬â€ {$row['status']}",
+                        'message' => "UGX $amount Ã¢â‚¬” {$row['status']}",
                         'created_at' => $row['created_at'],
                         'is_read' => $isRead($key),
                         'icon' => 'fas fa-hand-holding-heart',
@@ -328,7 +328,7 @@ function dgGatherNotifications($conn, $studentsConn, $websiteConn, int $userId):
         } catch (Exception $e) { error_log('dg_notifications donations: ' . $e->getMessage()); }
     }
 
-    // Ã¢â€â‚¬Ã¢â€â‚¬ 8. notifications table (staffs_db) Ã¢â€â‚¬Ã¢â€â‚¬
+    // Ã¢”â‚¬Ã¢”â‚¬ 8. notifications table (staffs_db) Ã¢”â‚¬Ã¢”â‚¬
     if ($conn) {
         try {
             $r = $conn->query("SELECT id, notification_type, title, message, created_at FROM notifications ORDER BY created_at DESC LIMIT 30");
@@ -367,7 +367,7 @@ function dgGatherNotifications($conn, $studentsConn, $websiteConn, int $userId):
         } catch (Exception $e) { error_log('dg_notifications staffNotif: ' . $e->getMessage()); }
     }
 
-    // Ã¢â€â‚¬Ã¢â€â‚¬ 9. notifications table (website_db) Ã¢â€â‚¬Ã¢â€â‚¬
+    // Ã¢”â‚¬Ã¢”â‚¬ 9. notifications table (website_db) Ã¢”â‚¬Ã¢”â‚¬
     if ($websiteConn) {
         try {
             $r = $websiteConn->query("SELECT id, title, message, url, type, icon, created_at FROM notifications ORDER BY created_at DESC LIMIT 30");
@@ -406,7 +406,7 @@ function dgGatherNotifications($conn, $studentsConn, $websiteConn, int $userId):
         } catch (Exception $e) { error_log('dg_notifications webNotif: ' . $e->getMessage()); }
     }
 
-    // Ã¢â€â‚¬Ã¢â€â‚¬ 10. alerts (staffs_db) Ã¢â‚¬â€ active alerts Ã¢â€â‚¬Ã¢â€â‚¬
+    // Ã¢”â‚¬Ã¢”â‚¬ 10. alerts (staffs_db) Ã¢â‚¬” active alerts Ã¢”â‚¬Ã¢”â‚¬
     if ($conn) {
         try {
             $r = $conn->query("SELECT id, alert_type, message, status, created_at FROM alerts WHERE status IN ('active','critical') ORDER BY FIELD(status,'critical','active'), created_at DESC LIMIT 30");
@@ -437,7 +437,7 @@ function dgGatherNotifications($conn, $studentsConn, $websiteConn, int $userId):
         } catch (Exception $e) { error_log('dg_notifications alerts: ' . $e->getMessage()); }
     }
 
-    // Ã¢â€â‚¬Ã¢â€â‚¬ 11. student_notifications (students_db) Ã¢â‚¬â€ recent student-facing notifications Ã¢â€â‚¬Ã¢â€â‚¬
+    // Ã¢”â‚¬Ã¢”â‚¬ 11. student_notifications (students_db) Ã¢â‚¬” recent student-facing notifications Ã¢”â‚¬Ã¢”â‚¬
     if ($studentsConn) {
         try {
             $r = $studentsConn->query("SELECT id, type, title, message, created_at FROM student_notifications ORDER BY id DESC LIMIT 30");
@@ -461,7 +461,7 @@ function dgGatherNotifications($conn, $studentsConn, $websiteConn, int $userId):
         } catch (Exception $e) { error_log('dg_notifications studentNotif: ' . $e->getMessage()); }
     }
 
-    // Ã¢â€â‚¬Ã¢â€â‚¬ Sort by created_at DESC Ã¢â€â‚¬Ã¢â€â‚¬
+    // Ã¢”â‚¬Ã¢”â‚¬ Sort by created_at DESC Ã¢”â‚¬Ã¢”â‚¬
     usort($items, function ($a, $b) {
         return strtotime($b['created_at'] ?? '1970-01-01') - strtotime($a['created_at'] ?? '1970-01-01');
     });
@@ -470,7 +470,7 @@ function dgGatherNotifications($conn, $studentsConn, $websiteConn, int $userId):
 }
 
 /**
- * Main render function Ã¢â‚¬â€ outputs the complete Notifications Center HTML.
+ * Main render function Ã¢â‚¬” outputs the complete Notifications Center HTML.
  */
 function renderNotificationsCenter($conn, $studentsConn, $websiteConn, int $userId): void {
     // Handle AJAX mark-read actions (clears output buffers for clean JSON response)

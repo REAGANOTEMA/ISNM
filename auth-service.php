@@ -35,7 +35,7 @@ class AuthenticationService {
         // Try with status column
         $stmt = $conn->prepare("SELECT 1 FROM staff WHERE LOWER(email) = ? AND (LOWER(COALESCE(status,'active')) = 'active') AND locked_until IS NOT NULL AND locked_until > NOW() LIMIT 1");
         if (!$stmt) {
-            // status column may not exist â€” skip lock check gracefully
+            // status column may not exist — skip lock check gracefully
             error_log('isStaffAccountLocked: status/locked_until column may be missing');
             return false;
         }
@@ -75,7 +75,7 @@ class AuthenticationService {
         }
         $s->bind_param('s', $email);
         if (!$s->execute()) { error_log('$s execute failed: ' . ($s->error ?? 'unknown')); }; $s->close();
-        // Intentional @: optional lookup â€” staff schema may lack login_attempts column
+        // Intentional @: optional lookup — staff schema may lack login_attempts column
         $s2 = @$conn->prepare("SELECT COALESCE(login_attempts,0) AS login_attempts FROM staff WHERE LOWER(email) = ? AND (LOWER(COALESCE(status,'active')) = 'active')");
         if (!$s2) return;
         $s2->bind_param('s', $email);
@@ -375,7 +375,7 @@ class AuthenticationService {
     }
 
     public function authenticateStaff($email, $password) {
-        // Raw trim only â€” no sanitization that could alter characters
+        // Raw trim only — no sanitization that could alter characters
         $email    = strtolower(trim((string) $email));
         $password = (string) $password; // Do NOT trim or decode password here to preserve exact input
 
@@ -417,7 +417,7 @@ class AuthenticationService {
         );
         if (!$stmt) {
             error_log('authenticateStaff JOIN prepare failed (staff_roles may be missing): ' . $conn->error);
-            // staff_roles table likely doesn't exist â€” query staff table directly
+            // staff_roles table likely doesn't exist — query staff table directly
             $stmt = $conn->prepare(
                 "SELECT * FROM staff WHERE LOWER(email) = ? LIMIT 1"
             );
@@ -442,11 +442,11 @@ class AuthenticationService {
         $staff = $result->fetch_assoc();
         $stmt->close();
 
-        // Get role name â€” try staff_roles if available, otherwise use role_id
+        // Get role name — try staff_roles if available, otherwise use role_id
         if (!empty($staff['role_name'])) {
             $roleName = $staff['role_name'];
         } else {
-            // Intentional @: staff_roles table may not exist on all schemas â€” role_name is non-critical
+            // Intentional @: staff_roles table may not exist on all schemas — role_name is non-critical
             $roleCheck = @$conn->prepare("SELECT role_name FROM staff_roles WHERE id = ? LIMIT 1");
             if ($roleCheck) {
                 $roleCheck->bind_param('i', $staff['role_id']);
@@ -460,7 +460,7 @@ class AuthenticationService {
             }
         }
 
-        // Check status â€” support both `status` (varchar) and `is_active` (tinyint) columns
+        // Check status — support both `status` (varchar) and `is_active` (tinyint) columns
         $isActive = true;
         if (isset($staff['status'])) {
             $isActive = strtolower(trim($staff['status'])) === 'active';
@@ -473,7 +473,7 @@ class AuthenticationService {
             return ['success' => false, 'message' => 'Invalid email or password'];
         }
 
-        // Check password â€” support bcrypt, MD5, sha1, and plain text with auto-rehash
+        // Check password — support bcrypt, MD5, sha1, and plain text with auto-rehash
         $passwordVerified = false;
         $needsRehash = false;
 
@@ -485,25 +485,25 @@ class AuthenticationService {
                 $needsRehash = true;
             }
         } elseif (strlen($staff['password']) === 32 && ctype_xdigit($staff['password'])) {
-            // MD5 hash â€” verify and auto-upgrade to bcrypt
+            // MD5 hash — verify and auto-upgrade to bcrypt
             if (md5($password) === $staff['password']) {
                 $passwordVerified = true;
                 $needsRehash = true;
-                error_log("authenticateStaff: Legacy MD5 password verified for $email â€” upgrading to bcrypt");
+                error_log("authenticateStaff: Legacy MD5 password verified for $email — upgrading to bcrypt");
             }
         } elseif (strlen($staff['password']) === 40 && ctype_xdigit($staff['password'])) {
-            // SHA1 hash â€” verify and auto-upgrade to bcrypt
+            // SHA1 hash — verify and auto-upgrade to bcrypt
             if (sha1($password) === $staff['password']) {
                 $passwordVerified = true;
                 $needsRehash = true;
-                error_log("authenticateStaff: Legacy SHA1 password verified for $email â€” upgrading to bcrypt");
+                error_log("authenticateStaff: Legacy SHA1 password verified for $email — upgrading to bcrypt");
             }
         } elseif ($password === $staff['password']) {
             // Legacy plain-text support: auto-upgrade to bcrypt
             // NOTE: This path exists only for pre-existing accounts; new passwords are always bcrypt-hashed.
             $passwordVerified = true;
             $needsRehash = true;
-            error_log("authenticateStaff: Plain text password verified for $email â€” upgrading to bcrypt");
+            error_log("authenticateStaff: Plain text password verified for $email — upgrading to bcrypt");
         }
 
         if (!$passwordVerified) {
@@ -804,7 +804,7 @@ class AuthenticationService {
             return false;
         }
 
-        // 20-minute idle timeout Ã¢â€ â€™ log out
+        // 20-minute idle timeout Ã¢â€ ’ log out
         $idleTimeout = 1200;
         if (isset($_SESSION['last_activity']) && (time() - $_SESSION['last_activity']) > $idleTimeout) {
             $this->logout();
@@ -960,10 +960,10 @@ class AuthenticationService {
             $conn = getStaffConnection();
             if (!$conn) return null;
             // Try with status column first, fall back to is_active
-            // Intentional @: staff_roles JOIN may fail if table doesn't exist â€” email lookup is non-critical
+            // Intentional @: staff_roles JOIN may fail if table doesn't exist — email lookup is non-critical
             $s = @$conn->prepare("SELECT s.email FROM staff s INNER JOIN staff_roles sr ON s.role_id=sr.id WHERE sr.role_name=? AND (LOWER(COALESCE(s.status,'active')) = 'active') ORDER BY s.id ASC LIMIT 1");
             if (!$s) {
-                // staff_roles JOIN may fail â€” try direct query (Intentional @: status column may not exist)
+                // staff_roles JOIN may fail — try direct query (Intentional @: status column may not exist)
                 $s = @$conn->prepare("SELECT email FROM staff WHERE LOWER(COALESCE(status,'active'))='active' LIMIT 1");
                 if (!$s) return null;
                 if (!$s->execute()) { error_log('$s execute failed: ' . ($s->error ?? 'unknown')); };
@@ -1059,7 +1059,7 @@ class AuthenticationService {
             try {
                 $conn = getStaffConnection();
                 if ($conn) {
-                    // Try querying dashboard_path â€” column may not exist
+                    // Try querying dashboard_path — column may not exist
                     // Intentional @: dashboard_path column may not exist on older schemas
                     $s = @$conn->prepare("SELECT dashboard_path FROM staff_roles WHERE role_name = ? LIMIT 1");
                     if ($s && $s->bind_param('s', $roleName) && $s->execute()) {
@@ -1069,7 +1069,7 @@ class AuthenticationService {
                     } elseif ($s) { $s->close(); }
                     $resolved = $this->resolveOrganogramPosition($roleName);
                     if ($resolved !== $roleName) {
-                        // Intentional @: same reason â€” dashboard_path column may not exist
+                        // Intentional @: same reason — dashboard_path column may not exist
                         $s2 = @$conn->prepare("SELECT dashboard_path FROM staff_roles WHERE role_name = ? LIMIT 1");
                         if ($s2 && $s2->bind_param('s', $resolved) && $s2->execute()) {
                             $row2 = $s2->get_result()->fetch_assoc();
@@ -1083,7 +1083,7 @@ class AuthenticationService {
         $exact = $this->getDashboardRouteFromKey($role);
         if ($exact) return $exact;
 
-        // Partial fallback: any role containing "admissions" Ã¢â€ â€™ director-admissions.php
+        // Partial fallback: any role containing "admissions" Ã¢â€ ’ director-admissions.php
         $normalized = $this->normalizeRoleKey($role);
         if (strpos($normalized, 'admissions') !== false) {
             return 'dashboards/director-admissions.php';
@@ -1216,7 +1216,7 @@ class AuthenticationService {
 
 $auth_service = new AuthenticationService();
 
-// Ã¢â€â‚¬Ã¢â€â‚¬ Lightweight session activity ping Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬
+// Ã¢”â‚¬Ã¢”â‚¬ Lightweight session activity ping Ã¢”â‚¬Ã¢”â‚¬Ã¢”â‚¬Ã¢”â‚¬Ã¢”â‚¬Ã¢”â‚¬Ã¢”â‚¬Ã¢”â‚¬Ã¢”â‚¬Ã¢”â‚¬Ã¢”â‚¬Ã¢”â‚¬Ã¢”â‚¬Ã¢”â‚¬Ã¢”â‚¬Ã¢”â‚¬Ã¢”â‚¬Ã¢”â‚¬Ã¢”â‚¬Ã¢”â‚¬Ã¢”â‚¬Ã¢”â‚¬Ã¢”â‚¬Ã¢”â‚¬Ã¢”â‚¬Ã¢”â‚¬Ã¢”â‚¬Ã¢”â‚¬Ã¢”â‚¬Ã¢”â‚¬
 if (!empty($_GET['ajax']) && $_GET['ajax'] === 'ping_activity' && $auth_service->isAuthenticated()) {
     $auth_service->checkAndLockSession();
     header('Content-Type: application/json');

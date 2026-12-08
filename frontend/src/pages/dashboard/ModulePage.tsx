@@ -11,7 +11,7 @@ interface ModuleLocationState {
 }
 
 function formatCell(value: string | number | null | undefined): string {
-  if (value === null || value === undefined || value === '') return 'â€”';
+  if (value === null || value === undefined || value === '') return '—';
   return String(value);
 }
 

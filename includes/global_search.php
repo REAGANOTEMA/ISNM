@@ -1,6 +1,6 @@
 <?php
 /**
- * Global Search Component Ã¢â‚¬â€ ISNM
+ * Global Search Component Ã¢â‚¬” ISNM
  * Includes both the search UI (renderGlobalSearchBar) and the AJAX handler.
  * Include in any dashboard head or layout file.
  *

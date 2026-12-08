@@ -201,7 +201,7 @@ function generateTranscriptContent($student, $academic_records, $transcript_type
         
         $rows .= '<tr style="background:#e8ecff;font-weight:700">
             <td colspan="8" style="text-align:right;padding:6px 10px;color:#1a237e;font-size:11px">
-                End of ' . htmlspecialchars($sem_name) . ' (' . htmlspecialchars($sem_year) . ') Ã¢â‚¬â€ GPA: ' . number_format($sem_gpa, 2) . ' | Credits: ' . $sem_credits . '
+                End of ' . htmlspecialchars($sem_name) . ' (' . htmlspecialchars($sem_year) . ') Ã¢â‚¬” GPA: ' . number_format($sem_gpa, 2) . ' | Credits: ' . $sem_credits . '
             </td>
         </tr>';
     }
@@ -388,7 +388,7 @@ function getSemesters() {
                             <?php
                             $students = getStudentsForDropdown();
                             foreach ($students as $s) {
-                                echo '<option value="' . (int)$s['id'] . '">' . htmlspecialchars($s['full_name']) . ' Ã¢â‚¬â€ ' . htmlspecialchars($s['registration_number'] ?? '') . ' (' . htmlspecialchars($s['program'] ?? '') . ')</option>';
+                                echo '<option value="' . (int)$s['id'] . '">' . htmlspecialchars($s['full_name']) . ' Ã¢â‚¬” ' . htmlspecialchars($s['registration_number'] ?? '') . ' (' . htmlspecialchars($s['program'] ?? '') . ')</option>';
                             }
                             ?>
                         </select>

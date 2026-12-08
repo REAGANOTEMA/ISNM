@@ -218,7 +218,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && $studentsDb) {
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>ISNM Student Portal â€” <?= ucfirst(htmlspecialchars($page)) ?></title>
+<title>ISNM Student Portal — <?= ucfirst(htmlspecialchars($page)) ?></title>
 <link rel="icon" href="../images/school-logo.png">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
@@ -461,7 +461,7 @@ body{font-family:'Inter',sans-serif;background:#f0f2f5;color:#1a1d29}
 <header class="sp-topbar">
 <div class="page-title"><i class="fas fa-graduation-cap me-2"></i><?= ucfirst(htmlspecialchars($page)) ?></div>
 <div class="user-info">
-<span><span class="name"><?= htmlspecialchars($full_name) ?></span><br><span class="role"><?= htmlspecialchars($program) ?> Â· Year <?= $current_year ?></span></span>
+<span><span class="name"><?= htmlspecialchars($full_name) ?></span><br><span class="role"><?= htmlspecialchars($program) ?> · Year <?= $current_year ?></span></span>
 <a href="#" class="sp-btn sp-btn-outline" title="Logout" onclick="event.preventDefault();var f=document.createElement('form');f.method='POST';f.action='../logout.php';document.body.appendChild(f);f.submit();"><i class="fas fa-sign-out-alt"></i></a>
 </div>
 </header>
@@ -589,7 +589,7 @@ if ($page === 'dashboard'):
 <tr><td style="width:140px;color:#64748b">Name</td><td><strong><?= htmlspecialchars($full_name) ?></strong></td></tr>
 <tr><td style="color:#64748b">Reg No</td><td><?= htmlspecialchars($student_number) ?></td></tr>
 <tr><td style="color:#64748b">Program</td><td><?= htmlspecialchars($program) ?></td></tr>
-<tr><td style="color:#64748b">Year / Level</td><td>Year <?= $current_year ?> Â· <?= htmlspecialchars($level) ?></td></tr>
+<tr><td style="color:#64748b">Year / Level</td><td>Year <?= $current_year ?> · <?= htmlspecialchars($level) ?></td></tr>
 <tr><td style="color:#64748b">Set</td><td><?= htmlspecialchars($set_name) ?></td></tr>
 <tr><td style="color:#64748b">Status</td><td><span class="sp-badge sp-badge-<?= $student_status==='Active'?'success':'warning' ?>"><?= htmlspecialchars($student_status) ?></span></td></tr>
 <?php if ($admissionStatus !== 'Not Set'): ?><tr><td style="color:#64748b">Admission</td><td><span class="sp-badge sp-badge-<?= $admissionStatus==='Registered'?'success':'warning' ?>"><?= htmlspecialchars($admissionStatus) ?></span></td></tr><?php endif; ?>
@@ -1393,7 +1393,7 @@ elseif ($page === 'discipline'):
 <span class="sp-badge sp-badge-<?= ($w['status'] ?? '')==='Active'?'danger':'secondary' ?>"><?= htmlspecialchars($w['status'] ?? '') ?></span>
 </div>
 <p style="font-size:.8rem;color:#64748b;margin:4px 0"><?= htmlspecialchars($w['description'] ?? '') ?></p>
-<small style="color:#94a3b8"><?= htmlspecialchars($w['severity'] ?? '') ?> Â· <?= date('M j, Y', strtotime($w['warning_date'] ?? '')) ?> Â· By: <?= htmlspecialchars($w['issued_by_name'] ?? '') ?></small>
+<small style="color:#94a3b8"><?= htmlspecialchars($w['severity'] ?? '') ?> · <?= date('M j, Y', strtotime($w['warning_date'] ?? '')) ?> · By: <?= htmlspecialchars($w['issued_by_name'] ?? '') ?></small>
 </div>
 <?php endforeach; ?>
 <?php endif; ?>
@@ -1489,7 +1489,7 @@ elseif ($page === 'hostel'):
 <div style="margin-top:8px;font-size:.85rem">
 <span>Check-in: <?= $h['check_in_date'] ?? $h['allocation_date'] ? date('M j, Y', strtotime($h['check_in_date'] ?? $h['allocation_date'])) : '' ?></span>
 <?php if (!empty($h['check_out_date'])): ?>
-<span> Â· Check-out: <?= date('M j, Y', strtotime($h['check_out_date'])) ?></span>
+<span> · Check-out: <?= date('M j, Y', strtotime($h['check_out_date'])) ?></span>
 <?php endif; ?>
 </div>
 </div>

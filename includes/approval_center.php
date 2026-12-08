@@ -7,7 +7,7 @@
 
 if (session_status() === PHP_SESSION_NONE) session_start();
 
-// Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬ Get counts for summary cards Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬
+// Ã¢”â‚¬Ã¢”â‚¬Ã¢”â‚¬ Get counts for summary cards Ã¢”â‚¬Ã¢”â‚¬Ã¢”â‚¬
 if (!function_exists('getApprovalCenterCounts')) {
 function getApprovalCenterCounts($conn) {
     $counts = [
@@ -37,7 +37,7 @@ function getApprovalCenterCounts($conn) {
 }
 }
 
-// Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬ Summary Cards Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬
+// Ã¢”â‚¬Ã¢”â‚¬Ã¢”â‚¬ Summary Cards Ã¢”â‚¬Ã¢”â‚¬Ã¢”â‚¬
 if (!function_exists('renderApprovalSummaryCards')) {
 function renderApprovalSummaryCards($conn) {
     $c = getApprovalCenterCounts($conn);
@@ -63,7 +63,7 @@ function renderApprovalSummaryCards($conn) {
 }
 }
 
-// Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬ Fetch approvals with filters Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬
+// Ã¢”â‚¬Ã¢”â‚¬Ã¢”â‚¬ Fetch approvals with filters Ã¢”â‚¬Ã¢”â‚¬Ã¢”â‚¬
 if (!function_exists('getApprovalCenterRequests')) {
 function getApprovalCenterRequests($conn, $filters = []) {
     $requests = [];
@@ -129,7 +129,7 @@ function getApprovalCenterRequests($conn, $filters = []) {
 }
 }
 
-// Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬ Request Card Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬
+// Ã¢”â‚¬Ã¢”â‚¬Ã¢”â‚¬ Request Card Ã¢”â‚¬Ã¢”â‚¬Ã¢”â‚¬
 if (!function_exists('renderApprovalRequestCard')) {
 function renderApprovalRequestCard($req) {
     $pc = 'bg-secondary'; $pcolor = '#64748b';
@@ -193,7 +193,7 @@ function renderApprovalRequestCard($req) {
 }
 }
 
-// Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬ Request List Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬
+// Ã¢”â‚¬Ã¢”â‚¬Ã¢”â‚¬ Request List Ã¢”â‚¬Ã¢”â‚¬Ã¢”â‚¬
 if (!function_exists('renderApprovalRequestList')) {
 function renderApprovalRequestList($requests) {
     if (empty($requests)) {
@@ -208,7 +208,7 @@ function renderApprovalRequestList($requests) {
 }
 }
 
-// Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬ Request Detail Modal Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬
+// Ã¢”â‚¬Ã¢”â‚¬Ã¢”â‚¬ Request Detail Modal Ã¢”â‚¬Ã¢”â‚¬Ã¢”â‚¬
 if (!function_exists('renderRequestDetailModal')) {
 function renderRequestDetailModal() {
     ?>
@@ -266,7 +266,7 @@ function renderRequestDetailModal() {
 }
 }
 
-// Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬ Confirmation Modal Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬
+// Ã¢”â‚¬Ã¢”â‚¬Ã¢”â‚¬ Confirmation Modal Ã¢”â‚¬Ã¢”â‚¬Ã¢”â‚¬
 if (!function_exists('renderApprovalConfirmModal')) {
 function renderApprovalConfirmModal() {
     ?>
@@ -295,7 +295,7 @@ function renderApprovalConfirmModal() {
 }
 }
 
-// Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬ JavaScript Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬
+// Ã¢”â‚¬Ã¢”â‚¬Ã¢”â‚¬ JavaScript Ã¢”â‚¬Ã¢”â‚¬Ã¢”â‚¬
 if (!function_exists('renderApprovalCenterScripts')) {
 function renderApprovalCenterScripts() {
     ?>
@@ -545,7 +545,7 @@ function renderApprovalCenterScripts() {
 }
 }
 
-// Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬ Render Full Approval Center (UI only) Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬
+// Ã¢”â‚¬Ã¢”â‚¬Ã¢”â‚¬ Render Full Approval Center (UI only) Ã¢”â‚¬Ã¢”â‚¬Ã¢”â‚¬
 if (!function_exists('renderApprovalCenter')) {
 function renderApprovalCenter($conn) {
     $counts = getApprovalCenterCounts($conn);
@@ -556,7 +556,7 @@ function renderApprovalCenter($conn) {
         <div class="d-flex flex-wrap align-items-center justify-content-between mb-3">
             <div>
                 <h4 class="fw-bold mb-1" style="color:#0f172a;"><i class="fas fa-check-double me-2" style="color:#3b82f6;"></i>Approval Center</h4>
-                <p class="text-muted mb-0" style="font-size:13px;">Director General Ã¢â‚¬â€ Final approval authority for all institution requests.</p>
+                <p class="text-muted mb-0" style="font-size:13px;">Director General Ã¢â‚¬” Final approval authority for all institution requests.</p>
             </div>
             <div class="d-flex gap-2 mt-2 mt-md-0">
                 <div class="input-group" style="max-width:300px;">
@@ -577,7 +577,7 @@ function renderApprovalCenter($conn) {
 }
 }
 
-// Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬ Render Approval Modals & Scripts (call OUTSIDE section-card) Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬
+// Ã¢”â‚¬Ã¢”â‚¬Ã¢”â‚¬ Render Approval Modals & Scripts (call OUTSIDE section-card) Ã¢”â‚¬Ã¢”â‚¬Ã¢”â‚¬
 if (!function_exists('renderApprovalModalsAndScripts')) {
 function renderApprovalModalsAndScripts() {
     renderRequestDetailModal();

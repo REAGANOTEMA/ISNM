@@ -358,7 +358,7 @@ if ($view === 'single' && $slug) {
     $whereClause = $where ? 'WHERE ' . implode(' AND ', $where) : '';
     $orderClause = $is_admin ? 'ORDER BY n.created_at DESC' : 'ORDER BY n.published_at DESC';
 
-    // Count total for pagination â€” read from website DB 'news' table (primary) + director_news (fallback)
+    // Count total for pagination — read from website DB 'news' table (primary) + director_news (fallback)
     $countSql = "SELECT COUNT(*) as total FROM news n $whereClause";
     $totalArticles = 0;
     if (!empty($params)) {

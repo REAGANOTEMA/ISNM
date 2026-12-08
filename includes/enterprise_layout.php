@@ -82,7 +82,7 @@ try {
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>ISNM â€” <?= htmlspecialchars($elRole) ?></title>
+    <title>ISNM — <?= htmlspecialchars($elRole) ?></title>
     <?php include_once __DIR__ . '/dashboard_head.php'; ?>
     <link rel="stylesheet" href="../css/enterprise-layout.css">
     <style>

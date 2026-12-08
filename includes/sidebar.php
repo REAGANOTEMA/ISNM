@@ -11,7 +11,7 @@
  */
 
 // Session is already started by bootstrapStaffDashboard() before this file is included.
-// Do NOT call session_start() here â€” headers were already sent by dashboard_head.php.
+// Do NOT call session_start() here — headers were already sent by dashboard_head.php.
 if (empty($_SESSION['user_id']) || empty($_SESSION['role'])) {
     $loginUrl = (strpos($_SERVER['SCRIPT_NAME'], '/dashboards/') !== false) ? '../staff-login.php' : 'staff-login.php';
     echo '<script>window.location.href="' . $loginUrl . '";</script>'; exit();

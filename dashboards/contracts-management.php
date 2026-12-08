@@ -220,7 +220,7 @@ if ($_SERVER['REQUEST_METHOD']==='POST') {
                     <?php $expR = $staffDb ? $staffDb->query("SELECT c.*,s.full_name,s.staff_id,s.phone FROM staff_contracts c LEFT JOIN staff s ON c.staff_id=s.id WHERE c.status='Active' AND c.end_date IS NOT NULL AND c.end_date BETWEEN CURDATE() AND DATE_ADD(CURDATE(), INTERVAL 60 DAY) ORDER BY c.end_date LIMIT 10") : null; ?>
                     <?php if ($expR && $expR->num_rows): $first=true; while ($e = $expR->fetch_assoc()): ?>
                     <div class="d-flex justify-content-between align-items-center border-bottom py-2 <?= $first?'':'mt-1' ?>">
-                        <div><strong><?= htmlspecialchars($e['full_name']??'') ?></strong><br><small class="text-muted"><?= htmlspecialchars($e['contract_number']) ?> â€” <?= htmlspecialchars($e['contract_type']) ?></small></div>
+                        <div><strong><?= htmlspecialchars($e['full_name']??'') ?></strong><br><small class="text-muted"><?= htmlspecialchars($e['contract_number']) ?> — <?= htmlspecialchars($e['contract_type']) ?></small></div>
                         <div class="text-end"><span class="badge bg-warning text-dark"><?= date('d M Y',strtotime($e['end_date'])) ?></span><br><small class="text-muted"><?= ceil((strtotime($e['end_date'])-time())/86400) ?> days left</small></div>
                     </div>
                     <?php $first=false; endwhile; else: ?>

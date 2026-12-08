@@ -1,6 +1,6 @@
 <?php
 /**
- * ISNM Payroll Management System â€” Core Functions
+ * ISNM Payroll Management System — Core Functions
  * Tax calculations, payroll processing, payslip generation, audit logging.
  */
 
@@ -351,7 +351,7 @@ th{background:#1a237e;color:#fff;font-weight:600;text-align:center}
 <div class="signature">
 <p><strong>Period:</strong> ' . $period . '</p>
 <p><strong>Generated:</strong> ' . date('Y-m-d H:i') . ' | <strong>System:</strong> ISNM Payroll</p>
-<p><em>Electronically generated payslip â€” valid without signature.</em></p>
+<p><em>Electronically generated payslip — valid without signature.</em></p>
 </div>
 <div class="footer">"' . htmlspecialchars($motto) . '"</div>
 </div></body></html>';

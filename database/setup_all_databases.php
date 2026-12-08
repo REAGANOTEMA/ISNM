@@ -37,7 +37,7 @@ function requiredEnvVal($key) {
     return $v === '' ? null : $v;
 }
 
-// �� Config ��
+//  Config 
 $host = envVal('SYSTEM_DB_HOST', envVal('DB_HOST', 'localhost'));
 $port = (int) envVal('SYSTEM_DB_PORT', envVal('DB_PORT', 3306));
 $user = requiredEnvVal('SYSTEM_DB_USER');

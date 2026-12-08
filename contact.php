@@ -96,7 +96,7 @@ include_once 'shared/_header.php';
           <a href="https://wa.me/256784341555?text=Hello%20Director%2C%20I%20would%20like%20to%20reach%20you%20from%20the%20ISNM%20website." target="_blank" rel="noopener" style="display:inline-flex;align-items:center;gap:10px;background:#25D366;color:#fff;padding:14px 32px;border-radius:12px;font-size:15px;font-weight:600;text-decoration:none;transition:all 0.2s ease;box-shadow:0 4px 16px rgba(37,211,102,0.35);">
             <i class="fab fa-whatsapp" style="font-size:20px;"></i> Open WhatsApp Chat
           </a>
-          <p style="color:#64748b;font-size:12px;margin-top:14px;margin-bottom:0;"><i class="fas fa-shield-alt me-1"></i> Your message opens directly in WhatsApp â€” no phone number needed.</p>
+          <p style="color:#64748b;font-size:12px;margin-top:14px;margin-bottom:0;"><i class="fas fa-shield-alt me-1"></i> Your message opens directly in WhatsApp — no phone number needed.</p>
         </div>
       </div>
     </section>

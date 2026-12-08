@@ -48,7 +48,7 @@ if ($hdb_init) {
 $totalRooms = 0; $occupied = 0; $available = 0; $maintenance = 0;
 $rooms = [];
 
-// hostel_rooms and hostel are in students_db â€” use $conn2 when available
+// hostel_rooms and hostel are in students_db — use $conn2 when available
 $hdb = $conn2 ?: $conn;
 $hprefix = ($hdb === $conn && !$conn2) ? 'igangaschool_system.' : '';
 

@@ -938,7 +938,7 @@ function render() {
     container.innerHTML = html;
   }
 
-  document.getElementById('resultCount').textContent = `Showing ${start + 1}â€“${end} of ${total} student${total !== 1 ? 's' : ''}`;
+  document.getElementById('resultCount').textContent = `Showing ${start + 1}–${end} of ${total} student${total !== 1 ? 's' : ''}`;
   document.getElementById('pageInfo').textContent = `Page ${currentPage} of ${pages}`;
   let btns = '';
   if (pages > 1) {

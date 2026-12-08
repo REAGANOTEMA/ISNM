@@ -1257,10 +1257,10 @@ function generateStudentId() {
                             <input type="file" class="form-control" name="passport_photo" id="passport_photo" accept="image/*" required>
                             <div class="form-text">
                                 <strong>Requirements:</strong><br>
-                                â€¢ Format: JPG, PNG, or GIF<br>
-                                â€¢ Size: Maximum 5MB<br>
-                                â€¢ Dimensions: Portrait orientation (height > width)<br>
-                                â€¢ Recommended: 350x450 pixels (passport size)
+                                • Format: JPG, PNG, or GIF<br>
+                                • Size: Maximum 5MB<br>
+                                • Dimensions: Portrait orientation (height > width)<br>
+                                • Recommended: 350x450 pixels (passport size)
                             </div>
                         </div>
                         

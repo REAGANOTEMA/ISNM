@@ -1,6 +1,6 @@
 <?php
 /**
- * School Bursar Dashboard â€” Complete 11-Module Interface
+ * School Bursar Dashboard — Complete 11-Module Interface
  * Modules: Student Billing, Payment Processing, Reports, Budgeting,
  * Payroll Integration, Ledger/Accounts, Inventory, Communications,
  * RBAC, Student Self-Service, Integration
@@ -187,7 +187,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 }
             }
             $staffConn->commit();
-            $_SESSION['success'] = "Payroll $period processed â€” Gross: " . number_format($t['tg']??0) . " UGX, Net: " . number_format($t['tnet']??0) . " UGX";
+            $_SESSION['success'] = "Payroll $period processed — Gross: " . number_format($t['tg']??0) . " UGX, Net: " . number_format($t['tnet']??0) . " UGX";
         } catch (Exception $e) {
             $staffConn->rollback();
             $_SESSION['error'] = 'Payroll processing failed: ' . $e->getMessage();

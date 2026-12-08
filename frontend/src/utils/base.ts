@@ -1,73 +1,82 @@
-﻿// Path-agnostic base URLs.
-//
-// Works when the app is served from:
-//   - /app/            (hosting domain root)
-//   - /ISNM/app/       (XAMPP subfolder)
-//   - or any other parent folder, as long as the app lives in an `app/`
-//     directory that is a SIBLING of the PHP site (api/, images/, uploads/, *.php).
+﻿export const APP_BASE = detectAppBase();
+export const IS_APP = APP_BASE.length > 0;
 
-const RAW_BASE = import.meta.env.BASE_URL || '/';
+function normalizeAbsoluteBase(path: string): string {
+  const p = (path || '/').startsWith('/') ? path : `/${path}`;
+  return p.endsWith('/') ? p : `${p}/`;
+}
+
+const rootBase = normalizeAbsoluteBase(APP_BASE ? APP_BASE.replace(/\/app\/?$/i, '/') : '/');
+
+// Absolute URLs so API/media resolve correctly on deep SPA routes (e.g. /ISNM/app/programs).
+export const API_BASE = `${rootBase}api/`.replace(/\/+/g, '/').replace(':/', '://');
+export const PHP_BASE = rootBase;
+export const MEDIA_BASE = rootBase;
 
 function detectAppBase(): string {
-  // 1) Explicit absolute base configured at build time.
-  if (RAW_BASE !== './' && RAW_BASE !== '.' && RAW_BASE !== '/') {
-    return RAW_BASE.endsWith('/') ? RAW_BASE : `${RAW_BASE}/`;
-  }
-  // 2) Reliable: derive from this module's URL (works regardless of SPA route depth).
+  // 1) Most reliable: derive from this module's URL (works on localhost /ISNM/app and root hosting).
   try {
-    const metaUrl = import.meta.url;
-    if (metaUrl) {
-      const p = new URL(metaUrl).pathname; // e.g. /ISNM/app/assets/index-xxx.js
-      const m = p.match(/^(.*\/app)\//i);
-      if (m) return `${m[1]}/`;
-    }
-  } catch { /* ignore */ }
-  // 3) Fallback: detect from current page location.
+    const u = new URL(/* @vite-ignore */ import.meta.url);
+    const p = u.pathname;
+    const assetIdx = p.toLowerCase().lastIndexOf('/assets/');
+    if (assetIdx >= 0) return p.slice(0, assetIdx);
+    const appIdx = p.toLowerCase().indexOf('/app/');
+    if (appIdx >= 0) return p.slice(0, appIdx + 4);
+  } catch {
+    // ignore
+  }
+
+  // 2) Fallback: runtime location (handles direct loads).
   if (typeof window !== 'undefined') {
-    const m = window.location.pathname.match(/^(.*\/app)(?:\/|$)/i);
-    if (m) return `${m[1]}/`;
-    // No /app/ in URL (served via root rewrite) - resolve relative to document.
-    // index.html lives in app/, so './' from it points at app/.
-    const resolved = new URL(RAW_BASE === './' ? './' : './', window.location.href).pathname;
-    if (/\/app\/?$/i.test(resolved)) return resolved.endsWith('/') ? resolved : resolved + '/';
+    const path = window.location.pathname || '/';
+    const m = path.match(/^(.*?\/app)(?:\/|$)/i);
+    if (m) return m[1];
   }
-  return '/app/';
+
+  // 3) Vite base fallback.
+  const baseUrl = import.meta.env.BASE_URL || '/';
+  if (baseUrl !== './' && baseUrl !== '/') return baseUrl.replace(/\/$/, '');
+  return '';
 }
 
-export const APP_BASE = detectAppBase();
+export function apiUrl(path: string): string {
+  const clean = path.replace(/^\//, '');
+  return `${API_BASE}${clean}`.replace(/([^:]\/)\/+/g, '$1');
+}
 
-// Strip the trailing "app/" segment to find the site root hosting /api, /images...
-const derivedRoot = /(?:^|\/)app\/?$/i.test(APP_BASE)
-  ? APP_BASE.replace(/app\/?$/i, '')
-  : APP_BASE;
+export function phpUrl(path: string): string {
+  const clean = path.replace(/^\//, '');
+  return `${PHP_BASE}${clean}`.replace(/([^:]\/)\/+/g, '$1');
+}
 
-function normalizeRoot(v: string): string {
-  let s = (v || '/').trim();
-  if (!s) s = '/';
-  if (!/^https?:\/\//i.test(s) && !s.startsWith('/')) {
-    s = typeof window !== 'undefined' ? new URL(s, window.location.href).pathname : '/' + s;
+export function mediaUrl(path: string): string {
+  const clean = path.replace(/^\//, '');
+  return `${MEDIA_BASE}${clean}`.replace(/([^:]\/)\/+/g, '$1');
+}
+
+export function apiCandidates(path: string): string[] {
+  const clean = path.replace(/^\//, '');
+  const list = [
+    apiUrl(clean),
+    `${rootBase}api/${clean}`.replace(/\/+/g, '/'),
+    `/api/${clean}`,
+    `../api/${clean}`,
+  ];
+  if (typeof window !== 'undefined') {
+    const loc = window.location;
+    const m = loc.pathname.match(/^(\/[^/]+)\/app\//i);
+    const base = m ? m[1] : '';
+    const bases = [base, base.toLowerCase(), base.toUpperCase(), '/ISNM', '/isnm', ''];
+    for (const b of bases) {
+      if (b === '') { list.push(`${loc.origin}/api/${clean}`); continue; }
+      list.push(`${b}/api/${clean}`);
+      list.push(`${loc.origin}${b}/api/${clean}`);
+    }
+    list.push(`/ISNM/api/${clean}`);
+    list.push(`/isnm/api/${clean}`);
   }
-  if (!s.endsWith('/')) s += '/';
-  return s;
+  return Array.from(new Set(list.map((s) => {
+    if (/^https?:/i.test(s)) return s.replace(/([^:]\/)\/+/g, '$1');
+    return s.replace(/\/+/g, '/');
+  })));
 }
-
-export const rootBase = typeof window !== 'undefined' ? normalizeRoot(derivedRoot) : (derivedRoot || '/');
-
-export const stripTrailing = (value: string): string => value.replace(/\/+$/, '');
-
-const env = (name: string): string | undefined => {
-  const v = (import.meta.env as Record<string, unknown>)[name];
-  return typeof v === 'string' && v.trim() !== '' ? v : undefined;
-};
-
-function absUrl(v: string): string {
-  const s = v.trim();
-  if (/^https?:\/\//i.test(s)) return stripTrailing(s);
-  if (s.startsWith('/')) return stripTrailing(s);
-  if (typeof window !== 'undefined') return stripTrailing(new URL(s, window.location.href).pathname);
-  return stripTrailing('/' + s.replace(/^\/+/, ''));
-}
-
-export const API_BASE = absUrl(env('VITE_API_BASE_URL') || `${rootBase}api`);
-export const PHP_BASE = absUrl(env('VITE_PHP_BASE_URL') || rootBase);
-export const MEDIA_BASE = absUrl(env('VITE_MEDIA_BASE_URL') || rootBase);

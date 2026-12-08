@@ -12,7 +12,7 @@ $user_name = $user['full_name'] ?? 'User';
 $user_role = $user['role'] ?? '';
 $students_db_name = defined('STUDENTS_DB_NAME') ? STUDENTS_DB_NAME : 'igangaschool_system';
 
-// Ã¢â€â‚¬Ã¢â€â‚¬ Page routing Ã¢â€â‚¬Ã¢â€â‚¬
+// Ã¢”â‚¬Ã¢”â‚¬ Page routing Ã¢”â‚¬Ã¢”â‚¬
 $pageToSection = [
     'home'          => 'overview',
     'overview'      => 'overview',
@@ -39,7 +39,7 @@ if ($studentsDb) {
     if ($r) while ($row = $r->fetch_assoc()) $programs[] = $row['program'];
 }
 
-// Ã¢â€â‚¬Ã¢â€â‚¬ Data for sections Ã¢â€â‚¬Ã¢â€â‚¬
+// Ã¢”â‚¬Ã¢”â‚¬ Data for sections Ã¢”â‚¬Ã¢”â‚¬
 $welfareCases = []; $welfareOpen = 0; $welfareResolved = 0; $counselingSessions = [];
 $upcomingEvents = []; $sportsEvents = []; $studentDiscipline = []; $disciplineOpen = 0;
 if ($staffDb) {

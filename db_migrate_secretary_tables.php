@@ -41,7 +41,7 @@ echo "Database: " . $db_name . "\n\n";
 
 $sql_statements = [
 
-    // Ã¢â€â‚¬Ã¢â€â‚¬ Appointments Ã¢â€â‚¬Ã¢â€â‚¬
+    // Ã¢”â‚¬Ã¢”â‚¬ Appointments Ã¢”â‚¬Ã¢”â‚¬
     "CREATE TABLE IF NOT EXISTS secretary_appointments (
         id INT AUTO_INCREMENT PRIMARY KEY,
         user_id INT NOT NULL,
@@ -106,7 +106,7 @@ $sql_statements = [
         FOREIGN KEY (meeting_id) REFERENCES secretary_meetings(id) ON DELETE CASCADE
     ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4",
 
-    // Ã¢â€â‚¬Ã¢â€â‚¬ Official Documents Ã¢â€â‚¬Ã¢â€â‚¬
+    // Ã¢”â‚¬Ã¢”â‚¬ Official Documents Ã¢”â‚¬Ã¢”â‚¬
     "CREATE TABLE IF NOT EXISTS secretary_official_documents (
         id INT AUTO_INCREMENT PRIMARY KEY,
         user_id INT NOT NULL,
@@ -136,7 +136,7 @@ $sql_statements = [
         updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
     ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4",
 
-    // Ã¢â€â‚¬Ã¢â€â‚¬ Messages (Internal Comms) Ã¢â€â‚¬Ã¢â€â‚¬
+    // Ã¢”â‚¬Ã¢”â‚¬ Messages (Internal Comms) Ã¢”â‚¬Ã¢”â‚¬
     "CREATE TABLE IF NOT EXISTS secretary_messages (
         id INT AUTO_INCREMENT PRIMARY KEY,
         sender_id INT NOT NULL,
@@ -147,7 +147,7 @@ $sql_statements = [
         created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
     ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4",
 
-    // Ã¢â€â‚¬Ã¢â€â‚¬ Internal Requests Ã¢â€â‚¬Ã¢â€â‚¬
+    // Ã¢”â‚¬Ã¢”â‚¬ Internal Requests Ã¢”â‚¬Ã¢”â‚¬
     "CREATE TABLE IF NOT EXISTS secretary_requests (
         id INT AUTO_INCREMENT PRIMARY KEY,
         user_id INT NOT NULL,
@@ -160,7 +160,7 @@ $sql_statements = [
         updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
     ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4",
 
-    // Ã¢â€â‚¬Ã¢â€â‚¬ Announcements Ã¢â€â‚¬Ã¢â€â‚¬
+    // Ã¢”â‚¬Ã¢”â‚¬ Announcements Ã¢”â‚¬Ã¢”â‚¬
     "CREATE TABLE IF NOT EXISTS secretary_announcements (
         id INT AUTO_INCREMENT PRIMARY KEY,
         user_id INT NOT NULL,
@@ -172,7 +172,7 @@ $sql_statements = [
         created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
     ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4",
 
-    // Ã¢â€â‚¬Ã¢â€â‚¬ Contacts Ã¢â€â‚¬Ã¢â€â‚¬
+    // Ã¢”â‚¬Ã¢”â‚¬ Contacts Ã¢”â‚¬Ã¢”â‚¬
     "CREATE TABLE IF NOT EXISTS secretary_contacts (
         id INT AUTO_INCREMENT PRIMARY KEY,
         user_id INT NOT NULL,
@@ -185,7 +185,7 @@ $sql_statements = [
         created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
     ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4",
 
-    // Ã¢â€â‚¬Ã¢â€â‚¬ Correspondence Ã¢â€â‚¬Ã¢â€â‚¬
+    // Ã¢”â‚¬Ã¢”â‚¬ Correspondence Ã¢”â‚¬Ã¢”â‚¬
     "CREATE TABLE IF NOT EXISTS secretary_correspondence (
         id INT AUTO_INCREMENT PRIMARY KEY,
         user_id INT NOT NULL,
@@ -229,7 +229,7 @@ foreach ($sql_statements as $sql) {
     }
 }
 
-// Ã¢â€â‚¬Ã¢â€â‚¬ Handle ALTER TABLE for existing secretary_meetings Ã¢â€â‚¬Ã¢â€â‚¬
+// Ã¢”â‚¬Ã¢”â‚¬ Handle ALTER TABLE for existing secretary_meetings Ã¢”â‚¬Ã¢”â‚¬
 echo "\n--- Checking secretary_meetings columns ---\n";
 $colCheck = $conn->query("SHOW COLUMNS FROM secretary_meetings LIKE 'venue'");
 if ($colCheck && $colCheck->num_rows === 0) {

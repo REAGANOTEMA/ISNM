@@ -22,7 +22,7 @@ $rcFinancialData = [];
 $rcHRData = [];
 $rcSystemData = [];
 
-// Ã¢â€â‚¬Ã¢â€â‚¬ ACADEMIC REPORTS Ã¢â€â‚¬Ã¢â€â‚¬
+// Ã¢”â‚¬Ã¢”â‚¬ ACADEMIC REPORTS Ã¢”â‚¬Ã¢”â‚¬
 try {
     if ($studentsConn) {
         $r = $studentsConn->query("SELECT program, COUNT(*) as count FROM students WHERE program IS NOT NULL AND program != '' GROUP BY program ORDER BY count DESC");
@@ -62,7 +62,7 @@ try {
     }
 } catch (Exception $e) { error_log('reports_center academic: ' . $e->getMessage()); }
 
-// Ã¢â€â‚¬Ã¢â€â‚¬ FINANCIAL REPORTS Ã¢â€â‚¬Ã¢â€â‚¬
+// Ã¢”â‚¬Ã¢”â‚¬ FINANCIAL REPORTS Ã¢”â‚¬Ã¢”â‚¬
 try {
     if ($conn) {
         $r = $conn->query("
@@ -114,7 +114,7 @@ try {
     }
 } catch (Exception $e) { error_log('reports_center financial: ' . $e->getMessage()); }
 
-// Ã¢â€â‚¬Ã¢â€â‚¬ HR REPORTS Ã¢â€â‚¬Ã¢â€â‚¬
+// Ã¢”â‚¬Ã¢”â‚¬ HR REPORTS Ã¢”â‚¬Ã¢”â‚¬
 try {
     if ($conn) {
         $r = $conn->query("
@@ -171,7 +171,7 @@ try {
     }
 } catch (Exception $e) { error_log('reports_center hr: ' . $e->getMessage()); }
 
-// Ã¢â€â‚¬Ã¢â€â‚¬ SYSTEM REPORTS Ã¢â€â‚¬Ã¢â€â‚¬
+// Ã¢”â‚¬Ã¢”â‚¬ SYSTEM REPORTS Ã¢”â‚¬Ã¢”â‚¬
 $rcSystemData['table_counts'] = [];
 $rcSystemData['activity_summary'] = [];
 $rcSystemData['errors'] = 0;
@@ -227,7 +227,7 @@ try {
     }
 } catch (Exception $e) { error_log('reports_center system: ' . $e->getMessage()); }
 
-// Ã¢â€â‚¬Ã¢â€â‚¬ Helper: render a table with search & export Ã¢â€â‚¬Ã¢â€â‚¬
+// Ã¢”â‚¬Ã¢”â‚¬ Helper: render a table with search & export Ã¢”â‚¬Ã¢”â‚¬
 function rcRenderTable($id, $headers, $rows, $emptyMsg = 'No data available.') {
     $html = '<div class="rc-table-wrap" style="margin-top:8px;">';
     $html .= '<div class="rc-table-toolbar" style="display:flex;align-items:center;gap:8px;margin-bottom:8px;flex-wrap:wrap;">';
@@ -322,7 +322,7 @@ function rcFormatCurrency($v) {
         <button class="rc-tab-btn" data-rc-tab="system" onclick="rcSwitchTab('system')"><i class="fas fa-cogs"></i> System</button>
     </div>
 
-    <!-- Ã¢â€¢ÂÃ¢â€¢ÂÃ¢â€¢Â ACADEMIC TAB Ã¢â€¢ÂÃ¢â€¢ÂÃ¢â€¢Â -->
+    <!-- Ã¢•Ã¢•Ã¢• ACADEMIC TAB Ã¢•Ã¢•Ã¢• -->
     <div class="rc-tab-content active" id="rcTab_academic">
         <div class="row g-3">
             <div class="col-lg-6">
@@ -403,7 +403,7 @@ function rcFormatCurrency($v) {
         </div>
     </div>
 
-    <!-- Ã¢â€¢ÂÃ¢â€¢ÂÃ¢â€¢Â FINANCIAL TAB Ã¢â€¢ÂÃ¢â€¢ÂÃ¢â€¢Â -->
+    <!-- Ã¢•Ã¢•Ã¢• FINANCIAL TAB Ã¢•Ã¢•Ã¢• -->
     <div class="rc-tab-content" id="rcTab_financial">
         <div class="row g-3">
             <div class="col-lg-7">
@@ -495,7 +495,7 @@ function rcFormatCurrency($v) {
         </div>
     </div>
 
-    <!-- Ã¢â€¢ÂÃ¢â€¢ÂÃ¢â€¢Â HR TAB Ã¢â€¢ÂÃ¢â€¢ÂÃ¢â€¢Â -->
+    <!-- Ã¢•Ã¢•Ã¢• HR TAB Ã¢•Ã¢•Ã¢• -->
     <div class="rc-tab-content" id="rcTab_hr">
         <div class="row g-3">
             <div class="col-lg-6">
@@ -588,7 +588,7 @@ function rcFormatCurrency($v) {
         </div>
     </div>
 
-    <!-- Ã¢â€¢ÂÃ¢â€¢ÂÃ¢â€¢Â SYSTEM TAB Ã¢â€¢ÂÃ¢â€¢ÂÃ¢â€¢Â -->
+    <!-- Ã¢•Ã¢•Ã¢• SYSTEM TAB Ã¢•Ã¢•Ã¢• -->
     <div class="rc-tab-content" id="rcTab_system">
         <div class="row g-3">
             <div class="col-lg-12">

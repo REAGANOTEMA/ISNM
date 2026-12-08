@@ -46,7 +46,7 @@ if (!isset($_GET['legacy'])) {
 <div class="dept-details">
 <h4><i class="fas fa-info-circle me-2"></i>About the Director General</h4>
 <p><i class="fas fa-check-circle me-2"></i> The Director General provides strategic leadership and oversees all institution operations. For partnership proposals, policy matters, and executive communications.</p>
-<p><i class="fab fa-whatsapp me-2"></i> You can send a direct WhatsApp message to the Director on <strong>+256 784 341 555</strong> â€” tap the green button above and your message will open directly in WhatsApp.</p>
+<p><i class="fab fa-whatsapp me-2"></i> You can send a direct WhatsApp message to the Director on <strong>+256 784 341 555</strong> — tap the green button above and your message will open directly in WhatsApp.</p>
 <p><i class="fas fa-clock me-2"></i> Appointment required. Office Hours: Mon-Fri, 9:00 AM - 4:00 PM</p>
 <p><i class="fas fa-map-marker-alt me-2"></i> Located at Executive Office, Administration Block, ISNM Main Campus</p>
 </div>

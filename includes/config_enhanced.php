@@ -27,7 +27,7 @@ ini_set('error_log', __DIR__ . '/../logs/php_errors.log');
 // Set timezone
 date_default_timezone_set('Africa/Kampala');
 
-// Initialize database connections â€” only test in debug mode or via health-check
+// Initialize database connections — only test in debug mode or via health-check
 if (defined('APP_DEBUG') && APP_DEBUG) {
     try {
         $connection_tests = DatabaseConnection::testAllConnections();
@@ -77,7 +77,7 @@ if (!function_exists('escapeString')) {
     }
 }
 
-// Safe execute wrapper â€” logs errors and returns false on failure
+// Safe execute wrapper — logs errors and returns false on failure
 if (!function_exists('dbExecute')) {
     function dbExecute($stmt) {
         if ($stmt->execute()) return true;

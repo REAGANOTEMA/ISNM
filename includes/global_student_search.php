@@ -1,6 +1,6 @@
 ﻿<?php
 /**
- * Centralized Global Student Search â€” ISNM
+ * Centralized Global Student Search — ISNM
  *
  * Single AJAX endpoint that ALL dashboards can use to search for students
  * across multiple databases and tables.
@@ -11,8 +11,8 @@
  *   renderGlobalSearchBar();     // Reusable HTML search bar
  *
  * Accepts: GET
- *   q     â€” search term (min 2 chars)
- *   limit â€” max results (default 20, max 100)
+ *   q     — search term (min 2 chars)
+ *   limit — max results (default 20, max 100)
  *
  * Returns JSON:
  *   {success: bool, results: [...], count: int}
@@ -108,7 +108,7 @@ if (!function_exists('handleGlobalStudentSearch')) {
                         }
                     }
                 } else {
-                    error_log('global_student_search: students query failed â€” ' . ($stmt->error ?? ''));
+                    error_log('global_student_search: students query failed — ' . ($stmt->error ?? ''));
                 }
                 $stmt->close();
             }
@@ -143,7 +143,7 @@ if (!function_exists('handleGlobalStudentSearch')) {
                         }
                     }
                 } else {
-                    error_log('global_student_search: admission_tracking query failed â€” ' . ($stmt->error ?? ''));
+                    error_log('global_student_search: admission_tracking query failed — ' . ($stmt->error ?? ''));
                 }
                 $stmt->close();
             }
@@ -174,7 +174,7 @@ if (!function_exists('handleGlobalStudentSearch')) {
                         }
                     }
                 } else {
-                    error_log('global_student_search: applicants query failed â€” ' . ($stmt->error ?? ''));
+                    error_log('global_student_search: applicants query failed — ' . ($stmt->error ?? ''));
                 }
                 $stmt->close();
             }

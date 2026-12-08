@@ -168,7 +168,7 @@ export function Header() {
       <div className="masthead">
         <Container className="masthead__inner">
           <Link to="/" className="brand" aria-label="ISNM homepage">
-            <img className="brand__logo" src={media('images/school-logo-clean.png')} alt="ISNM logo" width={64} height={64} />
+            <img className="brand__logo" src={media('images/school-logo-clean.png')} alt="ISNM logo" width={68} height={68} loading="eager" decoding="async" />
             <span className="brand__text">
               <span className="brand__name">Iganga School of Nursing <em>&amp;</em> Midwifery</span>
               <span className="brand__tagline">Registered with the Ministry of Education &amp; Sports and Uganda Nurses and Midwives Council</span>

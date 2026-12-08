@@ -78,7 +78,7 @@ function handleSendMessage() {
     $sender_id = (int)$_SESSION['user_id'];
     $sender_role = $_SESSION['role'];
     
-    // Get recipient information â€” student role is always 'student'
+    // Get recipient information — student role is always 'student'
     $recipient_sql = "SELECT 'student' as role FROM students WHERE student_number = ? OR id = ?";
     $recipient_stmt = $conn->prepare($recipient_sql);
     $recipient_stmt->bind_param("ss", $student_id, $student_id);

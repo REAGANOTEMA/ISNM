@@ -92,7 +92,7 @@ body{background:#f0f4f8;font-family:'Segoe UI',sans-serif}
         </div>
         <div class="text-end">
             <div class="fw-semibold"><?= $fullName ?></div>
-            <small class="text-muted">Y<?= $yearOfStudy ?> Â· <?= $program ?></small>
+            <small class="text-muted">Y<?= $yearOfStudy ?> · <?= $program ?></small>
         </div>
     </div>
 
@@ -134,7 +134,7 @@ body{background:#f0f4f8;font-family:'Segoe UI',sans-serif}
                 <div class="px-3 pt-3 pb-1 fw-semibold" style="color:#2c5f8a;font-size:.85rem"><?= $d ?></div>
                 <?php foreach ($grouped[$d] as $e): 
                     $time = $e['time_slot'] ?? ($e['start_time']??'') . ' - ' . ($e['end_time']??'');
-                    $subject = $e['subject'] ?? $e['course_name'] ?? $e['course_code'] ?? 'â€”';
+                    $subject = $e['subject'] ?? $e['course_name'] ?? $e['course_code'] ?? '—';
                     $lecturer = $e['lecturer'] ?? '';
                     $room = $e['room'] ?? $e['classroom'] ?? $e['venue'] ?? '';
                 ?>

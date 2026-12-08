@@ -8,7 +8,7 @@ $userId = $user['id'] ?? 0;
 
 $action = $_POST['action'] ?? $_GET['action'] ?? '';
 
-// Ã¢â€â‚¬Ã¢â€â‚¬ Ensure tables exist Ã¢â€â‚¬Ã¢â€â‚¬
+// Ã¢”â‚¬Ã¢”â‚¬ Ensure tables exist Ã¢”â‚¬Ã¢”â‚¬
 $staffConn->query("CREATE TABLE IF NOT EXISTS `events` (
     `id` int(11) NOT NULL AUTO_INCREMENT,
     `title` varchar(255) NOT NULL,
@@ -72,7 +72,7 @@ $staffConn->query("INSERT IGNORE INTO event_categories (name, description, color
     ('Meeting', 'Meetings and gatherings', '#fd7e14'),
     ('Ceremony', 'Official ceremonies', '#d63384')");
 
-// Ã¢â€â‚¬Ã¢â€â‚¬ AJAX Handlers Ã¢â€â‚¬Ã¢â€â‚¬
+// Ã¢”â‚¬Ã¢”â‚¬ AJAX Handlers Ã¢”â‚¬Ã¢”â‚¬
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && $action) {
     if (!isset($_POST['csrf_token']) || !hash_equals($_SESSION['csrf_token'] ?? '', $_POST['csrf_token'])) {
         header('Content-Type: application/json');
@@ -262,7 +262,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && $action) {
     <link rel="apple-touch-icon" href="../images/school-logo.png">
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1.0">
-<title>Events Management Ã¢â‚¬â€ ISNM</title>
+<title>Events Management Ã¢â‚¬” ISNM</title>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
 <link rel="stylesheet" href="https://cdn.datatables.net/1.13.4/css/jquery.dataTables.min.css">
@@ -458,7 +458,7 @@ body{background:var(--bg-light);font-family:'Segoe UI',system-ui,sans-serif}
 <div class="modal-dialog modal-lg">
 <div class="modal-content">
 <div class="modal-header">
-    <h5 class="modal-title"><i class="fas fa-users me-2"></i>Event Attendees Ã¢â‚¬â€ <span id="attendeeEventTitle"></span></h5>
+    <h5 class="modal-title"><i class="fas fa-users me-2"></i>Event Attendees Ã¢â‚¬” <span id="attendeeEventTitle"></span></h5>
     <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
 </div>
 <div class="modal-body">
@@ -487,7 +487,7 @@ $(document).ready(function() {
     initCalendar();
 });
 
-// Ã¢â€â‚¬Ã¢â€â‚¬ List View Ã¢â€â‚¬Ã¢â€â‚¬
+// Ã¢”â‚¬Ã¢”â‚¬ List View Ã¢”â‚¬Ã¢”â‚¬
 const eventsTable = $('#eventsTable').DataTable({
     processing: true,
     serverSide: false,
@@ -538,7 +538,7 @@ function showListView() {
     $('#listView').show();
 }
 
-// Ã¢â€â‚¬Ã¢â€â‚¬ Calendar Ã¢â€â‚¬Ã¢â€â‚¬
+// Ã¢”â‚¬Ã¢”â‚¬ Calendar Ã¢”â‚¬Ã¢”â‚¬
 let calendar = null;
 function initCalendar() {
     const el = document.getElementById('calendar');
@@ -572,7 +572,7 @@ function initCalendar() {
     calendar.render();
 }
 
-// Ã¢â€â‚¬Ã¢â€â‚¬ Event CRUD Ã¢â€â‚¬Ã¢â€â‚¬
+// Ã¢”â‚¬Ã¢”â‚¬ Event CRUD Ã¢”â‚¬Ã¢”â‚¬
 function openEventModal(data) {
     $('#eventModalTitle').text('New Event');
     $('#eventId').val(0);
@@ -657,7 +657,7 @@ function deleteEvent(id) {
     });
 }
 
-// Ã¢â€â‚¬Ã¢â€â‚¬ Attendees Ã¢â€â‚¬Ã¢â€â‚¬
+// Ã¢”â‚¬Ã¢”â‚¬ Attendees Ã¢”â‚¬Ã¢”â‚¬
 function viewAttendees(eventId, eventTitle) {
     $('#attendeeEventId').val(eventId);
     $('#attendeeEventTitle').text(eventTitle);

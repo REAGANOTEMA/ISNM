@@ -2,7 +2,7 @@
 /**
  * Universal Department Approval Request Module
  * Any staff dashboard can include this to submit requests to the DG Approval Center.
- * Integrates with approval_workflow.php Ã¢â€ â€™ approval_requests Ã¢â€ â€™ Director General Approval Center.
+ * Integrates with approval_workflow.php Ã¢â€ ’ approval_requests Ã¢â€ ’ Director General Approval Center.
  */
 if (session_status() === PHP_SESSION_NONE) session_start();
 if (empty($_SESSION['logged_in']) || ($_SESSION['type'] ?? '') !== 'staff') return;
@@ -58,7 +58,7 @@ function renderMyApprovalRequestsWidget($conn = null) {
         $html .= '<div class="list-group-item py-2 px-3" style="font-size:12px;">
             <div class="d-flex justify-content-between align-items-center">
                 <div><span class="fw-semibold">' . htmlspecialchars(substr($r['title'], 0, 50)) . '</span>
-                <br><span class="text-muted" style="font-size:11px;">' . htmlspecialchars($r['request_number']) . ' Ã‚Â· ' . date('d M Y', strtotime($r['created_at'])) . '</span></div>
+                <br><span class="text-muted" style="font-size:11px;">' . htmlspecialchars($r['request_number']) . ' Ã‚· ' . date('d M Y', strtotime($r['created_at'])) . '</span></div>
                 <span class="badge bg-' . $sc . '" style="font-size:9px;">' . $r['status'] . '</span>
             </div></div>';
     }

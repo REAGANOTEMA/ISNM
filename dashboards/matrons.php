@@ -722,7 +722,7 @@ $section = $pageToSection[$requestedPage] ?? 'overview';
                                     <span class="badge bg-<?php echo $scls; ?>"><?php echo htmlspecialchars($stat); ?></span>
                                 </td>
                                 <td><?php echo htmlspecialchars($case['reported_by_name'] ?? ''); ?></td>
-                                <td><small><?php echo htmlspecialchars($case['resolution_notes'] ?? 'â€”'); ?></small></td>
+                                <td><small><?php echo htmlspecialchars($case['resolution_notes'] ?? '—'); ?></small></td>
                                 <td>
                                     <button type="button" class="btn btn-sm btn-outline-primary me-1" title="View Details" onclick="viewCase(<?php echo $cid; ?>)"><i class="fas fa-eye"></i></button>
                                     <button type="button" class="btn btn-sm btn-outline-warning me-1" title="Edit" onclick="editCase(<?php echo $cid; ?>)"><i class="fas fa-edit"></i></button>

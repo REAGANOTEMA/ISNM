@@ -8,7 +8,7 @@ $userId = $user['id'] ?? 0;
 
 $action = $_POST['action'] ?? $_GET['action'] ?? '';
 
-// Ã¢â€â‚¬Ã¢â€â‚¬ Ensure tables exist Ã¢â€â‚¬Ã¢â€â‚¬
+// Ã¢”â‚¬Ã¢”â‚¬ Ensure tables exist Ã¢”â‚¬Ã¢”â‚¬
 $staffConn->query("CREATE TABLE IF NOT EXISTS `alumni` (
     `id` int(11) NOT NULL AUTO_INCREMENT,
     `student_id` varchar(50) DEFAULT NULL,
@@ -99,7 +99,7 @@ $staffConn->query("CREATE TABLE IF NOT EXISTS `alumni_jobs` (
     KEY `idx_jobs_current` (`is_current`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci");
 
-// Ã¢â€â‚¬Ã¢â€â‚¬ AJAX Handlers Ã¢â€â‚¬Ã¢â€â‚¬
+// Ã¢”â‚¬Ã¢”â‚¬ AJAX Handlers Ã¢”â‚¬Ã¢”â‚¬
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && $action) {
     if (!isset($_POST['csrf_token']) || !hash_equals($_SESSION['csrf_token'] ?? '', $_POST['csrf_token'])) {
         header('Content-Type: application/json');
@@ -315,7 +315,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && $action) {
     <link rel="apple-touch-icon" href="../images/school-logo.png">
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1.0">
-<title>Alumni Management Ã¢â‚¬â€ ISNM</title>
+<title>Alumni Management Ã¢â‚¬” ISNM</title>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
 <link rel="stylesheet" href="https://cdn.datatables.net/1.13.4/css/jquery.dataTables.min.css">
@@ -697,7 +697,7 @@ function deleteAlumni(id) {
     });
 }
 
-// Ã¢â€â‚¬Ã¢â€â‚¬ Contributions Ã¢â€â‚¬Ã¢â€â‚¬
+// Ã¢”â‚¬Ã¢”â‚¬ Contributions Ã¢”â‚¬Ã¢”â‚¬
 function loadContributions(alumniId) {
     $.post('', { action: 'list_contributions', csrf_token: CSRF, alumni_id: alumniId }, function(r) {
         if (!r.success) return;
@@ -726,7 +726,7 @@ function addContribution() {
     }, 'json');
 }
 
-// Ã¢â€â‚¬Ã¢â€â‚¬ Jobs Ã¢â€â‚¬Ã¢â€â‚¬
+// Ã¢”â‚¬Ã¢”â‚¬ Jobs Ã¢”â‚¬Ã¢”â‚¬
 function loadJobs(alumniId) {
     $.post('', { action: 'list_jobs', csrf_token: CSRF, alumni_id: alumniId }, function(r) {
         if (!r.success) return;
@@ -756,7 +756,7 @@ function addJob() {
     }, 'json');
 }
 
-// Ã¢â€â‚¬Ã¢â€â‚¬ Alumni Events Ã¢â€â‚¬Ã¢â€â‚¬
+// Ã¢”â‚¬Ã¢”â‚¬ Alumni Events Ã¢”â‚¬Ã¢”â‚¬
 function loadAlumniEvents(alumniId) {
     $.post('', { action: 'list_alumni_events', csrf_token: CSRF, alumni_id: alumniId }, function(r) {
         if (!r.success) return;

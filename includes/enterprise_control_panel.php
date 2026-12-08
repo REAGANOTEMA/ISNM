@@ -2,7 +2,7 @@
 /**
  * ISNM Enterprise Control Panel Addon
  * Include this at the BOTTOM of any dashboard (before </body>) to add the right-side control panel.
- * Works with ANY existing dashboard layout â€” no restructuring needed.
+ * Works with ANY existing dashboard layout — no restructuring needed.
  *
  * Usage:
  *   <?php include_once __DIR__ . '/../includes/enterprise_control_panel.php'; ?>

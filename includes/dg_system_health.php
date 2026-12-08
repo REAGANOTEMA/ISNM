@@ -37,7 +37,7 @@ if (!function_exists('dirSize')) {
     }
 }
 
-// Ã¢â€â‚¬Ã¢â€â‚¬ Gather data Ã¢â€â‚¬Ã¢â€â‚¬
+// Ã¢”â‚¬Ã¢”â‚¬ Gather data Ã¢”â‚¬Ã¢”â‚¬
 
 // Server Health
 $mysqlVersion = '';
@@ -187,7 +187,7 @@ if ($staffDbConnected) {
 
 <div class="sh-grid">
 
-  <!-- Ã¢â€¢ÂÃ¢â€¢ÂÃ¢â€¢Â Server Health Card Ã¢â€¢ÂÃ¢â€¢ÂÃ¢â€¢Â -->
+  <!-- Ã¢•Ã¢•Ã¢• Server Health Card Ã¢•Ã¢•Ã¢• -->
   <div class="section-card">
     <div class="section-header">
       <div>
@@ -223,7 +223,7 @@ if ($staffDbConnected) {
     </div>
   </div>
 
-  <!-- Ã¢â€¢ÂÃ¢â€¢ÂÃ¢â€¢Â Database Status Card Ã¢â€¢ÂÃ¢â€¢ÂÃ¢â€¢Â -->
+  <!-- Ã¢•Ã¢•Ã¢• Database Status Card Ã¢•Ã¢•Ã¢• -->
   <div class="section-card">
     <div class="section-header">
       <div>
@@ -257,7 +257,7 @@ if ($staffDbConnected) {
     </div>
   </div>
 
-  <!-- Ã¢â€¢ÂÃ¢â€¢ÂÃ¢â€¢Â Backup Status Card Ã¢â€¢ÂÃ¢â€¢ÂÃ¢â€¢Â -->
+  <!-- Ã¢•Ã¢•Ã¢• Backup Status Card Ã¢•Ã¢•Ã¢• -->
   <div class="section-card">
     <div class="section-header">
       <div>
@@ -282,7 +282,7 @@ if ($staffDbConnected) {
     </div>
   </div>
 
-  <!-- Ã¢â€¢ÂÃ¢â€¢ÂÃ¢â€¢Â Storage Card Ã¢â€¢ÂÃ¢â€¢ÂÃ¢â€¢Â -->
+  <!-- Ã¢•Ã¢•Ã¢• Storage Card Ã¢•Ã¢•Ã¢• -->
   <div class="section-card">
     <div class="section-header">
       <div>
@@ -310,7 +310,7 @@ if ($staffDbConnected) {
     </div>
   </div>
 
-  <!-- Ã¢â€¢ÂÃ¢â€¢ÂÃ¢â€¢Â Recent Errors Card Ã¢â€¢ÂÃ¢â€¢ÂÃ¢â€¢Â -->
+  <!-- Ã¢•Ã¢•Ã¢• Recent Errors Card Ã¢•Ã¢•Ã¢• -->
   <div class="section-card">
     <div class="section-header">
       <div>
@@ -344,7 +344,7 @@ if ($staffDbConnected) {
     </div>
   </div>
 
-  <!-- Ã¢â€¢ÂÃ¢â€¢ÂÃ¢â€¢Â Active Users Card Ã¢â€¢ÂÃ¢â€¢ÂÃ¢â€¢Â -->
+  <!-- Ã¢•Ã¢•Ã¢• Active Users Card Ã¢•Ã¢•Ã¢• -->
   <div class="section-card">
     <div class="section-header">
       <div>

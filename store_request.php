@@ -62,7 +62,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action'])) {
                     if (submitStoreForApproval($requestId, $staffConn)) {
                         $success = "Request <strong>$reqNum</strong> submitted for <strong>Director General Approval</strong>! Track its status in the Approval Center.";
                     } else {
-                        $success = "Request <strong>$reqNum</strong> saved. Submitting for DG approval failed â€” the storekeeper can forward it manually.";
+                        $success = "Request <strong>$reqNum</strong> saved. Submitting for DG approval failed — the storekeeper can forward it manually.";
                     }
                 } else {
                     $success = "Request <strong>$reqNum</strong> submitted successfully! The storekeeper will process it.";

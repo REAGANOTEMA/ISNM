@@ -2,8 +2,8 @@
 /**
  * Approval Integration Hub
  * Bridges the approval_workflow system with application entities:
- *   - store_requests Ã¢â€ â€™ approval_requests (DG final approval)
- *   - pending_students Ã¢â€ â€™ approval_requests (DG final approval)
+ *   - store_requests Ã¢â€ ’ approval_requests (DG final approval)
+ *   - pending_students Ã¢â€ ’ approval_requests (DG final approval)
  *   - General approvals
  */
 

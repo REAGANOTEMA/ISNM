@@ -1,6 +1,6 @@
 <?php
 /**
- * Universal student lookup Ã¢â‚¬â€ searches igangaschool_system
+ * Universal student lookup Ã¢â‚¬” searches igangaschool_system
  * and falls back to Excel data files in students_data/
  */
 
@@ -9,7 +9,7 @@ if (!function_exists('findStudents')) {
         $results = [];
         $term = trim($term);
 
-        // Ã¢â€â‚¬Ã¢â€â‚¬ 1. Search students DB Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬
+        // Ã¢”â‚¬Ã¢”â‚¬ 1. Search students DB Ã¢”â‚¬Ã¢”â‚¬Ã¢”â‚¬Ã¢”â‚¬Ã¢”â‚¬Ã¢”â‚¬Ã¢”â‚¬Ã¢”â‚¬Ã¢”â‚¬Ã¢”â‚¬Ã¢”â‚¬Ã¢”â‚¬Ã¢”â‚¬Ã¢”â‚¬Ã¢”â‚¬Ã¢”â‚¬Ã¢”â‚¬Ã¢”â‚¬Ã¢”â‚¬Ã¢”â‚¬Ã¢”â‚¬Ã¢”â‚¬Ã¢”â‚¬Ã¢”â‚¬Ã¢”â‚¬Ã¢”â‚¬Ã¢”â‚¬Ã¢”â‚¬Ã¢”â‚¬Ã¢”â‚¬Ã¢”â‚¬Ã¢”â‚¬Ã¢”â‚¬
         try {
             $conn = getStudentsConnection();
             if ($conn) {
@@ -58,7 +58,7 @@ if (!function_exists('findStudents')) {
             error_log('findStudents DB: ' . $e->getMessage());
         }
 
-        // Ã¢â€â‚¬Ã¢â€â‚¬ 2. Supplement from Excel files if DB returned nothing Ã¢â€â‚¬
+        // Ã¢”â‚¬Ã¢”â‚¬ 2. Supplement from Excel files if DB returned nothing Ã¢”â‚¬
         if (empty($results)) {
             try {
                 $loaderFile = __DIR__ . '/../views/student_data_loader.php';

@@ -20,7 +20,7 @@ if ($conn) {
     $conn->query("CREATE TABLE IF NOT EXISTS academic_course_catalog (id INT AUTO_INCREMENT PRIMARY KEY, course_code VARCHAR(50) NOT NULL, course_title VARCHAR(300) NOT NULL, credits DECIMAL(5,2) DEFAULT 0.00, program_code VARCHAR(50) DEFAULT '', year_of_study INT DEFAULT 1, semester VARCHAR(100) DEFAULT '', status VARCHAR(50) DEFAULT 'Active', created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP, INDEX idx_acc_program (program_code)) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4");
 }
 
-// Ã¢â€â‚¬Ã¢â€â‚¬ AJAX endpoint for exam student list Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬
+// Ã¢”â‚¬Ã¢”â‚¬ AJAX endpoint for exam student list Ã¢”â‚¬Ã¢”â‚¬Ã¢”â‚¬Ã¢”â‚¬Ã¢”â‚¬Ã¢”â‚¬Ã¢”â‚¬Ã¢”â‚¬Ã¢”â‚¬Ã¢”â‚¬Ã¢”â‚¬Ã¢”â‚¬Ã¢”â‚¬Ã¢”â‚¬Ã¢”â‚¬Ã¢”â‚¬
 if (isset($_GET['ajax']) && $_GET['ajax'] === 'exam_students' && isset($_GET['exam'])) {
     header('Content-Type: application/json');
     $examNumber = trim($_GET['exam']);

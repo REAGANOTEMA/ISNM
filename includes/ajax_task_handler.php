@@ -1,6 +1,6 @@
 <?php
 /**
- * ISNM AJAX Task Handler â€” Task management via AJAX
+ * ISNM AJAX Task Handler — Task management via AJAX
  * Handles: get tasks, create task, update status, delete task
  */
 session_start();

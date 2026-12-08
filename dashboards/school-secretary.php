@@ -2275,7 +2275,7 @@ function loadStudentRequirements(){
     ajax('search_students','GET',{search:q,page:1}).then(d=>{
         if(!d.success||!d.students.length){document.getElementById('reqChecklistBody').innerHTML='<div class="alert alert-warning">No students found</div>';return}
         var s=d.students[0];
-        document.getElementById('reqChecklistResult').innerHTML='<div class="alert alert-info"><strong>'+esc(s.full_name)+'</strong> (#'+esc(s.student_number||'')+') â€” '+esc(s.program||'')+'</div>';
+        document.getElementById('reqChecklistResult').innerHTML='<div class="alert alert-info"><strong>'+esc(s.full_name)+'</strong> (#'+esc(s.student_number||'')+') — '+esc(s.program||'')+'</div>';
         ajax('get_student_app_requirements','GET',{student_number:s.student_number}).then(r=>{
             if(!r.success)return;
             var reqs=r.requirements;

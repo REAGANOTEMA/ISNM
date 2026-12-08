@@ -3,7 +3,7 @@ if (ob_get_level() === 0) ob_start();
 
 /**
  * â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
- * Unified Authentication Handler â€” ISNM
+ * Unified Authentication Handler — ISNM
  * All staff/student login requests route here.
  * Supports three authentication sources:
  *   â‘  staff           table  â†’ primary, via AuthenticationService
@@ -345,7 +345,7 @@ switch ($action) {
     // â”€â”€ Staff / organogram login â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
     case 'staff_login':
         $email    = trim($_POST['email']    ?? '');
-        $password = (string)($_POST['password'] ?? ''); // raw â€” no trim, no sanitize
+        $password = (string)($_POST['password'] ?? ''); // raw — no trim, no sanitize
         $requested_position = trim($_POST['requested_position'] ?? '');
         if ($requested_position === '' && !empty($_SESSION['requested_position'])) {
             $requested_position = $_SESSION['requested_position'];
@@ -380,7 +380,7 @@ switch ($action) {
 
         // â‘¡ hr_users table (only if staff table had no matching email)
         if ($result !== null && !$result['success'] && strpos($result['message'] ?? '', 'Invalid email or password') !== false) {
-            // Staff auth failed â€” try hr_users as fallback
+            // Staff auth failed — try hr_users as fallback
             $hrResult = tryHrAuth($email, $password);
             if ($hrResult && $hrResult['success']) {
                 $result = $hrResult;

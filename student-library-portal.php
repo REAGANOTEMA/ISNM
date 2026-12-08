@@ -142,11 +142,11 @@ body{background:#f0f4f8;font-family:'Segoe UI',sans-serif}
                             $status = $b['status'] ?? ($isOverdue ? 'Overdue' : 'Borrowed');
                         ?>
                         <tr>
-                            <td><?= htmlspecialchars($b['book_title']??'â€”') ?></td>
-                            <td><?= htmlspecialchars($b['borrow_date']??'â€”') ?></td>
-                            <td><?= htmlspecialchars($b['due_date']??'â€”') ?></td>
+                            <td><?= htmlspecialchars($b['book_title']??'—') ?></td>
+                            <td><?= htmlspecialchars($b['borrow_date']??'—') ?></td>
+                            <td><?= htmlspecialchars($b['due_date']??'—') ?></td>
                             <td><span class="status-badge" style="background:<?= $isOverdue?'#fef2f2':'#dcfce7' ?>;color:<?= $isOverdue?'#991b1b':'#166534' ?>;padding:2px 12px;border-radius:12px;font-size:.75rem"><?= $status ?></span></td>
-                            <td><?= $b['fine_amount'] ? 'UGX '.number_format((float)$b['fine_amount']) : 'â€”' ?></td>
+                            <td><?= $b['fine_amount'] ? 'UGX '.number_format((float)$b['fine_amount']) : '—' ?></td>
                         </tr>
                         <?php endforeach; ?>
                     </tbody>
@@ -183,7 +183,7 @@ body{background:#f0f4f8;font-family:'Segoe UI',sans-serif}
                     <div class="meta">
                         <?php if ($b['isbn']??''): ?>ISBN: <?= htmlspecialchars($b['isbn']) ?><br><?php endif; ?>
                         <?= htmlspecialchars($b['category']??'') ?>
-                        <?php if ($b['publisher']??''): ?> Â· <?= htmlspecialchars($b['publisher']) ?><?php endif; ?>
+                        <?php if ($b['publisher']??''): ?> · <?= htmlspecialchars($b['publisher']) ?><?php endif; ?>
                     </div>
                     <div class="mt-2">
                         <span class="avail-badge <?= $avail > 0 ? 'avail-yes' : 'avail-no' ?>">

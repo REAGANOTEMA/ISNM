@@ -146,7 +146,7 @@ export function DashboardLayout() {
             <Home size={17} /> <span>Overview</span>
           </Link>
           {groups.length === 0 ? (
-            <p className="dash-nav__loading">Loading modules…</p>
+            <p className="dash-nav__loading">Loading modulesâ€¦</p>
           ) : (
             <GroupNav groups={groups} onNavigate={close} />
           )}
@@ -174,7 +174,7 @@ export function DashboardLayout() {
 
           <div className="dash-search">
             <Search size={16} />
-            <input type="search" placeholder="Search modules…" aria-label="Search modules" />
+            <input type="search" placeholder="Search modulesâ€¦" aria-label="Search modules" />
           </div>
 
           <div className="dash-topbar__actions">

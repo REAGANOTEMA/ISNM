@@ -11,6 +11,9 @@ import { FacilitiesSection } from '@/components/home/FacilitiesSection';
 import { TestimonialsSection } from '@/components/home/TestimonialsSection';
 import { UpdatesSection } from '@/components/home/UpdatesSection';
 import { CtaSection } from '@/components/home/CtaSection';
+import { GalleryPreviewSection } from '@/components/home/GalleryPreviewSection';
+import { PartnerStrip } from '@/components/common/PartnerStrip';
+import { ImageShowcase } from '@/components/common/ImageShowcase';
 
 export default function HomePage() {
   const { data, isLoading } = useHomeContent();
@@ -37,8 +40,11 @@ export default function HomePage() {
       <AboutSection />
       <WhySection />
       <FacilitiesSection />
+      <GalleryPreviewSection />
+      <PartnerStrip />
       <TestimonialsSection items={data?.testimonials} loading={isLoading} />
       <UpdatesSection events={data?.events} news={news} loading={isLoading} />
+      <ImageShowcase title="A Living Campus Story" subtitle="From classrooms to graduation day, every image reflects the ISNM journey." limit={12} cinematic />
       <CtaSection />
     </>
   );

@@ -14,7 +14,7 @@ include('shared/_header.php');
 ?>
     <style>
         /* â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
-           ISNM ORGANOGRAM â€” Hierarchical Tree Layout
+           ISNM ORGANOGRAM — Hierarchical Tree Layout
            â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â• */
         :root {
             --isnm-blue: #1A237E;
@@ -271,7 +271,7 @@ include('shared/_header.php');
         .org-card.cat-student { border-color: rgba(255,241,118,0.2); --card-glow: rgba(255,241,118,0.1); }
         .org-card.cat-student:hover { border-color: rgba(255,241,118,0.5); }
 
-        /* â”€â”€ Root card (DG) â€” special crown treatment â”€â”€ */
+        /* â”€â”€ Root card (DG) — special crown treatment â”€â”€ */
         .org-card.root-node {
             width: 230px; min-height: 210px;
             border-color: rgba(255,215,0,0.35);
@@ -344,7 +344,7 @@ include('shared/_header.php');
         .tier-cards .org-card:nth-child(8) { animation: cardReveal 0.45s ease-out 0.4s both; }
 
         /* â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
-           RESPONSIVE â€” Desktop tree
+           RESPONSIVE — Desktop tree
            â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â• */
         @media (min-width: 1100px) {
             .org-card { width: 190px; }

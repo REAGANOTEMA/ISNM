@@ -82,7 +82,7 @@ body{background:#f0f4f8;font-family:'Segoe UI',sans-serif}
         </div>
         <div class="text-end">
             <div class="fw-semibold"><?= $fullName ?></div>
-            <small class="text-muted">Y<?= $yearOfStudy ?> Â· <?= $program ?></small>
+            <small class="text-muted">Y<?= $yearOfStudy ?> · <?= $program ?></small>
         </div>
     </div>
 
@@ -113,11 +113,11 @@ body{background:#f0f4f8;font-family:'Segoe UI',sans-serif}
                         ?>
                         <tr>
                             <td><?= $i++ ?></td>
-                            <td><?= htmlspecialchars($r['course_title'] ?? $r['course_name'] ?? $r['course_code'] ?? 'â€”') ?></td>
-                            <td><?= htmlspecialchars($r['course_code'] ?? 'â€”') ?></td>
-                            <td><?= htmlspecialchars($r['semester'] ?? $r['academic_year'] ?? 'â€”') ?></td>
+                            <td><?= htmlspecialchars($r['course_title'] ?? $r['course_name'] ?? $r['course_code'] ?? '—') ?></td>
+                            <td><?= htmlspecialchars($r['course_code'] ?? '—') ?></td>
+                            <td><?= htmlspecialchars($r['semester'] ?? $r['academic_year'] ?? '—') ?></td>
                             <td><span class="status-badge status-<?= $status ?>"><?= htmlspecialchars($status) ?></span></td>
-                            <td><?= htmlspecialchars($r['registration_date'] ?? 'â€”') ?></td>
+                            <td><?= htmlspecialchars($r['registration_date'] ?? '—') ?></td>
                         </tr>
                         <?php endforeach; ?>
                     </tbody>
@@ -145,7 +145,7 @@ body{background:#f0f4f8;font-family:'Segoe UI',sans-serif}
                             <td><?= htmlspecialchars($c['course_title']??'') ?></td>
                             <td><?= (int)($c['credits']??0) ?></td>
                             <td><?= (int)($c['year_of_study']??$yearOfStudy) ?></td>
-                            <td><?= htmlspecialchars($c['semester']??'â€”') ?></td>
+                            <td><?= htmlspecialchars($c['semester']??'—') ?></td>
                         </tr>
                         <?php endforeach; ?>
                     </tbody>

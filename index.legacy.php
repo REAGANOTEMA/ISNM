@@ -175,7 +175,7 @@ try {
                 <i class="fas fa-user-nurse"></i>
               </div>
               <h3>Certificate in Nursing</h3>
-              <p>2Â½ years comprehensive nursing program with theoretical and practical training</p>
+              <p>2½ years comprehensive nursing program with theoretical and practical training</p>
               <ul class="program-features">
                 <li>Clinical practice at major hospitals</li>
                 <li>Skills laboratory training</li>
@@ -193,7 +193,7 @@ try {
                 <i class="fas fa-baby"></i>
               </div>
               <h3>Certificate in Midwifery</h3>
-              <p>2Â½ years specialized midwifery program with hands-on delivery experience</p>
+              <p>2½ years specialized midwifery program with hands-on delivery experience</p>
               <ul class="program-features">
                 <li>Maternal health training</li>
                 <li>Delivery room practice</li>
@@ -211,7 +211,7 @@ try {
                 <i class="fas fa-user-md"></i>
               </div>
               <h3>Diploma in Nursing - Extension</h3>
-              <p>1Â½ years program for enrolled nurses seeking diploma qualification</p>
+              <p>1½ years program for enrolled nurses seeking diploma qualification</p>
               <ul class="program-features">
                 <li>Advanced nursing concepts</li>
                 <li>Leadership training</li>
@@ -229,7 +229,7 @@ try {
                 <i class="fas fa-stethoscope"></i>
               </div>
               <h3>Diploma in Midwifery - Extension</h3>
-              <p>1Â½ years advanced program for enrolled midwives</p>
+              <p>1½ years advanced program for enrolled midwives</p>
               <ul class="program-features">
                 <li>Advanced midwifery skills</li>
                 <li>High-risk pregnancy management</li>
@@ -302,7 +302,7 @@ try {
       </div>
     </section>
 
-    <!-- Why Choose ISNM Section â€” Premium 3D -->
+    <!-- Why Choose ISNM Section — Premium 3D -->
     <section class="why-choose-section py-5">
       <div class="container" style="position:relative;z-index:1;">
         <div class="row">

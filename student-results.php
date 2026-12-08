@@ -104,9 +104,9 @@ body{background:#f0f4f8;font-family:'Segoe UI',sans-serif}
 
     <div class="row g-3 mb-4">
         <div class="col-md-3"><div class="stat-box"><div class="num"><?= count($examResults) ?></div><div class="lbl">Courses Taken</div></div></div>
-        <div class="col-md-3"><div class="stat-box"><div class="num" style="color:<?= (!empty($gpaBySemester) && ($gpaBySemester[0]['gpa'] ?? 0) >= 3.0) ? '#1a9e6e' : '#d97706' ?>"><?= $gpaBySemester[0]['gpa'] ?? 'â€”' ?></div><div class="lbl">Current GPA</div></div></div>
+        <div class="col-md-3"><div class="stat-box"><div class="num" style="color:<?= (!empty($gpaBySemester) && ($gpaBySemester[0]['gpa'] ?? 0) >= 3.0) ? '#1a9e6e' : '#d97706' ?>"><?= $gpaBySemester[0]['gpa'] ?? '—' ?></div><div class="lbl">Current GPA</div></div></div>
         <div class="col-md-3"><div class="stat-box"><div class="num"><?= count(array_filter($examResults, fn($r)=>($r['grade']??'')==='A')) ?></div><div class="lbl">Grade A's</div></div></div>
-        <div class="col-md-3"><div class="stat-box"><div class="num" style="color:#1a9e6e"><?= $programCode ?: 'â€”' ?></div><div class="lbl"><?= htmlspecialchars(explode(' ',$program)[0]??'') ?></div></div></div>
+        <div class="col-md-3"><div class="stat-box"><div class="num" style="color:#1a9e6e"><?= $programCode ?: '—' ?></div><div class="lbl"><?= htmlspecialchars(explode(' ',$program)[0]??'') ?></div></div></div>
     </div>
 
     <div class="result-card">
@@ -149,11 +149,11 @@ body{background:#f0f4f8;font-family:'Segoe UI',sans-serif}
                             elseif (in_array($g, ['D','D+','D-'])) { $gClass = 'grade-D'; }
                             elseif ($g === 'F') { $gClass = 'grade-F'; }
                             else { $gClass = ''; }
-                            $marks = $r['marks_obtained'] ?? $r['final_exam_marks'] ?? $r['marks'] ?? 'â€”';
+                            $marks = $r['marks_obtained'] ?? $r['final_exam_marks'] ?? $r['marks'] ?? '—';
                         ?>
                         <tr>
                             <td><?= $i++ ?></td>
-                            <td><?= htmlspecialchars($r['course_name'] ?? $r['subject'] ?? 'â€”') ?></td>
+                            <td><?= htmlspecialchars($r['course_name'] ?? $r['subject'] ?? '—') ?></td>
                             <td><?= htmlspecialchars($r['course_code']??'') ?></td>
                             <td><?= is_numeric($marks) ? $marks : $marks ?></td>
                             <td class="<?= $gClass ?>"><?= htmlspecialchars($g) ?></td>

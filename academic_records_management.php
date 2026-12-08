@@ -5,7 +5,7 @@ include_once 'includes/functions.php';
 include_once 'includes/photo_upload.php';
 include_once 'includes/student_profile_component.php';
 
-// academic_records table is in staffs_db Ã¢â‚¬â€ keep $conn as staffs_db (from includes/config.php)
+// academic_records table is in staffs_db Ã¢â‚¬” keep $conn as staffs_db (from includes/config.php)
 // Get students_db separately for student lookups
 $studentsDb = getStudentsConnection();
 

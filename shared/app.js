@@ -42,7 +42,7 @@
     });
   }
 
-  // â”€â”€ Scroll animations (IntersectionObserver â€” no jank) â”€â”€
+  // â”€â”€ Scroll animations (IntersectionObserver — no jank) â”€â”€
   function initScrollAnimations() {
     if (!('IntersectionObserver' in window)) return;
     var observer = new IntersectionObserver(function(entries) {

@@ -1,61 +1,87 @@
-import { API_BASE as RESOLVED_API_BASE } from '@/utils/base';
-
-const API_BASE = RESOLVED_API_BASE;
+import { apiCandidates } from '@/utils/base';
 
 export class ApiError extends Error {
-  readonly status: number;
+  status: number;
 
-  constructor(message: string, status: number) {
+  constructor(message: string, status = 0) {
     super(message);
     this.name = 'ApiError';
     this.status = status;
   }
 }
 
-interface ApiEnvelope<T> {
-  success: boolean;
+type ApiEnvelope<T> = {
+  success?: boolean;
   data?: T;
   message?: string;
-  errors?: unknown;
-}
+};
 
-async function request<T>(path: string, init: RequestInit): Promise<T> {
-  const clean = path.startsWith('/') ? path : '/' + path;
-  const base = API_BASE.replace(/\/+$/, '');
-  // API_BASE is normalized to absolute/absolute-path by utils/base.ts.
-  const url = base.startsWith('http') || base.startsWith('/')
-    ? base + clean
-    : new URL(base + '/', window.location.href).origin + new URL(base + '/', window.location.href).pathname.replace(/\/+$/, '') + clean;
-
-  const response = await fetch(url, {
-    credentials: 'include',
-    ...init,
-    headers: { Accept: 'application/json', ...(init.headers || {}) },
-  });
-
+async function readEnvelope<T>(response: Response): Promise<{ body: ApiEnvelope<T> | null; raw: string }> {
   const raw = (await response.text()).replace(/^\uFEFF/, '');
   let body: ApiEnvelope<T> | null = null;
   try {
     body = raw ? (JSON.parse(raw) as ApiEnvelope<T>) : null;
   } catch {
-    throw new ApiError('The server returned an unexpected response.', response.status);
+    body = null;
+  }
+  return { body, raw };
+}
+
+function shouldRetry(response: Response, raw: string, body: unknown): boolean {
+  if (response.status === 404) return true;
+  const t = raw.trim().toLowerCase();
+  if (!body && (t.startsWith('<!doctype') || t.startsWith('<html') || t.includes('<body'))) return true;
+  return false;
+}
+
+async function request<T>(path: string, init: RequestInit = {}): Promise<T> {
+  const clean = '/' + path.replace(/^\//, '');
+  const candidates = apiCandidates(clean);
+  let lastError: unknown = null;
+
+  for (let i = 0; i < candidates.length; i++) {
+    const url = candidates[i];
+    try {
+      const response = await fetch(url, {
+        credentials: 'include',
+        ...init,
+        headers: {
+          Accept: 'application/json',
+          ...(init.headers || {}),
+        },
+      });
+      const { body, raw } = await readEnvelope<T>(response);
+      const ok = response.ok && !!body && body.success !== false;
+      if (ok) return (body!.data ?? (body as unknown)) as T;
+      if (i < candidates.length - 1 && shouldRetry(response, raw, body)) continue;
+      if (body?.message) throw new ApiError(body.message, response.status);
+      if (!response.ok) throw new ApiError('Request failed (' + response.status + ')', response.status);
+      throw new ApiError('The server returned an unexpected response.', response.status);
+    } catch (err) {
+      lastError = err;
+      if (err instanceof ApiError && err.status && err.status !== 404) throw err;
+      if (i === candidates.length - 1) break;
+    }
   }
 
-  if (!response.ok || !body || body.success === false) {
-    throw new ApiError(body?.message || 'Request failed (' + response.status + ')', response.status);
-  }
-
-  return (body.data ?? (body as unknown)) as T;
+  if (lastError instanceof ApiError) throw lastError;
+  throw new ApiError('Unable to reach the ISNM API. Please refresh or check your connection.', 0);
 }
 
 export async function apiGet<T>(path: string, signal?: AbortSignal): Promise<T> {
   return request<T>(path, { method: 'GET', signal });
 }
 
-export async function apiPost<T>(path: string, payload: unknown): Promise<T> {
+export async function apiPost<T>(
+  path: string,
+  payload: unknown,
+  signal?: AbortSignal,
+): Promise<T> {
+  const isForm = typeof FormData !== 'undefined' && payload instanceof FormData;
   return request<T>(path, {
     method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify(payload),
+    body: isForm ? (payload as BodyInit) : JSON.stringify(payload ?? {}),
+    signal,
+    headers: isForm ? undefined : { 'Content-Type': 'application/json' },
   });
 }
