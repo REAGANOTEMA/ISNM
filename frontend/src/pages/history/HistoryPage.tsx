@@ -7,7 +7,7 @@ import { SmartImage } from '@/components/common/SmartImage';
 import { PageHero } from '@/components/pages/PageHero';
 import { FeatureCard } from '@/components/pages/FeatureCard';
 import { CtaBand } from '@/components/pages/CtaBand';
-import { asset, phpUrl } from '@/utils/media';
+import { asset, media, phpUrl } from '@/utils/media';
 
 const MILESTONES = [
   {
@@ -139,7 +139,11 @@ export default function HistoryPage() {
         <Container>
           <div className="split split--reverse">
             <Reveal className="split__media">
-              <SmartImage src={asset('principal.jpg')} alt="ISNM leadership" />
+              <SmartImage src={media('images/current-school-principal-sister-edith-mwebaza.JPG')} alt="Sr. Edith Mwebaza, Principal of ISNM" />
+              <div className="split__badge">
+                <strong>Sr. Edith Mwebaza</strong>
+                <span>Principal</span>
+              </div>
             </Reveal>
             <Reveal delay={120}>
               <p className="eyebrow">Leadership</p>
@@ -158,6 +162,24 @@ export default function HistoryPage() {
                 </p>
               </div>
             </Reveal>
+          </div>
+
+          <div style={{ marginTop: 40 }}>
+            <SectionHeading eyebrow="Leadership through the years" title="Continuity of vision" />
+            <div className="feature-grid" style={{ gridTemplateColumns: 'repeat(auto-fit, minmax(260px, 1fr))' }}>
+              {[
+                { name: 'Mr. Baliddawa David Byawaka', role: 'Founder & Executive Director / Chairman', image: media('images/mr.david-baliddawa-founder-and-executive-director.JPG') },
+                { name: 'Sr. Edith Mwebaza', role: 'Current Principal', image: media('images/current-school-principal-sister-edith-mwebaza.JPG') },
+                { name: 'Leadership Transition', role: 'New and former principal - continuity of service', image: media('images/new-and-old-principal-shaking-hands.JPG') },
+              ].map((p, i) => (
+                <Reveal key={p.name} delay={i * 80}>
+                  <article className="leader-card">
+                    <div className="leader-card__media"><SmartImage src={p.image} alt={p.name} /></div>
+                    <div className="leader-card__body"><h3>{p.name}</h3><p>{p.role}</p></div>
+                  </article>
+                </Reveal>
+              ))}
+            </div>
           </div>
         </Container>
       </section>

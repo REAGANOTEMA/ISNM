@@ -7,7 +7,7 @@ import { SmartImage } from '@/components/common/SmartImage';
 import { PageHero } from '@/components/pages/PageHero';
 import { FeatureCard } from '@/components/pages/FeatureCard';
 import { CtaBand } from '@/components/pages/CtaBand';
-import { asset, phpUrl } from '@/utils/media';
+import { asset, media, phpUrl } from '@/utils/media';
 
 const COMMITMENTS = [
   {
@@ -49,7 +49,7 @@ export default function ClinicalTrainingPage() {
         eyebrow="Clinical Training"
         title="From classroom to patient care."
         subtitle="Practice with purpose, supervised clinical training that turns knowledge into safe, compassionate care."
-        image={asset('facilities-lab.jpg')}
+        image={media('images/skill-nurses.jpeg')}
         crumbs={[{ label: 'Home', to: '/' }, { label: 'Clinical Training' }]}
       />
 

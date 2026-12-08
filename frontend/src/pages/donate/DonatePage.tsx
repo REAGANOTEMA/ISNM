@@ -7,7 +7,7 @@ import { SmartImage } from '@/components/common/SmartImage';
 import { PageHero } from '@/components/pages/PageHero';
 import { FeatureCard } from '@/components/pages/FeatureCard';
 import { CtaBand } from '@/components/pages/CtaBand';
-import { asset, phpUrl } from '@/utils/media';
+import { media, phpUrl } from '@/utils/media';
 
 const WAYS = [
   { icon: HeartHandshake, title: 'One-Time Donation', text: 'Make a single gift that goes directly towards training competent, compassionate health workers.' },
@@ -30,7 +30,7 @@ export default function DonatePage() {
         eyebrow="Support ISNM"
         title="Make a Difference"
         subtitle="Your donation transforms healthcare education, helping us train competent, caring nurses and midwives for Uganda."
-        image={asset('cta-graduates.jpg')}
+        image={media('images/parents-sitted-on-graduation-day.jpg')}
         crumbs={[{ label: 'Home', to: '/' }, { label: 'Donate' }]}
         actions={
           <Button href={phpUrl('donation.php')} variant="gold" icon={<ArrowRight size={16} />}>
@@ -54,7 +54,7 @@ export default function DonatePage() {
               </div>
             </Reveal>
             <Reveal className="split__media" delay={120}>
-              <SmartImage src={asset('facilities-lab.jpg')} alt="ISNM skills laboratory supported by donors" />
+              <SmartImage src={media('images/skills-lab-nurses.jpeg')} alt="ISNM skills laboratory supported by donors" />
             </Reveal>
           </div>
         </Container>
@@ -113,7 +113,7 @@ export default function DonatePage() {
       <CtaBand
         eyebrow="Give with confidence"
         title="Every gift strengthens healthcare education"
-        image={asset('hero-4.jpg')}
+        image={media('images/graduation-celebrations6.jpg')}
         actions={
           <>
             <Button href={phpUrl('donation.php')} variant="gold" icon={<ArrowRight size={16} />}>

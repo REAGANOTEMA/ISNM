@@ -8,7 +8,7 @@ import { PageHero } from '@/components/pages/PageHero';
 import { FeatureCard } from '@/components/pages/FeatureCard';
 import { CtaBand } from '@/components/pages/CtaBand';
 import { useEvents } from '@/hooks/useSiteData';
-import { asset } from '@/utils/media';
+import { media } from '@/utils/media';
 import { formatDate, truncate } from '@/utils/format';
 
 const RHYTHM = [
@@ -28,7 +28,7 @@ export default function EventsPage() {
         eyebrow="Events"
         title="Where our community meets."
         subtitle="Learning beyond the timetable, ceremonies, workshops and community activities that shape the ISNM experience."
-        image={asset('hero-4.jpg')}
+        image={media('images/graduation-celebrations2.jpg')}
         crumbs={[{ label: 'Home', to: '/' }, { label: 'Events' }]}
       />
 
@@ -111,7 +111,7 @@ export default function EventsPage() {
       <CtaBand
         eyebrow="Join us"
         title="Join us for a public event"
-        image={asset('cta-graduates.jpg')}
+        image={media('images/graduates-hero2.jpg')}
         actions={
           <>
             <Button href="/contact" variant="gold" icon={<ArrowRight size={16} />}>

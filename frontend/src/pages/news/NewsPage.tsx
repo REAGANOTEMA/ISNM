@@ -7,7 +7,7 @@ import { SmartImage } from '@/components/common/SmartImage';
 import { PageHero } from '@/components/pages/PageHero';
 import { CtaBand } from '@/components/pages/CtaBand';
 import { useAnnouncements, useEvents, useNews } from '@/hooks/useSiteData';
-import { asset } from '@/utils/media';
+import { media } from '@/utils/media';
 import { formatDate, truncate } from '@/utils/format';
 
 export default function NewsPage() {
@@ -47,7 +47,7 @@ export default function NewsPage() {
         eyebrow="News & Events"
         title="News & Announcements"
         subtitle="Stay updated with the latest news, announcements and events from Iganga School of Nursing and Midwifery."
-        image={asset('hero-3.jpg')}
+        image={media('images/graduation-celebrations3.jpg')}
         crumbs={[{ label: 'Home', to: '/' }, { label: 'News & Events' }]}
       />
 
@@ -159,7 +159,7 @@ export default function NewsPage() {
       <CtaBand
         eyebrow="Never miss an update"
         title="Follow ISNM for the latest news and events"
-        image={asset('hero-6.jpg')}
+        image={media('images/students.jpg')}
         actions={
           <>
             <Button href="/contact" variant="gold" icon={<ArrowRight size={16} />}>

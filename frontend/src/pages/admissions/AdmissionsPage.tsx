@@ -7,7 +7,7 @@ import { PageHero } from '@/components/pages/PageHero';
 import { FeatureCard } from '@/components/pages/FeatureCard';
 import { Accordion } from '@/components/pages/Accordion';
 import { CtaBand } from '@/components/pages/CtaBand';
-import { asset, phpUrl } from '@/utils/media';
+import { media, phpUrl } from '@/utils/media';
 
 const REQUIREMENTS = [
   {
@@ -89,7 +89,7 @@ export default function AdmissionsPage() {
         eyebrow="Admissions"
         title="Your calling begins here."
         subtitle="An education shaped by service. Review the pathways, prepare your documents, and submit your application online, we guide you from first enquiry through registration and orientation."
-        image={asset('about-students.jpg')}
+        image={media('images/diploma-graduates-on-gown-use-it-for-hero.jpg')}
         crumbs={[{ label: 'Home', to: '/' }, { label: 'Admissions' }]}
         actions={
           <>
@@ -170,7 +170,7 @@ export default function AdmissionsPage() {
       <CtaBand
         eyebrow="Ready when you are"
         title="Begin your application today"
-        image={asset('hero-5.jpg')}
+        image={media('images/graduation-celebrations4.jpg')}
         actions={
           <>
             <Button href={phpUrl('application.php')} variant="gold" icon={<ArrowRight size={16} />}>

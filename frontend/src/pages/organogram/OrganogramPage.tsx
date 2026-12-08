@@ -1,6 +1,6 @@
 import { Container } from '@/components/common/Container';
 import { PageHero } from '@/components/pages/PageHero';
-import { phpUrl } from '@/utils/media';
+import { media, phpUrl } from '@/utils/media';
 
 export default function OrganogramPage() {
   const src = phpUrl('organogram.php?legacy=1');
@@ -10,7 +10,7 @@ export default function OrganogramPage() {
         eyebrow="Leadership & Structure"
         title="ISNM Organogram"
         subtitle="The institutional governance and reporting structure of Iganga School of Nursing and Midwifery."
-        image=""
+        image={media('images/guets-official.jpg')}
         crumbs={[{ label: 'Home', to: '/' }, { label: 'Organogram' }]}
       />
       <section className="section section--white" style={{ paddingTop: 0 }}>

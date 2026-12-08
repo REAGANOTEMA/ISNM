@@ -2,16 +2,16 @@ import { useEffect, useMemo, useState } from 'react';
 import { ArrowRight, GraduationCap, UserRound } from 'lucide-react';
 import { Container } from '@/components/common/Container';
 import { Button } from '@/components/common/Button';
-import { asset, phpUrl } from '@/utils/media';
+import { media } from '@/utils/media';
 
 const HERO_IMAGES = [
-  'hero-1.jpg',
-  'hero-2.jpg',
-  'hero-3.jpg',
-  'hero-4.jpg',
-  'hero-5.jpg',
-  'hero-6.jpg',
-].map(asset);
+  { src: media('images/diploma-graduates-on-gown-use-it-for-hero.jpg'), alt: 'ISNM diploma graduates in gowns' },
+  { src: media('images/certificate-students-good-for-hero-andsome-pages-as-well.jpg'), alt: 'ISNM certificate students celebrating' },
+  { src: media('images/graduates-hero2.jpg'), alt: 'ISNM graduates group photo' },
+  { src: media('images/graduates-hero3.jpg'), alt: 'ISNM graduates celebrating' },
+  { src: media('images/graduation-celebrations.jpg'), alt: 'Graduation celebrations at ISNM' },
+  { src: media('images/general-overview.jpeg'), alt: 'ISNM campus overview' },
+];
 
 export function Hero() {
   const [index, setIndex] = useState(0);
@@ -25,7 +25,7 @@ export function Hero() {
     if (reducedMotion || paused) return;
     const timer = window.setInterval(() => {
       setIndex((current) => (current + 1) % HERO_IMAGES.length);
-    }, 6500);
+    }, 5500);
     return () => window.clearInterval(timer);
   }, [reducedMotion, paused]);
 
@@ -37,10 +37,10 @@ export function Hero() {
       onMouseLeave={() => setPaused(false)}
     >
       <div className="hero__media" aria-hidden="true">
-        {HERO_IMAGES.map((src, position) => (
+        {HERO_IMAGES.map((img, position) => (
           <img
-            key={src}
-            src={src}
+            key={img.src}
+            src={img.src}
             alt=""
             className={`hero__img${position === index ? ' is-active' : ''}`}
             loading={position === 0 ? 'eager' : 'lazy'}
@@ -61,7 +61,7 @@ export function Hero() {
           <span>Saving Lives.</span>
         </h1>
 
-        <p className="hero__motto">“Chosen to Serve, Based on a disciplined mind for health action.”</p>
+        <p className="hero__motto">&ldquo;Chosen to Serve&rdquo; &mdash; based on a disciplined mind for health action.</p>
 
         <p className="hero__copy">
           A premier nursing and midwifery institution in Iganga, Uganda, shaping compassionate,
@@ -70,13 +70,13 @@ export function Hero() {
         </p>
 
         <div className="hero__actions">
-          <Button href={phpUrl('application.php')} variant="gold" size="lg" icon={<ArrowRight size={18} />}>
+          <Button href="/admissions" variant="gold" size="lg" icon={<ArrowRight size={18} />}>
             Apply Now
           </Button>
-          <Button href={phpUrl('programs.php')} variant="glass" size="lg" icon={<GraduationCap size={18} />}>
+          <Button href="/programs" variant="glass" size="lg" icon={<GraduationCap size={18} />}>
             Explore Programs
           </Button>
-          <Button href={phpUrl('student-login.php')} variant="ghost" size="lg" icon={<UserRound size={18} />}>
+          <Button href="/login?type=student" variant="ghost" size="lg" icon={<UserRound size={18} />}>
             Student Portal
           </Button>
         </div>
@@ -91,16 +91,16 @@ export function Hero() {
             <dd>3000+</dd>
           </div>
           <div>
-            <dt>Pass rate</dt>
+            <dt>Midwifery pass rate</dt>
             <dd>100%</dd>
           </div>
         </dl>
       </Container>
 
       <div className="hero__dots" role="tablist" aria-label="Campus highlights">
-        {HERO_IMAGES.map((source, position) => (
+        {HERO_IMAGES.map((img, position) => (
           <button
-            key={source}
+            key={img.src}
             type="button"
             role="tab"
             aria-selected={position === index}

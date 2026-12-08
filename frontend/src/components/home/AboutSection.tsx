@@ -2,7 +2,7 @@ import { ArrowRight, BadgeCheck, HandHeart } from 'lucide-react';
 import { Container } from '@/components/common/Container';
 import { Reveal } from '@/components/common/Reveal';
 import { Button } from '@/components/common/Button';
-import { asset, phpUrl } from '@/utils/media';
+import { asset, media } from '@/utils/media';
 
 export function AboutSection() {
   return (
@@ -19,7 +19,7 @@ export function AboutSection() {
           </div>
           <div className="about__media-secondary">
             <img
-              src={asset('about-students.jpg')}
+              src={media('images/students-in-class.jpg')}
               alt="Nursing students learning in class at ISNM"
               loading="lazy"
               decoding="async"
@@ -27,13 +27,13 @@ export function AboutSection() {
           </div>
           <figure className="about__media-badge">
             <img
-              src={asset('principal.jpg')}
+              src={media('images/current-school-principal-sister-edith-mwebaza.JPG')}
               alt="Sister Edith Mwebaza, Principal of Iganga School of Nursing and Midwifery"
               loading="lazy"
               decoding="async"
             />
             <figcaption>
-              <strong>Sister Edith Mwebaza</strong>
+              <strong>Sr. Edith Mwebaza</strong>
               <span>Principal, ISNM</span>
             </figcaption>
           </figure>
@@ -70,10 +70,10 @@ export function AboutSection() {
           </div>
 
           <div className="about__actions">
-            <Button href={phpUrl('about.php')} variant="navy" icon={<ArrowRight size={16} />}>
+            <Button href="/about" variant="navy" icon={<ArrowRight size={16} />}>
               Learn more about ISNM
             </Button>
-            <Button href={phpUrl('programs.php')} variant="outline">
+            <Button href="/programs" variant="outline">
               View programs
             </Button>
           </div>

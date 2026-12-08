@@ -7,7 +7,7 @@ import { SmartImage } from '@/components/common/SmartImage';
 import { PageHero } from '@/components/pages/PageHero';
 import { FeatureCard } from '@/components/pages/FeatureCard';
 import { CtaBand } from '@/components/pages/CtaBand';
-import { asset } from '@/utils/media';
+import { media } from '@/utils/media';
 
 const LIFE = [
   {
@@ -39,7 +39,7 @@ export default function StudentLifePage() {
         eyebrow="Student Life"
         title="Life together, learning together."
         subtitle="More than a place to study, a community where discipline, care and service shape the next generation of health professionals."
-        image={asset('about-students.jpg')}
+        image={media('images/general-overview.jpeg')}
         crumbs={[{ label: 'Home', to: '/' }, { label: 'Student Life' }]}
       />
 
@@ -47,7 +47,7 @@ export default function StudentLifePage() {
         <Container>
           <div className="split">
             <Reveal className="split__media">
-              <SmartImage src={asset('campus.jpg')} alt="Students on the ISNM campus" />
+              <SmartImage src={media('campus.jpg')} alt="Students on the ISNM campus" />
               <div className="split__badge">
                 <strong>Community</strong>
                 <span>Life at ISNM</span>
@@ -89,7 +89,7 @@ export default function StudentLifePage() {
       <CtaBand
         eyebrow="Start your journey"
         title="Start your ISNM journey"
-        image={asset('hero-2.jpg')}
+        image={media('images/graduation-celebrations5.jpg')}
         actions={
           <>
             <Button href="/admissions" variant="gold" icon={<ArrowRight size={16} />}>

@@ -7,33 +7,15 @@ import { SmartImage } from '@/components/common/SmartImage';
 import { PageHero } from '@/components/pages/PageHero';
 import { FeatureCard } from '@/components/pages/FeatureCard';
 import { CtaBand } from '@/components/pages/CtaBand';
-import { asset } from '@/utils/media';
+import { media } from '@/utils/media';
 
 const SPACES = [
-  {
-    icon: Building2,
-    title: 'Classrooms',
-    text: 'Teaching spaces for nursing and midwifery theory, group discussion, case review and assessment preparation.',
-    image: 'facilities-class.jpg',
-  },
-  {
-    icon: FlaskConical,
-    title: 'Skills laboratory',
-    text: 'Practical sessions allow students to rehearse clinical procedures before supervised work with patients.',
-    image: 'facilities-lab.jpg',
-  },
-  {
-    icon: Library,
-    title: 'Library & revision',
-    text: 'A quiet place for reading, revision and research that supports both coursework and professional development.',
-    image: 'facilities-library.jpg',
-  },
-  {
-    icon: Monitor,
-    title: 'Computer lab',
-    text: 'Access to digital learning and record-keeping practice, supporting documentation skills used in modern healthcare.',
-    image: 'facilities-computer.jpg',
-  },
+  { icon: Building2, title: 'Classrooms', text: 'Teaching spaces for nursing and midwifery theory, group discussion, case review and assessment preparation.', image: media('images/classes.JPG') },
+  { icon: FlaskConical, title: 'Skills laboratory', text: 'Practical sessions allow students to rehearse clinical procedures before supervised work with patients.', image: media('images/skills-lab-nurses.jpeg') },
+  { icon: Library, title: 'Library & revision', text: 'A quiet place for reading, revision and research that supports both coursework and professional development.', image: media('images/revision-library.jpg') },
+  { icon: Monitor, title: 'Computer lab', text: 'Access to digital learning and record-keeping practice, supporting documentation skills used in modern healthcare.', image: media('images/computer-students.jpeg') },
+  { icon: FlaskConical, title: 'Clinical simulation', text: 'Realistic simulation equipment that builds confidence and competence before clinical placement.', image: media('images/skills-lab-s.jpeg') },
+  { icon: Building2, title: 'Student hostel', text: 'Safe, comfortable accommodation that supports a focused and supportive student community.', image: media('images/diploma-hostel.jpeg') },
 ];
 
 const SITES = ['Iganga Hospital', 'Bugiri Hospital', 'Tororo Hospital', 'Busolwe Hospital', 'Masafu Hospital', 'Mbale Regional Referral Hospital'];
@@ -45,7 +27,7 @@ export default function FacilitiesPage() {
         eyebrow="Facilities"
         title="Spaces built for practice."
         subtitle="Where theory becomes skill, modern classrooms, a skills laboratory, a library and a computer lab that support nursing and midwifery education."
-        image={asset('facilities-lab.jpg')}
+        image={media('images/skills-lab-nurses.jpeg')}
         crumbs={[{ label: 'Home', to: '/' }, { label: 'Facilities' }]}
       />
 
@@ -56,14 +38,14 @@ export default function FacilitiesPage() {
             title="Where theory becomes skill"
             subtitle="Every space is designed to help students connect classroom knowledge with safe, competent practice."
           />
-          <div className="card-grid" style={{ gridTemplateColumns: 'repeat(2, minmax(0, 1fr))' }}>
+          <div className="card-grid" style={{ gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))' }}>
             {SPACES.map((space, index) => {
               const Icon = space.icon;
               return (
                 <Reveal key={space.title} delay={index * 60}>
                   <article className="editorial-card">
                     <div className="editorial-card__media">
-                      <SmartImage src={asset(space.image)} alt={`ISNM ${space.title.toLowerCase()}`} />
+                      <SmartImage src={space.image} alt={`ISNM ${space.title.toLowerCase()}`} />
                     </div>
                     <div className="editorial-card__body">
                       <span className="feature-card__icon" style={{ width: 44, height: 44 }}>
@@ -102,7 +84,7 @@ export default function FacilitiesPage() {
       <CtaBand
         eyebrow="Visit our learning spaces"
         title="See the facilities for yourself"
-        image={asset('facilities-library.jpg')}
+        image={media('images/revision-library.jpg')}
         actions={
           <>
             <Button href="/contact" variant="gold" icon={<ArrowRight size={16} />}>

@@ -7,7 +7,7 @@ import { Button } from '@/components/common/Button';
 import { PageHero } from '@/components/pages/PageHero';
 import { CtaBand } from '@/components/pages/CtaBand';
 import { publicApi } from '@/services/api/public';
-import { asset, phpUrl } from '@/utils/media';
+import { media, phpUrl } from '@/utils/media';
 
 const PHONES = [
   { label: 'Principal', value: '+256 782 990 403' },
@@ -60,7 +60,7 @@ export default function ContactPage() {
         eyebrow="Contact Us"
         title="Our Contact Information"
         subtitle="Get in touch with Iganga School of Nursing and Midwifery, we are here to help and answer any questions you may have."
-        image={asset('about-campus.jpg')}
+        image={media('images/school.JPG')}
         crumbs={[{ label: 'Home', to: '/' }, { label: 'Contact' }]}
       />
 
@@ -231,7 +231,7 @@ export default function ContactPage() {
       <CtaBand
         eyebrow="Ready to join ISNM?"
         title="Apply now or support our mission"
-        image={asset('cta-graduates.jpg')}
+        image={media('images/graduation-celebrations5.jpg')}
         actions={
           <>
             <Button href={phpUrl('application.php')} variant="gold" icon={<ArrowRight size={16} />}>

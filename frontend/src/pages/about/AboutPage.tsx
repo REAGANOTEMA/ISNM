@@ -22,7 +22,19 @@ import { SmartImage } from '@/components/common/SmartImage';
 import { PageHero } from '@/components/pages/PageHero';
 import { FeatureCard } from '@/components/pages/FeatureCard';
 import { CtaBand } from '@/components/pages/CtaBand';
-import { asset, phpUrl } from '@/utils/media';
+import { asset, media, phpUrl } from '@/utils/media';
+
+const DIRECTORS = [
+  { name: 'Mr. Baliddawa David Byawaka', role: 'Chairman, Board of Directors', image: media('images/mr.david-baliddawa-founder-and-executive-director.JPG') },
+  { name: 'Mrs. Mercy Byawaka', role: 'Member, Board of Directors', image: media('images/Mrs. Mercy-Byawaka-Member-Board-of-Directors.jpeg') },
+  { name: 'Dr. Banonya Stephen', role: 'Member, Board of Directors', image: media('images/Dr. Banonya-Stephen-Member-Board-of-Directors.JPG') },
+];
+
+const LEADERS = [
+  { name: 'Sr. Edith Mwebaza', role: 'Principal', image: media('images/current-school-principal-sister-edith-mwebaza.JPG') },
+  { name: 'Mr. Naluwairo David Kigenyi', role: 'Chairman, Governing Council', image: media('images/Mr. Naluwairo David Kigenyi.jpeg') },
+  { name: 'Mr. Stephen Byawaka', role: 'Academic Director', image: media('images/academic-director-mr.stephen-bywaka.JPG') },
+];
 
 const VALUES = [
   { icon: ShieldCheck, label: 'Good Governance' },
@@ -201,6 +213,45 @@ export default function AboutPage() {
               </FeatureCard>
             </Reveal>
           </div>
+
+          <div style={{ marginTop: 36 }}>
+            <SectionHeading eyebrow="Board of Directors" title="Our Directors" align="left" />
+            <div className="leader-grid">
+              {DIRECTORS.map((p, i) => (
+                <Reveal key={p.name} delay={i * 80}>
+                  <article className="leader-card">
+                    <div className="leader-card__media">
+                      <SmartImage src={p.image} alt={p.name} />
+                    </div>
+                    <div className="leader-card__body">
+                      <h3>{p.name}</h3>
+                      <p>{p.role}</p>
+                    </div>
+                  </article>
+                </Reveal>
+              ))}
+            </div>
+          </div>
+
+          <div style={{ marginTop: 40 }}>
+            <SectionHeading eyebrow="School Leadership" title="Administration & Governance" align="left" />
+            <div className="leader-grid">
+              {LEADERS.map((p, i) => (
+                <Reveal key={p.name} delay={i * 80}>
+                  <article className="leader-card">
+                    <div className="leader-card__media">
+                      <SmartImage src={p.image} alt={p.name} />
+                    </div>
+                    <div className="leader-card__body">
+                      <h3>{p.name}</h3>
+                      <p>{p.role}</p>
+                    </div>
+                  </article>
+                </Reveal>
+              ))}
+            </div>
+          </div>
+
           <Reveal>
             <div className="prose" style={{ marginTop: 28 }}>
               <p>
