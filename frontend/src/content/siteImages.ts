@@ -74,7 +74,7 @@ export const SITE_IMAGES: SiteImage[] = [
   I('sdf.png','Design accent','branding'),
   I('1.png','Graphic accent 1','branding'),
   I('3.png','Graphic accent 3','branding'),
-  I('..jpg','Archive campus image','campus'),
+  I('red.png','Red accent graphic','branding'),
   I('reagansoft-innovation-logo.png','ReaganSoft Innovation Limited logo','branding',{featured:true}),
   I('reagansoft-innovation-logo.jpeg','ReaganSoft Innovation logo (JPEG)','branding'),
   I('reagansoft-innovation-moto.png','ReaganSoft Innovation motto','branding'),

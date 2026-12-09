@@ -10,13 +10,13 @@ export function AboutSection() {
       <Container className="about__grid">
         <Reveal className="about__media">
           <div className="about__media-main">
-            <img src={asset('about-campus.jpg')} alt="ISNM graduation and certificate presentation" loading="lazy" decoding="async" />
+            <img src={asset('about-campus.jpg')} alt="ISNM graduation and certificate presentation" loading="lazy" decoding="async" onError={(e)=>{(e.currentTarget as HTMLImageElement).style.display="none";}} />
           </div>
           <div className="about__media-secondary">
-            <img src={media('images/students-in-class.jpg')} alt="Nursing students learning in class at ISNM" loading="lazy" decoding="async" />
+            <img src={media('images/students-in-class.jpg')} alt="Nursing students learning in class at ISNM" loading="lazy" decoding="async" onError={(e)=>{(e.currentTarget as HTMLImageElement).style.display="none";}} />
           </div>
           <figure className="about__media-badge">
-            <img src={media('images/current-school-principal-sister-edith-mwebaza.JPG')} alt="Sister Edith Mwebaza, Principal of Iganga School of Nursing and Midwifery" loading="lazy" decoding="async" />
+            <img src={media('images/current-school-principal-sister-edith-mwebaza.JPG')} alt="Sister Edith Mwebaza, Principal of Iganga School of Nursing and Midwifery" loading="lazy" decoding="async" onError={(e)=>{(e.currentTarget as HTMLImageElement).style.display="none";}} />
             <figcaption>
               <strong>Sr. Edith Mwebaza</strong>
               <span>Principal, ISNM</span>

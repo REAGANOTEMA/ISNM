@@ -1,4 +1,4 @@
-import { CalendarDays, Clock, MapPin, Newspaper } from 'lucide-react';
+﻿import { CalendarDays, Clock, MapPin, Newspaper } from 'lucide-react';
 import { Container } from '@/components/common/Container';
 import { SectionHeading } from '@/components/common/SectionHeading';
 import { Reveal } from '@/components/common/Reveal';
@@ -42,7 +42,7 @@ export function UpdatesSection({ events, news, loading }: UpdatesSectionProps) {
         <div className="updates__block">
           <div className="updates__block-head">
             <h3>School calendar</h3>
-            <a href={phpUrl('events.php')}>All events <span aria-hidden="true">→</span></a>
+            <a href={phpUrl('events.php')}>All events <span aria-hidden="true">â†’</span></a>
           </div>
 
           {loading ? (
@@ -96,7 +96,7 @@ export function UpdatesSection({ events, news, loading }: UpdatesSectionProps) {
         <div className="updates__block updates__block--news">
           <div className="updates__block-head">
             <h3>From the newsroom</h3>
-            <a href={phpUrl('news.php')}>All news <span aria-hidden="true">→</span></a>
+            <a href={phpUrl('news.php')}>All news <span aria-hidden="true">â†’</span></a>
           </div>
 
           {loading ? (
@@ -123,7 +123,7 @@ export function UpdatesSection({ events, news, loading }: UpdatesSectionProps) {
                   >
                     <span className="news-card__media">
                       {item.featuredImage ? (
-                        <img src={item.featuredImage} alt={item.title} loading="lazy" decoding="async" />
+                        <img src={item.featuredImage} alt={item.title} loading="lazy" decoding="async" onError={(e)=>{(e.currentTarget as HTMLImageElement).style.display="none";}} />
                       ) : (
                         <span className="news-card__glyph" aria-hidden="true"><Newspaper size={26} /></span>
                       )}

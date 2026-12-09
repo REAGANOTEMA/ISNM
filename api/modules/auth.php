@@ -41,8 +41,16 @@ class Api_Auth {
     }
 
     public function me(): void {
-        $this->auth->requireAuth();
+        if (!$this->auth->isAuthenticated()) {
+            Response::success([
+                'authenticated' => false,
+                'user' => null,
+                'role' => null,
+                'permissions' => [],
+            ], 'Not authenticated');
+        }
         Response::success([
+            'authenticated' => true,
             'user' => $this->auth->getUser(),
             'role' => $this->auth->getRole(),
             'permissions' => $this->getUserPermissions(),

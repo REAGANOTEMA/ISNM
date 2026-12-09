@@ -1,6 +1,7 @@
 import { apiGet, apiPost } from '@/services/api/client';
 
 export interface AuthMe {
+  authenticated?: boolean;
   user: {
     id: number | null;
     full_name: string;
@@ -9,8 +10,8 @@ export interface AuthMe {
     type: string;
     position?: string;
     department?: string;
-  };
-  role: string;
+  } | null;
+  role: string | null;
   permissions: Record<string, boolean>;
 }
 

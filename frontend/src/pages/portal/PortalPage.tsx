@@ -101,7 +101,7 @@ export default function PortalPage() {
               </div>
             </Reveal>
             <Reveal className="split__media" delay={120}>
-              <img src={asset('student-life.jpg')} alt="ISNM students" loading="lazy" />
+              <img src={asset('student-life.jpg')} alt="ISNM students" loading="lazy"  onError={(e)=>{(e.currentTarget as HTMLImageElement).style.display="none";}} />
             </Reveal>
           </div>
         </Container>

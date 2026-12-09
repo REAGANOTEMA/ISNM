@@ -56,10 +56,15 @@ export function mediaUrl(path: string): string {
 
 export function apiCandidates(path: string): string[] {
   const clean = path.replace(/^\//, '');
+  const withPhp = clean.endsWith('.php') ? clean : `${clean}.php`;
   const list = [
+    apiUrl(withPhp),
     apiUrl(clean),
+    `${rootBase}api/${withPhp}`.replace(/\/+/g, '/'),
     `${rootBase}api/${clean}`.replace(/\/+/g, '/'),
+    `/api/${withPhp}`,
     `/api/${clean}`,
+    `../api/${withPhp}`,
     `../api/${clean}`,
   ];
   if (typeof window !== 'undefined') {

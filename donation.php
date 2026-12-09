@@ -1,4 +1,4 @@
-<?php /* FRONTEND-SPA-REDIRECT: legacy PHP frontend preserved below; public users go to React SPA. */
+﻿<?php /* FRONTEND-SPA-REDIRECT: legacy PHP frontend preserved below; public users go to React SPA. */
 if (!isset($_GET['legacy'])) {
     $script = str_replace('\\','/', $_SERVER['SCRIPT_NAME'] ?? '/index.php');
     $base = rtrim(str_replace('\\','/', dirname($script)), '/');
@@ -373,36 +373,45 @@ include('shared/_header.php');
               <div class="row mb-4">
                 <div class="col-12">
                   <h4 class="mb-3"><i class="fas fa-credit-card me-2"></i>Payment Method *</h4>
-                  <p class="text-muted">Choose your preferred payment method</p>
+                  <p class="text-muted">Choose your preferred payment method. Card and mobile money options are securely processed through PesaPal.</p>
                 </div>
                 <div class="col-12">
                   <div class="payment-methods">
-                    <div class="payment-method-card" data-method="visa" onclick="selectPaymentMethod('visa')">
-                      <i class="fab fa-cc-visa visa"></i>
-                      <span>Visa Card</span>
-                    </div>
-                    <div class="payment-method-card" data-method="mastercard" onclick="selectPaymentMethod('mastercard')">
-                      <i class="fab fa-cc-mastercard mastercard"></i>
-                      <span>Mastercard</span>
-                    </div>
-                    <div class="payment-method-card" data-method="mobile-money" onclick="selectPaymentMethod('mobile-money')">
-                      <i class="fas fa-mobile-alt mobile-money"></i>
-                      <span>Mobile Money</span>
-                    </div>
-                    <div class="payment-method-card" data-method="mtn" onclick="selectPaymentMethod('mtn')">
-                      <i class="fas fa-phone mtn"></i>
-                      <span>MTN MoMo</span>
-                    </div>
-                    <div class="payment-method-card" data-method="airtel" onclick="selectPaymentMethod('airtel')">
-                      <i class="fas fa-phone airtel"></i>
-                      <span>Airtel Money</span>
+                    <div class="payment-method-card selected" data-method="pesapal" onclick="selectPaymentMethod('pesapal')">
+                      <i class="fas fa-shield-alt" style="color:#1a5276"></i>
+                      <span>PesaPal</span>
+                      <small class="d-block text-muted" style="font-size:11px;margin-top:4px;">Cards &amp; Mobile Money</small>
                     </div>
                     <div class="payment-method-card" data-method="bank-transfer" onclick="selectPaymentMethod('bank-transfer')">
                       <i class="fas fa-university"></i>
                       <span>Bank Transfer</span>
                     </div>
                   </div>
-                  <input type="hidden" id="selectedPaymentMethod" name="paymentMethod" required>
+                  <input type="hidden" id="selectedPaymentMethod" name="paymentMethod" value="pesapal" required>
+
+                  <div id="pesapalSupported" class="pesapal-supported mt-3">
+                    <div class="pesapal-supported__label"><i class="fas fa-lock me-1"></i> Supported via PesaPal</div>
+                    <div class="pesapal-supported__icons">
+                      <span class="pay-brand" title="Visa"><i class="fab fa-cc-visa"></i> Visa</span>
+                      <span class="pay-brand" title="Mastercard"><i class="fab fa-cc-mastercard"></i> Mastercard</span>
+                      <span class="pay-brand" title="MTN Mobile Money"><i class="fas fa-mobile-alt"></i> MTN MoMo</span>
+                      <span class="pay-brand" title="Airtel Money"><i class="fas fa-mobile-alt"></i> Airtel Money</span>
+                    </div>
+                    <p class="text-muted small mb-0 mt-2">Youâ€™ll be redirected to PesaPalâ€™s secure checkout to complete payment using your preferred option.</p>
+                  </div>
+
+                  <style>
+                    .pesapal-supported{background:#f6fbff;border:1px solid #d7e8f7;border-radius:12px;padding:14px 16px}
+                    .pesapal-supported__label{font-weight:700;color:#123a63;margin-bottom:10px;font-size:.9rem}
+                    .pesapal-supported__icons{display:flex;flex-wrap:wrap;gap:10px 14px;align-items:center}
+                    .pay-brand{display:inline-flex;align-items:center;gap:8px;padding:8px 12px;border-radius:10px;background:#fff;border:1px solid #e6edf3;font-weight:600;color:#243b53;box-shadow:0 2px 6px rgba(16,24,40,.04)}
+                    .pay-brand .fa-cc-visa{color:#1a1f71;font-size:1.3rem}
+                    .pay-brand .fa-cc-mastercard{color:#eb001b;font-size:1.3rem}
+                    .pay-brand .fa-mobile-alt{color:#1a7f37;font-size:1.05rem}
+                    .payment-method-card.selected{border-color:#1a5276 !important; box-shadow:0 0 0 2px rgba(26,82,118,.12), 0 8px 20px rgba(16,24,40,.08)}
+                    .payment-method-card{cursor:pointer;transition:all .2s ease}
+                    .payment-method-card:hover{transform:translateY(-2px)}
+                  </style>
                 </div>
               </div>
 
@@ -543,23 +552,22 @@ include('shared/_header.php');
         referenceInput.value = reference;
       }
       
-      // Reset payment method selection
+      // Reset payment method selection (default to PesaPal)
       document.querySelectorAll('.payment-method-card').forEach(card => {
-        card.classList.remove('selected');
+        card.classList.toggle('selected', card.getAttribute('data-method') === 'pesapal');
       });
       const selectedMethodField = document.getElementById('selectedPaymentMethod');
-      if (selectedMethodField) {
-        selectedMethodField.value = '';
-      }
+      if (selectedMethodField) selectedMethodField.value = 'pesapal';
       
-      // Hide all payment detail sections
+      // Hide manual detail sections; PesaPal handles card/mobile money on secure checkout
       const creditCardSection = document.getElementById('creditCardDetails');
       const mobileMoneySection = document.getElementById('mobileMoneyDetails');
       const bankTransferSection = document.getElementById('bankTransferDetails');
-      
+      const pesapalSupported = document.getElementById('pesapalSupported');
       if (creditCardSection) creditCardSection.style.display = 'none';
       if (mobileMoneySection) mobileMoneySection.style.display = 'none';
       if (bankTransferSection) bankTransferSection.style.display = 'none';
+      if (pesapalSupported) pesapalSupported.style.display = 'block';
       
       // Show modal with multiple methods for compatibility
       const modalElement = document.getElementById('donationModal');
@@ -592,34 +600,20 @@ include('shared/_header.php');
 
     // Select payment method
     function selectPaymentMethod(method) {
-      // Remove previous selection
-      document.querySelectorAll('.payment-method-card').forEach(card => {
-        card.classList.remove('selected');
-      });
-      
-      // Add selection to clicked card
-      document.querySelector(`[data-method="${method}"]`).classList.add('selected');
-      document.getElementById('selectedPaymentMethod').value = method;
-      
-      // Hide all payment detail sections
-      document.getElementById('creditCardDetails').style.display = 'none';
-      document.getElementById('mobileMoneyDetails').style.display = 'none';
-      document.getElementById('bankTransferDetails').style.display = 'none';
-      
-      // Show relevant payment details
-      if (method === 'visa' || method === 'mastercard') {
-        document.getElementById('creditCardDetails').style.display = 'block';
-      } else if (method === 'mobile-money' || method === 'mtn' || method === 'airtel') {
-        document.getElementById('mobileMoneyDetails').style.display = 'block';
-        // Auto-select provider if specific method chosen
-        if (method === 'mtn') {
-          document.getElementById('mobileProvider').value = 'mtn';
-        } else if (method === 'airtel') {
-          document.getElementById('mobileProvider').value = 'airtel';
-        }
-      } else if (method === 'bank-transfer') {
-        document.getElementById('bankTransferDetails').style.display = 'block';
-      }
+      document.querySelectorAll('.payment-method-card').forEach(card => card.classList.remove('selected'));
+      const picked = document.querySelector('[data-method="' + method + '"]');
+      if (picked) picked.classList.add('selected');
+      const field = document.getElementById('selectedPaymentMethod');
+      if (field) field.value = method;
+
+      const creditCardSection = document.getElementById('creditCardDetails');
+      const mobileMoneySection = document.getElementById('mobileMoneyDetails');
+      const bankTransferSection = document.getElementById('bankTransferDetails');
+      const pesapalSupported = document.getElementById('pesapalSupported');
+      if (creditCardSection) creditCardSection.style.display = 'none';
+      if (mobileMoneySection) mobileMoneySection.style.display = 'none';
+      if (bankTransferSection) bankTransferSection.style.display = (method === 'bank-transfer') ? 'block' : 'none';
+      if (pesapalSupported) pesapalSupported.style.display = (method === 'pesapal') ? 'block' : 'none';
     }
 
     // Format card number
@@ -717,22 +711,28 @@ include('shared/_header.php');
         return;
       }
       
-      // Validate payment method specific fields
-      if (selectedMethod === 'visa' || selectedMethod === 'mastercard') {
-        if (!validateCreditCard()) {
-          return;
-        }
-      } else if (selectedMethod === 'mobile-money' || selectedMethod === 'mtn' || selectedMethod === 'airtel') {
-        if (!validateMobileMoney()) {
-          return;
-        }
-      }
+      // PesaPal handles card/mobile money details on its secure hosted checkout.
       
       // Show processing message
       submitBtn.disabled = true;
       submitBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Processing...';
       
-      // Build FormData from the form
+      // PesaPal: redirect to secure hosted checkout (card/mobile money handled by PesaPal)
+      if (selectedMethod === 'pesapal') {
+        const params = new URLSearchParams();
+        params.set('provider', 'pesapal');
+        params.set('for', 'donation');
+        params.set('amount', (document.getElementById('donationAmount').value || '').trim());
+        params.set('name', (document.getElementById('donorName').value || '').trim());
+        params.set('email', (document.getElementById('donorEmail').value || '').trim());
+        params.set('phone', (document.getElementById('donorPhone').value || '').trim());
+        params.set('purpose', (document.getElementById('donationPurpose').value || 'General Donation').trim());
+        params.set('ref', (document.getElementById('donationReferenceInput').value || '').trim());
+        window.location.href = 'payment_gateway/checkout.php?' + params.toString();
+        return;
+      }
+
+      // Build FormData from the form (bank transfer / manual)
       const formData = new FormData(form);
       formData.set('paymentMethod', selectedMethod);
       formData.set('anonymous', document.getElementById('anonymousDonation').checked ? '1' : '0');
@@ -783,6 +783,9 @@ include('shared/_header.php');
         
         // Reset form
         document.getElementById('donationForm').reset();
+        if (typeof selectPaymentMethod === 'function') selectPaymentMethod('pesapal');
+        const refInput = document.getElementById('donationReferenceInput');
+        if (refInput) refInput.value = (window.makeDonationRef ? window.makeDonationRef() : refInput.value);
         
         console.log('Modal closed');
       }
@@ -824,6 +827,9 @@ include('shared/_header.php');
         });
       }
       
+      // Ensure default payment method state
+      selectPaymentMethod('pesapal');
+
       // Setup close buttons
       const closeButtons = document.querySelectorAll('[data-bs-dismiss="modal"]');
       closeButtons.forEach(button => {

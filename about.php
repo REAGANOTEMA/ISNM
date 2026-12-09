@@ -1,4 +1,4 @@
-<?php /* FRONTEND-SPA-REDIRECT: legacy PHP frontend preserved below; public users go to React SPA. */
+﻿<?php /* FRONTEND-SPA-REDIRECT: legacy PHP frontend preserved below; public users go to React SPA. */
 if (!isset($_GET['legacy'])) {
     $script = str_replace('\\','/', $_SERVER['SCRIPT_NAME'] ?? '/index.php');
     $base = rtrim(str_replace('\\','/', dirname($script)), '/');
@@ -11,7 +11,7 @@ if (!isset($_GET['legacy'])) {
 <?php include('shared/_header.php');?>
 
   <main>
-    <!-- Page Header — Premium 3D with Background Image -->
+    <!-- Page Header â€” Premium 3D with Background Image -->
     <section class="page-header page-header-bg animate-on-scroll" style="background-image: url('images/students-hero.jpg');">
       <div class="decor-shape decor-shape-1"></div>
       <div class="decor-shape decor-shape-2"></div>
@@ -191,8 +191,8 @@ if (!isset($_GET['legacy'])) {
                   </div>
                   <div class="member-role-badge"><i class="fas fa-crown"></i> Chairman</div>
                   <div class="member-info">
-                    <h4>Mr. Baliddawa David Byawaka</h4>
-                    <p>Chairman Board of Directors</p>
+                    <h4 class="member-name">Mr. Baliddawa David Byawaka</h4>
+                    <p class="member-role">Chairman</p><p class="member-org">Board of Directors</p>
                   </div>
                 </div>
                 <div class="member-card animate-delay-2">
@@ -201,10 +201,10 @@ if (!isset($_GET['legacy'])) {
                   <div class="member-image">
                     <img src="images/mami.jpeg" alt="Mrs. Mercy Byawaka">
                   </div>
-                  <div class="member-role-badge"><i class="fas fa-user-tie"></i> Member</div>
+                  <div class="member-role-badge"><i class="fas fa-user-tie"></i> Director</div>
                   <div class="member-info">
-                    <h4>Mrs. Mercy Byawaka</h4>
-                    <p>Member Board of Directors</p>
+                    <h4 class="member-name">Mrs. Mercy Byawaka</h4>
+                    <p class="member-role">Member</p><p class="member-org">Board of Directors</p>
                   </div>
                 </div>
                 <div class="member-card animate-delay-3">
@@ -213,10 +213,10 @@ if (!isset($_GET['legacy'])) {
                   <div class="member-image">
                     <img src="images/stephen.JPG" alt="Dr. Banonya Stephen">
                   </div>
-                  <div class="member-role-badge"><i class="fas fa-user-tie"></i> Member</div>
+                  <div class="member-role-badge"><i class="fas fa-user-tie"></i> Director</div>
                   <div class="member-info">
-                    <h4>Dr. Banonya Stephen</h4>
-                    <p>Member Board of Directors</p>
+                    <h4 class="member-name">Dr. Banonya Stephen</h4>
+                    <p class="member-role">Member</p><p class="member-org">Board of Directors</p>
                   </div>
                 </div>
               </div>
@@ -299,7 +299,7 @@ if (!isset($_GET['legacy'])) {
                 </div>
                 <div class="program-details">
                   <h3>Certificate in Nursing</h3>
-                  <div class="program-duration"><i class="fas fa-clock"></i> 2½ Years</div>
+                  <div class="program-duration"><i class="fas fa-clock"></i> 2Â½ Years</div>
                   <p>Comprehensive nursing program with theoretical and practical training</p>
                 </div>
               </div>
@@ -309,7 +309,7 @@ if (!isset($_GET['legacy'])) {
                 </div>
                 <div class="program-details">
                   <h3>Certificate in Midwifery</h3>
-                  <div class="program-duration"><i class="fas fa-clock"></i> 2½ Years</div>
+                  <div class="program-duration"><i class="fas fa-clock"></i> 2Â½ Years</div>
                   <p>Specialized midwifery program with hands on delivery experience</p>
                 </div>
               </div>
@@ -318,8 +318,8 @@ if (!isset($_GET['legacy'])) {
                   <i class="fas fa-user-md"></i>
                 </div>
                 <div class="program-details">
-                  <h3>Diploma in Nursing – Extension</h3>
-                  <div class="program-duration"><i class="fas fa-clock"></i> 1½ Years</div>
+                  <h3>Diploma in Nursing â€“ Extension</h3>
+                  <div class="program-duration"><i class="fas fa-clock"></i> 1Â½ Years</div>
                   <p>Advanced program for enrolled nurses seeking diploma qualification</p>
                 </div>
               </div>
@@ -328,8 +328,8 @@ if (!isset($_GET['legacy'])) {
                   <i class="fas fa-stethoscope"></i>
                 </div>
                 <div class="program-details">
-                  <h3>Diploma in Midwifery – Extension</h3>
-                  <div class="program-duration"><i class="fas fa-clock"></i> 1½ Years</div>
+                  <h3>Diploma in Midwifery â€“ Extension</h3>
+                  <div class="program-duration"><i class="fas fa-clock"></i> 1Â½ Years</div>
                   <p>Advanced program for enrolled midwives</p>
                 </div>
               </div>

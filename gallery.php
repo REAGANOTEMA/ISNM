@@ -66,15 +66,26 @@ try {
       <h2 class="isnm-premium-heading">Through the year</h2>
       <p class="isnm-premium-copy">A selection of scenes from the school, its facilities, and its celebrations.</p>
       <div class="isnm-premium-gallery">
-        <figure><img src="images/students-in-class.jpg" alt="Nursing students attending class at ISNM" loading="lazy"><figcaption>Students in class</figcaption></figure>
-        <figure><img src="images/skills-lab-s.jpeg" alt="Practical work in the ISNM skills laboratory" loading="lazy"><figcaption>Skills laboratory practice</figcaption></figure>
-        <figure><img src="images/revision-library.jpg" alt="Students revising in the ISNM library" loading="lazy"><figcaption>Revision in the library</figcaption></figure>
-        <figure><img src="images/diploma-hostel.jpg" alt="Student hostel accommodation at ISNM" loading="lazy"><figcaption>Student hostel</figcaption></figure>
-        <figure><img src="images/school.JPG" alt="Iganga School of Nursing and Midwifery campus" loading="lazy"><figcaption>Our campus in Iganga</figcaption></figure>
-        <figure><img src="images/staffs-meeting1.JPG" alt="ISNM staff in a meeting" loading="lazy"><figcaption>Staff collaboration</figcaption></figure>
-        <figure><img src="images/certificates-graduates.jpg" alt="Graduates holding their certificates" loading="lazy"><figcaption>Graduation day</figcaption></figure>
-        <figure><img src="images/graduates1.jpg" alt="ISNM graduates together after ceremony" loading="lazy"><figcaption>New healthcare professionals</figcaption></figure>
-        <figure><img src="images/computer-students.jpeg" alt="Students using the computer laboratory" loading="lazy"><figcaption>Computer laboratory</figcaption></figure>
+        <?php
+          $staticGallery = [
+            ['src' => 'images/students-in-class.jpg', 'alt' => 'Nursing students attending class at ISNM', 'cap' => 'Students in class'],
+            ['src' => 'images/skills-lab-s.jpeg', 'alt' => 'Practical work in the ISNM skills laboratory', 'cap' => 'Skills laboratory practice'],
+            ['src' => 'images/revision-library.jpg', 'alt' => 'Students revising in the ISNM library', 'cap' => 'Revision in the library'],
+            ['src' => 'images/diploma-hostel.jpg', 'alt' => 'Student hostel accommodation at ISNM', 'cap' => 'Student hostel'],
+            ['src' => 'images/school.JPG', 'alt' => 'Iganga School of Nursing and Midwifery campus', 'cap' => 'Our campus in Iganga'],
+            ['src' => 'images/staffs-meeting1.JPG', 'alt' => 'ISNM staff in a meeting', 'cap' => 'Staff collaboration'],
+            ['src' => 'images/certificates-graduates.jpg', 'alt' => 'Graduates holding their certificates', 'cap' => 'Graduation day'],
+            ['src' => 'images/graduates1.jpg', 'alt' => 'ISNM graduates together after ceremony', 'cap' => 'New healthcare professionals'],
+            ['src' => 'images/computer-students.jpeg', 'alt' => 'Students using the computer laboratory', 'cap' => 'Computer laboratory'],
+          ];
+          foreach ($staticGallery as $g):
+            $src = implode('/', array_map('rawurlencode', explode('/', $g['src'])));
+        ?>
+          <figure>
+            <img src="<?php echo htmlspecialchars($src, ENT_QUOTES, 'UTF-8'); ?>" alt="<?php echo htmlspecialchars($g['alt'], ENT_QUOTES, 'UTF-8'); ?>" loading="lazy" decoding="async" onerror="this.onerror=null;this.style.display='none';this.parentElement.classList.add('img-missing');">
+            <figcaption><?php echo htmlspecialchars($g['cap'], ENT_QUOTES, 'UTF-8'); ?></figcaption>
+          </figure>
+        <?php endforeach; ?>
       </div>
     </div>
   </section>
@@ -85,9 +96,15 @@ try {
       <h2 class="isnm-premium-heading">Recently published photos</h2>
       <?php if (!empty($galleryImages)): ?>
         <div class="isnm-premium-gallery">
-          <?php foreach ($galleryImages as $image): ?>
+          <?php foreach ($galleryImages as $image): 
+            $imgSrc = (string)($image['thumbnail_url'] ?: $image['image_url'] ?: '');
+            $imgSrcNorm = str_replace('\\', '/', $imgSrc);
+            if ($imgSrcNorm !== '' && !preg_match('#^(https?:)?//#i', $imgSrcNorm) && strpos($imgSrcNorm, 'data:') !== 0) {
+              $imgSrcNorm = implode('/', array_map('rawurlencode', explode('/', $imgSrcNorm)));
+            }
+          ?>
             <figure>
-              <img src="<?php echo htmlspecialchars($image['thumbnail_url'] ?: $image['image_url'], ENT_QUOTES, 'UTF-8'); ?>" alt="<?php echo htmlspecialchars($image['alt_text'] ?: $image['title'] ?: 'ISNM gallery image', ENT_QUOTES, 'UTF-8'); ?>" loading="lazy">
+              <img src="<?php echo htmlspecialchars($imgSrcNorm, ENT_QUOTES, 'UTF-8'); ?>" alt="<?php echo htmlspecialchars($image['alt_text'] ?: $image['title'] ?: 'ISNM gallery image', ENT_QUOTES, 'UTF-8'); ?>" loading="lazy" decoding="async" onerror="this.onerror=null;this.style.display='none';this.parentElement.classList.add('img-missing');">
               <figcaption><?php echo htmlspecialchars($image['caption'] ?: $image['title'] ?: $image['category_name'] ?: 'ISNM community', ENT_QUOTES, 'UTF-8'); ?></figcaption>
             </figure>
           <?php endforeach; ?>

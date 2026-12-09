@@ -43,7 +43,7 @@ export function Hero() {
     <section className="hero" aria-label="Welcome to Iganga School of Nursing and Midwifery" onMouseEnter={() => setPaused(true)} onMouseLeave={() => setPaused(false)}>
       <div className="hero__media" aria-hidden="true">
         {HERO_IMAGES.map((img, position) => (
-          <img key={img.src} src={img.src} alt="" className={`hero__img${position === index ? ' is-active' : ''}`} loading={position === 0 ? 'eager' : 'lazy'} decoding="async" fetchPriority={position === 0 ? 'high' : 'auto'} />
+          <img key={img.src} src={img.src} alt="" className={`hero__img${position === index ? ' is-active' : ''}`} loading={position === 0 ? 'eager' : 'lazy'} decoding="async" fetchPriority={position === 0 ? 'high' : 'auto'}  onError={(e)=>{(e.currentTarget as HTMLImageElement).style.display="none";}} />
         ))}
         <div className="hero__veil" />
       </div>

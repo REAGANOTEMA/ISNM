@@ -1,4 +1,4 @@
-import { useEffect, useState, type FormEvent } from 'react';
+﻿import { useEffect, useState, type FormEvent } from 'react';
 import { Link, useLocation, useNavigate, useSearchParams } from 'react-router-dom';
 import { AlertCircle, ArrowRight, Eye, EyeOff, Lock, Mail, ShieldCheck } from 'lucide-react';
 import { useAuth } from '@/context/AuthContext';
@@ -52,11 +52,11 @@ export default function LoginPage() {
   return (
     <div className="auth">
       <div className="auth__visual">
-        <img className="auth__bg" src={asset('hero-2.jpg')} alt="" aria-hidden="true" />
+        <img className="auth__bg" src={asset('hero-2.jpg')} alt="" aria-hidden="true"  onError={(e)=>{(e.currentTarget as HTMLImageElement).style.display="none";}} />
         <div className="auth__overlay" />
         <div className="auth__visual-content">
           <Link to="/" className="auth__brand">
-            <img src={media('images/school-logo-clean.png')} alt="ISNM" width={56} height={56} />
+            <img src={media('images/school-logo-clean.png')} alt="ISNM" width={56} height={56}  onError={(e)=>{(e.currentTarget as HTMLImageElement).style.display="none";}} />
             <span>
               <strong>Iganga School of Nursing &amp; Midwifery</strong>
               <small>Chosen to Serve</small>
@@ -67,7 +67,7 @@ export default function LoginPage() {
             <h2>One secure workspace for every role.</h2>
             <p>
               Students, lecturers, administrators and management each receive a workspace tailored to
-              their responsibilities — with the records and tools they need.
+              their responsibilities â€” with the records and tools they need.
             </p>
             <ul className="auth__points">
               <li><ShieldCheck size={17} /> Role-based access to your own modules</li>
@@ -82,7 +82,7 @@ export default function LoginPage() {
 
       <div className="auth__panel">
         <div className="auth__card">
-          <Link to="/" className="auth__home-link">← Back to website</Link>
+          <Link to="/" className="auth__home-link">â† Back to website</Link>
           <h1>Sign in</h1>
           <p className="auth__subtitle">Access your ISNM portal.</p>
 
@@ -153,7 +153,7 @@ export default function LoginPage() {
             </label>
 
             <button type="submit" className="auth__submit" disabled={submitting}>
-              {submitting ? 'Signing in…' : 'Sign in'} <ArrowRight size={17} />
+              {submitting ? 'Signing in...' : 'Sign in'} <ArrowRight size={17} />
             </button>
           </form>
 

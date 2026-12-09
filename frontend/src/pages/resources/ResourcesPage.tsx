@@ -1,4 +1,4 @@
-import { ArrowRight, CalendarDays, ClipboardList, FileText, GraduationCap, Library, Monitor, Stethoscope } from 'lucide-react';
+﻿import { ArrowRight, CalendarDays, ClipboardList, FileText, GraduationCap, Library, Monitor, Stethoscope } from 'lucide-react';
 import { Container } from '@/components/common/Container';
 import { Reveal } from '@/components/common/Reveal';
 import { SectionHeading } from '@/components/common/SectionHeading';
@@ -109,7 +109,7 @@ export default function ResourcesPage() {
         <Container>
           <div className="split">
             <Reveal className="split__media">
-              <img src={asset('facilities-library.jpg')} alt="ISNM library" loading="lazy" />
+              <img src={asset('facilities-library.jpg')} alt="ISNM library" loading="lazy"  onError={(e)=>{(e.currentTarget as HTMLImageElement).style.display="none";}} />
             </Reveal>
             <Reveal delay={120}>
               <p className="eyebrow">From the school library</p>

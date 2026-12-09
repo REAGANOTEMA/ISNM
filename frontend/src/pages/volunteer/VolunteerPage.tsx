@@ -1,4 +1,4 @@
-import { ArrowRight, BookOpen, Briefcase, GraduationCap, HeartPulse, Laptop, Library, Stethoscope, Users } from 'lucide-react';
+﻿import { ArrowRight, BookOpen, Briefcase, GraduationCap, HeartPulse, Laptop, Library, Stethoscope, Users } from 'lucide-react';
 import { Container } from '@/components/common/Container';
 import { Reveal } from '@/components/common/Reveal';
 import { SectionHeading } from '@/components/common/SectionHeading';
@@ -44,7 +44,7 @@ export default function VolunteerPage() {
         <Container>
           <div className="split">
             <Reveal className="split__media">
-              <img src={asset('student-life.jpg')} alt="Students and volunteers at ISNM" loading="lazy" />
+              <img src={asset('student-life.jpg')} alt="Students and volunteers at ISNM" loading="lazy"  onError={(e)=>{(e.currentTarget as HTMLImageElement).style.display="none";}} />
             </Reveal>
             <Reveal delay={120}>
               <p className="eyebrow">Why Volunteer?</p>

@@ -113,7 +113,7 @@ try {
         $contentBlocks[] = $notes;
     }
 
-    $cta = ['url' => 'https://isnm.ac.ug/dashboards/director-general.php', 'text' => 'View in Dashboard'];
+    $cta = ['url' => 'https://igangaschoolofnursingandmidwifery.ac.ug/dashboards/director-general.php', 'text' => 'View in Dashboard'];
     notifyDirectorGeneral('New Donation: UGX ' . number_format($amount, 0) . ' from ' . $donorName, $contentBlocks, $cta);
 
     try {

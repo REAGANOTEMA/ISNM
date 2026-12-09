@@ -8,7 +8,7 @@ import {
   type ReactNode,
 } from 'react';
 import { authApi } from '@/services/api/auth';
-import { ApiError } from '@/services/api/client';
+
 import type { AuthUser } from '@/types/dashboard';
 
 type AuthStatus = 'loading' | 'authenticated' | 'anonymous';
@@ -30,14 +30,14 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const refresh = useCallback(async () => {
     try {
       const data = await authApi.me();
-      setUser(data.user as AuthUser);
-      setStatus('authenticated');
-    } catch (error) {
-      if (error instanceof ApiError && error.status === 401) {
+      if (data.user && (data.authenticated !== false)) {
+        setUser(data.user as AuthUser);
+        setStatus('authenticated');
+      } else {
         setUser(null);
         setStatus('anonymous');
-        return;
       }
+    } catch {
       setUser(null);
       setStatus('anonymous');
     }
@@ -46,22 +46,23 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     let active = true;
     (async () => {
-      const controller = new AbortController();
       try {
-        const data = await authApi.me(controller.signal);
+        const data = await authApi.me();
         if (!active) return;
-        setUser(data.user as AuthUser);
-        setStatus('authenticated');
+        if (data.user && (data.authenticated !== false)) {
+          setUser(data.user as AuthUser);
+          setStatus('authenticated');
+        } else {
+          setUser(null);
+          setStatus('anonymous');
+        }
       } catch {
         if (!active) return;
         setUser(null);
         setStatus('anonymous');
       }
-      return () => controller.abort();
     })();
-    return () => {
-      active = false;
-    };
+    return () => { active = false; };
   }, []);
 
   const login = useCallback(

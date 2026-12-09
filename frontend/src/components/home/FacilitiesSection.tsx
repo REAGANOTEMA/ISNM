@@ -1,4 +1,4 @@
-import { BookOpen, Building2, Monitor, FlaskConical } from 'lucide-react';
+﻿import { BookOpen, Building2, Monitor, FlaskConical } from 'lucide-react';
 import { Container } from '@/components/common/Container';
 import { SectionHeading } from '@/components/common/SectionHeading';
 import { Reveal } from '@/components/common/Reveal';
@@ -53,7 +53,7 @@ export function FacilitiesSection() {
               <Link className={`facility-card${facility.image ? '' : ' facility-card--plain'}`} to="/facilities">
                 <div className="facility-card__media">
                   {facility.image ? (
-                    <img src={facility.image} alt={facility.alt} loading="lazy" decoding="async" />
+                    <img src={facility.image} alt={facility.alt} loading="lazy" decoding="async" onError={(e)=>{(e.currentTarget as HTMLImageElement).style.display="none";}} />
                   ) : (
                     <span className="facility-card__glyph" aria-hidden="true">{facility.icon}</span>
                   )}

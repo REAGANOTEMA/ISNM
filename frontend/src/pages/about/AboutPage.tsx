@@ -25,9 +25,9 @@ import { CtaBand } from '@/components/pages/CtaBand';
 import { asset, media, phpUrl } from '@/utils/media';
 
 const DIRECTORS = [
-  { name: 'Mr. Baliddawa David Byawaka', role: 'Chairman, Board of Directors', image: media('images/mr.david-baliddawa-founder-and-executive-director.JPG') },
-  { name: 'Mrs. Mercy Byawaka', role: 'Member, Board of Directors', image: media('images/Mrs. Mercy-Byawaka-Member-Board-of-Directors.jpeg') },
-  { name: 'Dr. Banonya Stephen', role: 'Member, Board of Directors', image: media('images/Dr. Banonya-Stephen-Member-Board-of-Directors.JPG') },
+  { name: 'Mr. Baliddawa David Byawaka', role: 'Chairman', image: media('images/mr.david-baliddawa-founder-and-executive-director.JPG') },
+  { name: 'Mrs. Mercy Byawaka', role: 'Member', image: media('images/Mrs. Mercy-Byawaka-Member-Board-of-Directors.jpeg') },
+  { name: 'Dr. Banonya Stephen', role: 'Member', image: media('images/Dr. Banonya-Stephen-Member-Board-of-Directors.JPG') },
 ];
 
 const LEADERS = [
@@ -215,17 +215,18 @@ export default function AboutPage() {
           </div>
 
           <div style={{ marginTop: 36 }}>
-            <SectionHeading eyebrow="Board of Directors" title="Our Directors" align="left" />
+            <SectionHeading eyebrow="Governance" title="Board of Directors" subtitle="The founding directors provide strategic direction and institutional oversight." align="left" />
             <div className="leader-grid">
               {DIRECTORS.map((p, i) => (
                 <Reveal key={p.name} delay={i * 80}>
                   <article className="leader-card">
                     <div className="leader-card__media">
-                      <SmartImage src={p.image} alt={p.name} />
+                      <SmartImage src={p.image} alt={`${p.name}, ${p.role}, Board of Directors`} />
                     </div>
                     <div className="leader-card__body">
-                      <h3>{p.name}</h3>
-                      <p>{p.role}</p>
+                      <p className="leader-card__role">{p.role}</p>
+                      <h3 className="leader-card__name">{p.name}</h3>
+                      <p className="leader-card__meta">Board of Directors</p>
                     </div>
                   </article>
                 </Reveal>
@@ -234,17 +235,17 @@ export default function AboutPage() {
           </div>
 
           <div style={{ marginTop: 40 }}>
-            <SectionHeading eyebrow="School Leadership" title="Administration & Governance" align="left" />
+            <SectionHeading eyebrow="Administration" title="School Leadership" subtitle="The leadership team manages academics, student welfare, and day-to-day operations." align="left" />
             <div className="leader-grid">
               {LEADERS.map((p, i) => (
                 <Reveal key={p.name} delay={i * 80}>
                   <article className="leader-card">
                     <div className="leader-card__media">
-                      <SmartImage src={p.image} alt={p.name} />
+                      <SmartImage src={p.image} alt={`${p.name}, ${p.role}`} />
                     </div>
                     <div className="leader-card__body">
-                      <h3>{p.name}</h3>
-                      <p>{p.role}</p>
+                      <p className="leader-card__role">{p.role}</p>
+                      <h3 className="leader-card__name">{p.name}</h3>
                     </div>
                   </article>
                 </Reveal>

@@ -1,4 +1,4 @@
-<?php
+﻿<?php
 /**
  * Payment Checkout Page
  * Renders a unified payment form for any provider.
@@ -17,9 +17,17 @@ $studentId = (int)($_GET['student_id'] ?? $_SESSION['student_id'] ?? 0);
 $payerName = $_GET['name'] ?? '';
 $payerPhone = $_GET['phone'] ?? '';
 $payerEmail = $_GET['email'] ?? '';
+$purpose = $_GET['purpose'] ?? ($_POST['description'] ?? '');
+if ($reference === '' && $paymentFor === 'donation') {
+    $reference = 'DON-' . date('Ymd') . '-' . strtoupper(substr(bin2hex(random_bytes(3)), 0, 6));
+}
+if ($provider === '' && $paymentFor === 'donation') { $provider = 'pesapal'; }
 
 $gateway = GatewayManager::getInstance();
 $providers = $gateway->getAvailableProviders();
+if ($provider !== '' && isset($providers[$provider])) {
+    $providers = [$provider => $providers[$provider]];
+}
 
 // Process payment if submitted
 $paymentResult = null;
@@ -44,7 +52,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && !empty($_POST['pay_now'])) {
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>ISNM — Make a Payment</title>
+    <title>ISNM - Make a Payment</title>
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
     <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" rel="stylesheet">
     <style>
@@ -97,14 +105,18 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && !empty($_POST['pay_now'])) {
 
             <div class="text-center mb-4">
                 <div class="text-muted">Amount to Pay</div>
-                <div class="amount-display" id="amountDisplay"><?= $amount > 0 ? 'UGX ' . number_format($amount) : '' ?></div>
+                <div class="amount-display" id="amountDisplay"><?= $amount > 0 ? 'UGX ' . number_format($amount) : 'Enter amount' ?></div>
+                <?php if ($amount <= 0): ?>
+                <div class="mb-3 mt-2"><label class="form-label fw-semibold">Amount (UGX)</label><input type="number" name="amount" class="form-control" min="1000" required></div>
+                <?php endif; ?>
             </div>
 
             <form method="POST" action="">
                 <input type="hidden" name="csrf_token" value="<?= htmlspecialchars($_SESSION['csrf_token'] ?? '') ?>">
                 <input type="hidden" name="reference" value="<?= htmlspecialchars($reference) ?>">
-                <input type="hidden" name="amount" value="<?= $amount ?>">
+                <?php if ($amount > 0): ?><input type="hidden" name="amount" value="<?= $amount ?>"><?php endif; ?>
                 <input type="hidden" name="payment_for" value="<?= htmlspecialchars($paymentFor) ?>">
+                <input type="hidden" name="description" value="<?= htmlspecialchars($purpose) ?>">
                 <input type="hidden" name="student_id" value="<?= $studentId ?>">
 
                 <div class="mb-3">
@@ -115,6 +127,12 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && !empty($_POST['pay_now'])) {
                     <label class="form-label fw-semibold">Phone Number</label>
                     <input type="tel" name="payer_phone" class="form-control" placeholder="07XX XXX XXX" value="<?= htmlspecialchars($payerPhone) ?>" required>
                 </div>
+                <?php if ($paymentFor === 'donation'): ?>
+                <div class="mb-3">
+                    <label class="form-label fw-semibold">Donation Purpose</label>
+                    <input type="text" name="description" class="form-control" value="<?= htmlspecialchars($purpose) ?>" placeholder="General Donation">
+                </div>
+                <?php endif; ?>
                 <div class="mb-3">
                     <label class="form-label fw-semibold">Email (optional)</label>
                     <input type="email" name="payer_email" class="form-control" value="<?= htmlspecialchars($payerEmail) ?>">

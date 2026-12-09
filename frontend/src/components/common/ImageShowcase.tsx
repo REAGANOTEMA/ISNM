@@ -1,5 +1,6 @@
 ﻿import { SITE_IMAGES } from "@/content/siteImages";
 import { media } from "@/utils/media";
+import { SmartImage } from "@/components/common/SmartImage";
 import { Container } from "@/components/common/Container";
 import { Reveal } from "@/components/common/Reveal";
 import { SectionHeading } from "@/components/common/SectionHeading";
@@ -15,7 +16,7 @@ export function ImageShowcase({ title="Campus Visual Story", subtitle="Real mome
           {items.map((img, idx) => (
             <Reveal key={img.src+idx} delay={idx*35}>
               <figure className={`showcase__card ${idx % 5 === 0 ? "is-tall":""}`}>
-                <img src={media(img.src)} alt={img.alt} loading="lazy" decoding="async" />
+                <SmartImage src={media(img.src)} alt={img.alt} />
                 <figcaption>{img.alt}</figcaption>
               </figure>
             </Reveal>

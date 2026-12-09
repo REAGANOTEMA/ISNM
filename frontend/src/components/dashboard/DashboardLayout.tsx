@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+﻿import { useEffect, useMemo, useState } from 'react';
 import { Link, NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
 import {
@@ -122,7 +122,7 @@ export function DashboardLayout() {
       <aside className={`dash-sidebar${mobileOpen ? ' is-open' : ''}`}>
         <div className="dash-sidebar__head">
           <Link to="/dashboard" className="dash-brand" onClick={close}>
-            <img src={media('images/school-logo-clean.png')} alt="ISNM" width={40} height={40} />
+            <img src={media('images/school-logo-clean.png')} alt="ISNM" width={40} height={40} onError={(e)=>{(e.currentTarget as HTMLImageElement).style.display="none";}} />
             <span className="dash-brand__text">
               <strong>ISNM</strong>
               <small>Management Suite</small>
@@ -146,7 +146,7 @@ export function DashboardLayout() {
             <Home size={17} /> <span>Overview</span>
           </Link>
           {groups.length === 0 ? (
-            <p className="dash-nav__loading">Loading modulesâ€¦</p>
+            <p className="dash-nav__loading">Loading modules...</p>
           ) : (
             <GroupNav groups={groups} onNavigate={close} />
           )}
@@ -174,7 +174,7 @@ export function DashboardLayout() {
 
           <div className="dash-search">
             <Search size={16} />
-            <input type="search" placeholder="Search modulesâ€¦" aria-label="Search modules" />
+            <input type="search" placeholder="Search modules..." aria-label="Search modules" />
           </div>
 
           <div className="dash-topbar__actions">

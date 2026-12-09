@@ -1,8 +1,7 @@
-import { useEffect, useState, type ReactNode } from 'react';
-import { Link } from 'react-router-dom';
+﻿import { useEffect, useRef, useState, type ReactNode } from 'react';
+import { Link, useLocation } from 'react-router-dom';
 import {
   ChevronDown,
-  Menu,
   X,
   Phone,
   Mail,
@@ -118,6 +117,9 @@ function NavLink({ item, onNavigate }: { item: NavItem; onNavigate?: () => void 
 export function Header() {
   const [mobileOpen, setMobileOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
+  const [openMobileGroup, setOpenMobileGroup] = useState<string | null>(null);
+  const location = useLocation();
+  const panelRef = useRef<HTMLDivElement | null>(null);
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 12);
@@ -128,20 +130,36 @@ export function Header() {
 
   useEffect(() => {
     document.body.style.overflow = mobileOpen ? 'hidden' : '';
-    return () => {
-      document.body.style.overflow = '';
-    };
+    return () => { document.body.style.overflow = ''; };
   }, [mobileOpen]);
 
   useEffect(() => {
     const onKey = (event: KeyboardEvent) => {
       if (event.key === 'Escape') setMobileOpen(false);
+      if (event.key === 'Tab' && mobileOpen && panelRef.current) {
+        const focusables = panelRef.current.querySelectorAll<HTMLElement>('a,button,[tabindex]:not([tabindex="-1"])');
+        if (!focusables.length) return;
+        const first = focusables[0];
+        const last = focusables[focusables.length - 1];
+        if (event.shiftKey && document.activeElement === first) { event.preventDefault(); last.focus(); }
+        else if (!event.shiftKey && document.activeElement === last) { event.preventDefault(); first.focus(); }
+      }
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
-  }, []);
+  }, [mobileOpen]);
 
-  const close = () => setMobileOpen(false);
+  useEffect(() => { setMobileOpen(false); setOpenMobileGroup(null); }, [location.pathname, location.search]);
+
+  useEffect(() => {
+    if (mobileOpen) {
+      const t = window.setTimeout(() => panelRef.current?.querySelector<HTMLElement>('button,a')?.focus(), 60);
+      return () => window.clearTimeout(t);
+    }
+  }, [mobileOpen]);
+
+  const close = () => { setMobileOpen(false); setOpenMobileGroup(null); };
+  const toggleGroup = (label: string) => setOpenMobileGroup((g) => (g === label ? null : label));
 
   return (
     <header className="site-header">
@@ -168,7 +186,7 @@ export function Header() {
       <div className="masthead">
         <Container className="masthead__inner">
           <Link to="/" className="brand" aria-label="ISNM homepage">
-            <img className="brand__logo" src={media('images/school-logo-clean.png')} alt="ISNM logo" width={68} height={68} loading="eager" decoding="async" />
+            <img className="brand__logo" src={media('images/school-logo-clean.png')} alt="ISNM logo" width={68} height={68} loading="eager" decoding="async"  onError={(e)=>{(e.currentTarget as HTMLImageElement).style.display="none";}} />
             <span className="brand__text">
               <span className="brand__name">Iganga School of Nursing <em>&amp;</em> Midwifery</span>
               <span className="brand__tagline">Registered with the Ministry of Education &amp; Sports and Uganda Nurses and Midwives Council</span>
@@ -181,12 +199,17 @@ export function Header() {
             </Button>
             <button
               type="button"
-              className="menu-toggle"
+              className={`menu-toggle${mobileOpen ? ' is-open' : ''}`}
               aria-label={mobileOpen ? 'Close menu' : 'Open menu'}
               aria-expanded={mobileOpen}
+              aria-controls="mobile-nav-drawer"
               onClick={() => setMobileOpen((value) => !value)}
             >
-              {mobileOpen ? <X size={26} /> : <Menu size={26} />}
+              <span className="menu-toggle__icon" aria-hidden="true">
+                <span />
+                <span />
+                <span />
+              </span>
             </button>
           </div>
         </Container>
@@ -211,33 +234,53 @@ export function Header() {
       </nav>
 
       <div className={`mobile-drawer${mobileOpen ? ' is-open' : ''}`} aria-hidden={!mobileOpen}>
-        <div className="mobile-drawer__panel" role="dialog" aria-modal="true" aria-label="Site menu">
+        <div className="mobile-drawer__panel" id="mobile-nav-drawer" ref={panelRef} role="dialog" aria-modal="true" aria-label="Site menu">
           <div className="mobile-drawer__head">
-            <img src={media('images/school-logo-clean.png')} alt="ISNM logo" width={48} height={48} />
-            <button type="button" className="menu-toggle" aria-label="Close menu" onClick={close}>
-              <X size={24} />
+            <div className="mobile-drawer__brand">
+              <img src={media('images/school-logo-clean.png')} alt="ISNM logo" width={46} height={46}  onError={(e)=>{(e.currentTarget as HTMLImageElement).style.display="none";}} />
+              <span className="mobile-drawer__brand-name">ISNM</span>
+            </div>
+            <button type="button" className="menu-toggle menu-toggle--close" aria-label="Close menu" onClick={close}>
+              <X size={22} />
             </button>
           </div>
 
           <nav className="mobile-drawer__nav" aria-label="Mobile primary">
-            {NAV.map((item) => (
-              <div key={item.label} className="mobile-group">
-                {item.children ? (
-                  <>
-                    <p className="mobile-group__label">{item.label}</p>
-                    {item.children.map((child) => (
-                      <RouteLink key={child.href} href={child.href} onClick={close}>
-                        {child.label}
-                      </RouteLink>
-                    ))}
-                  </>
-                ) : (
-                  <RouteLink href={item.href ?? '/'} onClick={close} className="mobile-group__top">
-                    {item.label}
-                  </RouteLink>
-                )}
-              </div>
-            ))}
+            {NAV.map((item) => {
+              const isGroup = !!item.children;
+              const isOpen = openMobileGroup === item.label;
+              return (
+                <div key={item.label} className={`mobile-group${isGroup ? ' is-collapsible' : ''}${isOpen ? ' is-open' : ''}`}>
+                  {isGroup ? (
+                    <>
+                      <button
+                        type="button"
+                        className="mobile-group__toggle"
+                        aria-expanded={isOpen}
+                        aria-controls={`mobile-group-${item.label.replace(/\s+/g, '-').toLowerCase()}`}
+                        onClick={() => toggleGroup(item.label)}
+                      >
+                        <span>{item.label}</span>
+                        <ChevronDown size={16} className="mobile-group__chev" aria-hidden="true" />
+                      </button>
+                      <div className="mobile-group__links" id={`mobile-group-${item.label.replace(/\s+/g, '-').toLowerCase()}`}>
+                        <div className="mobile-group__links-inner">
+                          {item.children!.map((child) => (
+                            <RouteLink key={child.href} href={child.href} onClick={close}>
+                              {child.label}
+                            </RouteLink>
+                          ))}
+                        </div>
+                      </div>
+                    </>
+                  ) : (
+                    <RouteLink href={item.href ?? '/'} onClick={close} className="mobile-group__top">
+                      {item.label}
+                    </RouteLink>
+                  )}
+                </div>
+              );
+            })}
           </nav>
 
           <div className="mobile-drawer__cta">

@@ -75,7 +75,7 @@ try {
         ]],
         'A new contact form submission has been received on the ISNM website. Please review and respond at your earliest convenience.',
     ];
-    $cta = ['url' => 'https://isnm.ac.ug/dashboards/director-general.php', 'text' => 'View in Dashboard'];
+    $cta = ['url' => 'https://igangaschoolofnursingandmidwifery.ac.ug/dashboards/director-general.php', 'text' => 'View in Dashboard'];
 
     notifyDirectorGeneral('New Contact Message: ' . $subject, $contentBlocks, $cta);
 

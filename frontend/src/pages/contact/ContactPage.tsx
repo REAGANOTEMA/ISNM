@@ -1,4 +1,4 @@
-import { useState, type FormEvent } from 'react';
+﻿import { useState, type FormEvent } from 'react';
 import { ArrowRight, Clock, Mail, MapPin, MessageCircle, Phone, Send } from 'lucide-react';
 import { Container } from '@/components/common/Container';
 import { Reveal } from '@/components/common/Reveal';
@@ -182,7 +182,7 @@ export default function ContactPage() {
 
                 <button className="btn btn--gold btn--lg" type="submit" disabled={status.kind === 'sending'} style={{ width: '100%' }}>
                   <span className="btn__icon" aria-hidden="true"><Send size={16} /></span>
-                  <span>{status.kind === 'sending' ? 'Sending…' : 'Send message'}</span>
+                  <span>{status.kind === 'sending' ? 'Sendingâ€¦' : 'Send message'}</span>
                 </button>
 
                 {status.kind === 'ok' ? <p className="form-status form-status--ok" role="status">{status.message}</p> : null}
@@ -220,7 +220,7 @@ export default function ContactPage() {
                 <p><strong>Directions:</strong> Before C.M.S Trading Centre, along the Jinja,Iganga Highway, after Nekoli Guest House.</p>
                 <p>
                   For admissions enquiries, use the admissions office contacts above. For general enquiries,
-                  call the Principal’s office or send us a message using the form.
+                  call the Principalâ€™s office or send us a message using the form.
                 </p>
               </div>
             </Reveal>

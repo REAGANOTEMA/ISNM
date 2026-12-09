@@ -297,7 +297,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             ]],
             'Please log in to the dashboard to review this application and take appropriate action.',
         ];
-        $dirCta = ['url' => 'https://isnm.ac.ug/dashboards/director-admissions.php', 'text' => 'Review Application'];
+        $dirCta = ['url' => 'https://igangaschoolofnursingandmidwifery.ac.ug/dashboards/director-admissions.php', 'text' => 'Review Application'];
         $sent = notifyAllDirectors('New Application: ' . $fullName . ' - ' . $course, $dirContent, $dirCta);
 
         try {

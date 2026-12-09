@@ -4,6 +4,7 @@ import { Reveal } from '@/components/common/Reveal';
 import { SectionHeading } from '@/components/common/SectionHeading';
 import { Button } from '@/components/common/Button';
 import { SITE_IMAGES } from '@/content/siteImages';
+import { SmartImage } from '@/components/common/SmartImage';
 import { media } from '@/utils/media';
 
 const CATS = ['all','campus','students','graduation','leadership','facilities','documents'] as const;
@@ -32,7 +33,7 @@ export function GalleryPreviewSection() {
           {items.map((img, idx) => (
             <Reveal key={img.src} delay={idx * 40} className={`gallery-preview__item ${idx % 7 === 0 ? 'is-wide' : ''}`}>
               <figure className="gallery-preview__card">
-                <img src={media(img.src)} alt={img.alt} loading="lazy" decoding="async" />
+                <SmartImage src={media(img.src)} alt={img.alt} />
                 <figcaption><span>{img.category}</span><strong>{img.alt}</strong></figcaption>
               </figure>
             </Reveal>

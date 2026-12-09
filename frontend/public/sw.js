@@ -1,4 +1,4 @@
-/* ISNM service worker Ãƒ¢Ã¢â€š¬Ã¢â‚¬ installability, app-shell caching and offline support. */
+﻿/* ISNM service worker - installability, app-shell caching and offline support. */
 const VERSION = 'isnm-v4';
 const SHELL_CACHE = `${VERSION}-shell`;
 const RUNTIME_CACHE = `${VERSION}-runtime`;

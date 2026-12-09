@@ -1,4 +1,4 @@
-import { Container } from '@/components/common/Container';
+﻿import { Container } from '@/components/common/Container';
 import { PageHero } from '@/components/pages/PageHero';
 import { media, phpUrl } from '@/utils/media';
 import { Building2, GraduationCap, Users, Stethoscope, Crown, ChevronDown } from 'lucide-react';
@@ -95,7 +95,7 @@ export default function OrganogramPage() {
         <Container>
           <div className="org-hero-card">
             <div className="org-hero-card__brand">
-              <img src={media('images/school-logo-clean.png')} alt="ISNM" className="org-hero-card__logo" />
+              <img src={media('images/school-logo-clean.png')} alt="ISNM" className="org-hero-card__logo"  onError={(e)=>{(e.currentTarget as HTMLImageElement).style.display="none";}} />
               <div>
                 <p className="eyebrow">Iganga School of Nursing & Midwifery</p>
                 <h2>Governance, Academic & Support Structure</h2>
