@@ -182,7 +182,7 @@ export default function ContactPage() {
 
                 <button className="btn btn--gold btn--lg" type="submit" disabled={status.kind === 'sending'} style={{ width: '100%' }}>
                   <span className="btn__icon" aria-hidden="true"><Send size={16} /></span>
-                  <span>{status.kind === 'sending' ? 'Sendingâ€¦' : 'Send message'}</span>
+                  <span>{status.kind === 'sending' ? 'Sending...' : 'Send message'}</span>
                 </button>
 
                 {status.kind === 'ok' ? <p className="form-status form-status--ok" role="status">{status.message}</p> : null}

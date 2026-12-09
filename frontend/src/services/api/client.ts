@@ -1,4 +1,4 @@
-import { apiCandidates } from '@/utils/base';
+﻿import { apiCandidates } from '@/utils/base';
 
 export class ApiError extends Error {
   status: number;
@@ -34,13 +34,32 @@ function shouldRetry(response: Response, raw: string, body: unknown): boolean {
   return false;
 }
 
+function toQueryRoute(url: string): string | null {
+  try {
+    const base = typeof window !== 'undefined' ? window.location.origin : 'http://localhost';
+    const u = new URL(url, base);
+    const m = u.pathname.match(/^(.*\/api)\/([^\/?#]+)\/([^\/?#]+?)(?:\.php)?\/?$/i);
+    if (!m) return null;
+    u.pathname = m[1] + '/index.php';
+    u.searchParams.set('route', ${m[2]}/);
+    return u.toString();
+  } catch { return null; }
+}
+
 async function request<T>(path: string, init: RequestInit = {}): Promise<T> {
   const clean = '/' + path.replace(/^\//, '');
   const candidates = apiCandidates(clean);
+  const expanded: string[] = [];
+  for (const c of candidates) {
+    expanded.push(c);
+    const q = toQueryRoute(c);
+    if (q) expanded.push(q);
+  }
+  const uniq = Array.from(new Set(expanded));
   let lastError: unknown = null;
 
-  for (let i = 0; i < candidates.length; i++) {
-    const url = candidates[i];
+  for (let i = 0; i < uniq.length; i++) {
+    const url = uniq[i];
     try {
       const response = await fetch(url, {
         credentials: 'include',

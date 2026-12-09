@@ -67,7 +67,7 @@ export default function LoginPage() {
             <h2>One secure workspace for every role.</h2>
             <p>
               Students, lecturers, administrators and management each receive a workspace tailored to
-              their responsibilities â€” with the records and tools they need.
+              their responsibilities - with the records and tools they need.
             </p>
             <ul className="auth__points">
               <li><ShieldCheck size={17} /> Role-based access to your own modules</li>

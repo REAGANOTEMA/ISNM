@@ -29,7 +29,7 @@ export default function GalleryPage() {
 
   return (
     <>
-      <PageHero eyebrow="Gallery" title="Life at ISNM." subtitle="Explore moments from our campus, clinical training, leadership, graduation ceremonies, and student life." image="images/students/WhatsApp Image 2026-01-23 at 7.03.19 AM.jpeg" />
+      <PageHero eyebrow="Gallery" title="Life at ISNM." subtitle="Explore moments from our campus, clinical training, leadership, graduation ceremonies, and student life." image="images/students/cover.jpg" />
       <section className="section">
         <Container>
           <div className="gallery-page__filters" aria-label="Gallery categories">

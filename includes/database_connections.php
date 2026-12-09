@@ -1,4 +1,4 @@
-<?php
+﻿<?php
 // ISNM Unified Database Connection System
 // Connects to two databases: igangaschool_system + igangaschool_website
 
@@ -82,7 +82,7 @@ class DatabaseConnection {
         // .env.production / .env / .env.local, the live process environment,
         // both localhost and 127.0.0.1, and cPanel-prefixed username forms.
         // Keeping one implementation guarantees this legacy class can never
-        // fail with "login failed" while the rest of the app connects fine.
+        // fail while the rest of the app connects fine.
         if (function_exists('isnm_mysqli_connect')) {
             $conn = isnm_mysqli_connect(
                 'Legacy',

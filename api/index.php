@@ -1,4 +1,4 @@
-<?php
+﻿<?php
 /**
  * ISNM Centralized API Router
  * Single entry point for all AJAX requests.
@@ -26,16 +26,24 @@ if ($_SERVER['REQUEST_METHOD'] === 'OPTIONS') {
 
 $auth = EnterpriseAuth::getInstance();
 
-// Parse route: /api/{module}/{action}
-$requestUri = $_SERVER['REQUEST_URI'];
-$basePath = dirname($_SERVER['SCRIPT_NAME']);
-$route = str_replace($basePath, '', parse_url($requestUri, PHP_URL_PATH));
-$route = trim($route, '/');
+// Parse route: /api/{module}/{action} (also supports ?route=module/action and PATH_INFO)
+$requestUri = $_SERVER['REQUEST_URI'] ?? '';
+$basePath = rtrim(str_replace('\\','/', dirname($_SERVER['SCRIPT_NAME'] ?? '')), '/');
+$route = (string)($_GET['route'] ?? $_GET['__route'] ?? '');
+if ($route === '') {
+    $path = (string)parse_url($requestUri, PHP_URL_PATH);
+    $route = str_replace($basePath, '', $path);
+}
+if ($route === '' && !empty($_SERVER['PATH_INFO'])) {
+    $route = (string)$_SERVER['PATH_INFO'];
+}
+$route = trim(str_replace('\\','/', $route), '/');
+if (stripos($route, 'index.php/') === 0) { $route = substr($route, strlen('index.php/')); }
+if (strtolower($route) === 'index.php') { $route = ''; }
 
 $parts = explode('/', $route, 2);
 $module = preg_replace('/[^a-z0-9_-]/i', '', $parts[0] ?? '');
 $action = preg_replace('/[^a-z0-9_]/i', '', $parts[1] ?? 'index');
-
 if (!$module) {
     Response::error('No module specified', 400);
 }

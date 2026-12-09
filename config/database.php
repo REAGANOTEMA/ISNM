@@ -1,4 +1,4 @@
-<?php
+﻿<?php
 /**
  * ISNM database configuration.
  * Production credentials are loaded from .env and should not be committed.
@@ -163,7 +163,7 @@ if (!function_exists('isnm_db_candidate_users')) {
      * (e.g. account "igangaschool" + user "system" => "igangaschool_system").
      * If a site was migrated between hosts the stored username may be missing
      * or have the wrong prefix. We try the obvious variants so a single stale
-     * value can never produce a permanent "login failed".
+     * value should not block a valid connection.
      */
     function isnm_db_candidate_users(string $user, string $db): array {
         $user = trim($user);
@@ -232,9 +232,9 @@ if (!function_exists('isnm_db_candidate_names')) {
 
 // Load order, lowest priority first. Later files override earlier ones, EXCEPT
 // that keys provided by the real process environment are never overwritten.
-//   1. .env.production — tracked defaults (safe fallback if .env is absent)
-//   2. .env            — server/operator-specific values (wins over defaults)
-//   3. .env.local      — local development only (wins over everything on disk)
+//   1. .env.production â€” tracked defaults (safe fallback if .env is absent)
+//   2. .env            â€” server/operator-specific values (wins over defaults)
+//   3. .env.local      â€” local development only (wins over everything on disk)
 // This guarantees the live host can override credentials by editing .env, and a
 // stale committed .env.production can no longer break a correctly configured host.
 if (is_file(__DIR__ . '/../.env.production')) {
@@ -248,7 +248,7 @@ if ($isnmAppEnv !== 'production' && is_file(__DIR__ . '/../.env.local')) {
     isnm_load_env(__DIR__ . '/../.env.local', true);
 }
 
-// ── Auto-detect session cookie path from actual deployment location ──
+// â”€â”€ Auto-detect session cookie path from actual deployment location â”€â”€
 if (!defined('APP_BASE_PATH')) {
     $scriptName = $_SERVER['SCRIPT_NAME'] ?? '/';
     $scriptDir  = dirname($scriptName);
@@ -279,7 +279,7 @@ if (!defined('DB_CHARSET')) {
     define('DB_CHARSET', isnm_env('DB_CHARSET', 'utf8mb4'));
 }
 
-// ── System database (igangaschool_system) ──
+// â”€â”€ System database (igangaschool_system) â”€â”€
 if (!defined('SYSTEM_DB_HOST')) {
     define('SYSTEM_DB_HOST', isnm_env('SYSTEM_DB_HOST', DB_HOST));
 }
@@ -299,7 +299,7 @@ if (!defined('SYSTEM_DB_CHARSET')) {
     define('SYSTEM_DB_CHARSET', isnm_env('SYSTEM_DB_CHARSET', DB_CHARSET));
 }
 
-// ── Website database (igangaschool_website) ──
+// â”€â”€ Website database (igangaschool_website) â”€â”€
 if (!defined('WEBSITE_DB_HOST')) {
     define('WEBSITE_DB_HOST', isnm_env('WEBSITE_DB_HOST', DB_HOST));
 }
@@ -319,7 +319,7 @@ if (!defined('WEBSITE_DB_CHARSET')) {
     define('WEBSITE_DB_CHARSET', isnm_env('WEBSITE_DB_CHARSET', DB_CHARSET));
 }
 
-// ── Backward-compatibility aliases ──
+// â”€â”€ Backward-compatibility aliases â”€â”€
 // All legacy "department" databases now live inside igangaschool_system.
 if (!defined('STUDENTS_DB_HOST')) define('STUDENTS_DB_HOST', SYSTEM_DB_HOST);
 if (!defined('STUDENTS_DB_PORT')) define('STUDENTS_DB_PORT', SYSTEM_DB_PORT);
@@ -356,7 +356,7 @@ if (!defined('VAPID_PUBLIC_KEY')) {
 
 if (!function_exists('isnm_mysqli_connect')) {
     function isnm_mysqli_connect(string $label, string $host, string $user, string $pass, string $db, int $port, string $charset) {
-        // Connection cache — singleton per database
+        // Connection cache â€” singleton per database
         static $connections = [];
         $cacheKey = $db;
         if (isset($connections[$cacheKey]) && $connections[$cacheKey] instanceof mysqli) {
@@ -521,7 +521,7 @@ if (!function_exists('getWebsiteConnection')) {
     }
 }
 
-// —— Backward-compatibility connection functions for legacy callers ——
+// â€”â€” Backward-compatibility connection functions for legacy callers â€”â€”
 if (!function_exists('getStudentsConnection')) {
     function getStudentsConnection() {
         return getSystemConnection();
