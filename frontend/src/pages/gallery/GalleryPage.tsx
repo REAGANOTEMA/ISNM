@@ -95,7 +95,7 @@ export default function GalleryPage() {
       {active && (
         <div className="gallery-lightbox" role="dialog" aria-modal="true" aria-label={active.alt} onClick={() => setActiveIndex(null)}>
           <div className="gallery-lightbox__panel" onClick={(e) => e.stopPropagation()}>
-            <button type="button" className="gallery-lightbox__close" onClick={() => setActiveIndex(null)} aria-label="Close image">?</button>
+            <button type="button" className="gallery-lightbox__close" onClick={() => setActiveIndex(null)} aria-label="Close image" title="Close (Esc)">?</button>
             <button type="button" className="gallery-lightbox__nav gallery-lightbox__nav--prev" onClick={() => setActiveIndex((i) => (i === null ? 0 : (i - 1 + items.length) % items.length))} aria-label="Previous image">?</button>
             <figure className="gallery-lightbox__figure">
               <SmartImage src={media(active.src)} alt={active.alt} className="gallery-lightbox__image" />

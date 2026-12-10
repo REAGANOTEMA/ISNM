@@ -1475,3 +1475,19 @@ img, video { max-width: 100%; height: auto; }
   .container { padding-inline: 16px; }
   .section { padding-block: 56px; }
 }
+
+/* Gallery lightbox polish */
+.gallery-lightbox__panel { position: relative; }
+.gallery-lightbox__close { position:absolute; top:-10px; right:-10px; z-index:5; width:46px; height:46px; font-size:1.6rem; background: rgba(10,24,60,.72); border:1px solid rgba(255,255,255,.2); box-shadow:0 10px 24px rgba(0,0,0,.28); }
+.gallery-lightbox__nav { width:48px; height:48px; font-size:1.8rem; background: rgba(10,24,60,.55); border:1px solid rgba(255,255,255,.16); }
+.gallery-lightbox__figure { overflow:hidden; }
+.gallery-lightbox__image { background: radial-gradient(circle at center, #13224a, #050a1a); }
+@media (max-width: 800px) {
+  .gallery-lightbox { padding: 14px; }
+  .gallery-lightbox__panel { display:block; }
+  .gallery-lightbox__nav { display:inline-flex !important; position:absolute; top:50%; transform:translateY(-50%); z-index:4; }
+  .gallery-lightbox__nav--prev { left:10px; }
+  .gallery-lightbox__nav--next { right:10px; }
+  .gallery-lightbox__close { top:10px; right:10px; }
+  .gallery-lightbox__image { max-height: 72vh; }
+}

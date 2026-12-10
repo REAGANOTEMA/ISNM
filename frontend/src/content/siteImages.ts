@@ -2,7 +2,12 @@ export type SiteImage = { src: string; alt: string; category: 'campus'|'students
 
 export const GALLERY_CATEGORIES = ['all','campus','students','graduation','leadership','facilities'] as const;
 export type GalleryCategory = typeof GALLERY_CATEGORIES[number];
-export const isGalleryPhoto = (img: SiteImage) => ['campus','students','graduation','leadership','facilities'].includes(img.category);
+export const isGalleryPhoto = (img: SiteImage) => {
+  if (!['campus','students','graduation','leadership','facilities'].includes(img.category)) return false;
+  const hay = `${img.src} ${img.alt}`.toLowerCase();
+  const blocked = ['logo', 'reagansoft', 'mtn', 'airtel', 'stanbic', 'centenary', 'equity', 'mastercard', 'uba', 'bank', 'ura', 'pearl', 'watermark', 'icon', 'avatar', 'username', 'lock', 'shape', 'accent', 'default-avatar'];
+  return !blocked.some((k) => hay.includes(k));
+};
 
 const I = (file: string, alt: string, category: SiteImage['category'], flags: Partial<SiteImage> = {}): SiteImage => ({ src: `images/${file}`, alt, category, ...flags });
 

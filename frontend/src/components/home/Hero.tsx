@@ -3,25 +3,27 @@ import { ArrowRight, GraduationCap, UserRound } from 'lucide-react';
 import { Container } from '@/components/common/Container';
 import { Button } from '@/components/common/Button';
 import { media } from '@/utils/media';
-import { SITE_IMAGES } from '@/content/siteImages';
+import { SITE_IMAGES, isGalleryPhoto } from '@/content/siteImages';
 
-const HERO_IMAGES = [
+const preferred = [
   'diploma-graduates-on-gown-use-it-for-hero.jpg',
   'certificate-students-good-for-hero-andsome-pages-as-well.jpg',
   'graduates-hero2.jpg',
-  'graduates-hero3.jpg',
-  'graduates-hero4.jpg',
-  'graduation-celebrations.jpg',
   'general-overview.jpeg',
-  'carousel1.jpg',
-  'carousel2.jpg',
-  'carousel3.jpg',
-  'school.JPG',
   'students-in-class.jpg',
-].map((name) => {
-  const found = SITE_IMAGES.find((i) => i.src.endsWith('/' + name));
-  return { src: media(`images/${name}`), alt: found?.alt || name.replace(/[-_]/g, ' ') };
-});
+  'skills-lab-nurses.jpeg',
+  'graduation-celebrations.jpg',
+  'school.JPG',
+];
+const HERO_IMAGES = (() => {
+  const pool = SITE_IMAGES.filter((i) => isGalleryPhoto(i) && ['campus','students','graduation','facilities','leadership'].includes(i.category));
+  const picked = preferred
+    .map((name) => pool.find((i) => i.src.endsWith('/' + name)))
+    .filter((v): v is (typeof pool)[number] => Boolean(v));
+  const extras = pool.filter((i) => i.cinematic && !picked.includes(i));
+  const list = [...picked, ...extras].slice(0, 8);
+  return list.map((img) => ({ src: media(img.src), alt: img.alt }));
+})();
 
 export function Hero() {
   const [index, setIndex] = useState(0);
