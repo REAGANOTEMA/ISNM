@@ -9,6 +9,7 @@ import './styles/global.css';
 import './styles/home.css';
 import './styles/pages.css';
 import './styles/dashboard.css';
+import './styles/theme.css';
 
 const queryClient = new QueryClient({
   defaultOptions: {

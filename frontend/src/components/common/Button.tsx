@@ -1,7 +1,17 @@
 import type { ReactNode } from 'react';
 import { Link } from 'react-router-dom';
 
-type ButtonVariant = 'gold' | 'navy' | 'glass' | 'outline' | 'ghost';
+type ButtonVariant =
+  | 'gold'
+  | 'navy'
+  | 'glass'
+  | 'outline'
+  | 'ghost'
+  | 'candy'
+  | 'chocolate'
+  | 'medical'
+  | 'green'
+  | 'pearl';
 type ButtonSize = 'sm' | 'md' | 'lg';
 
 interface ButtonProps {
@@ -15,6 +25,9 @@ interface ButtonProps {
   external?: boolean;
   ariaLabel?: string;
   onClick?: () => void;
+  type?: 'button' | 'submit' | 'reset';
+  disabled?: boolean;
+  loading?: boolean;
 }
 
 export function Button({
@@ -28,11 +41,29 @@ export function Button({
   external = false,
   ariaLabel,
   onClick,
+  type = 'button',
+  disabled = false,
+  loading = false,
 }: ButtonProps) {
-  const classes = `btn btn--${variant} btn--${size}${className ? ` ${className}` : ''}`;
+  const classes = [
+    'btn',
+    `btn--${variant}`,
+    `btn--${size}`,
+    loading ? 'is-loading' : '',
+    disabled ? 'is-disabled' : '',
+    className,
+  ]
+    .filter(Boolean)
+    .join(' ');
+
   const content = (
     <>
-      {icon ? <span className="btn__icon" aria-hidden="true">{icon}</span> : null}
+      {loading ? <span className="btn__spinner" aria-hidden="true" /> : null}
+      {!loading && icon ? (
+        <span className="btn__icon" aria-hidden="true">
+          {icon}
+        </span>
+      ) : null}
       <span>{children}</span>
     </>
   );
@@ -45,15 +76,29 @@ export function Button({
     );
   }
 
+  if (href) {
+    return (
+      <a
+        href={href}
+        className={classes}
+        aria-label={ariaLabel}
+        onClick={onClick}
+        {...(external ? { target: '_blank', rel: 'noopener noreferrer' } : {})}
+      >
+        {content}
+      </a>
+    );
+  }
+
   return (
-    <a
-      href={href ?? '#'}
+    <button
+      type={type}
       className={classes}
       aria-label={ariaLabel}
       onClick={onClick}
-      {...(external ? { target: '_blank', rel: 'noopener noreferrer' } : {})}
+      disabled={disabled || loading}
     >
       {content}
-    </a>
+    </button>
   );
 }

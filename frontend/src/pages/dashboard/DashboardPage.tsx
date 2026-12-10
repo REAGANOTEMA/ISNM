@@ -1,6 +1,18 @@
 import { Link } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
-import { AlertCircle, ArrowRight, Bell, CalendarClock, RefreshCw } from 'lucide-react';
+import {
+  AlertCircle,
+  ArrowRight,
+  ArrowUpRight,
+  Bell,
+  Building2,
+  CalendarClock,
+  Command,
+  Mail,
+  RefreshCw,
+  ShieldCheck,
+  Sparkles,
+} from 'lucide-react';
 import { dashboardApi } from '@/services/api/dashboard';
 import { useAuth } from '@/context/AuthContext';
 import { groupIcon, statIcon } from '@/components/dashboard/icons';
@@ -69,6 +81,12 @@ function ModulesGrid({ groups }: { groups: DashboardGroup[] }) {
 
 function OverviewBody({ data }: { data: DashboardOverview }) {
   const maxValue = Math.max(1, ...data.chart.values);
+  const totalModules = data.groups.reduce((sum, group) => sum + group.children.length, 0);
+  const quickLinks = data.groups
+    .flatMap((group) =>
+      group.children.map((child) => ({ ...child, group: group.title, icon: group.icon })),
+    )
+    .slice(0, 6);
 
   return (
     <div className="dash-overview">
@@ -81,9 +99,17 @@ function OverviewBody({ data }: { data: DashboardOverview }) {
           <p className="dash-hero__sub">
             Welcome to your ISNM management workspace. Everything you have access to is organised by module below.
           </p>
+          <div className="dash-meta-row">
+            {data.user.email ? (
+              <span><Mail size={14} /> {data.user.email}</span>
+            ) : null}
+            {data.user.department ? (
+              <span><Building2 size={14} /> {data.user.department}</span>
+            ) : null}
+          </div>
         </div>
         <div className="dash-hero__badge">
-          <span>{data.groups.reduce((sum, g) => sum + g.children.length, 0)}</span>
+          <span>{totalModules}</span>
           <small>modules available</small>
         </div>
       </section>
@@ -106,6 +132,48 @@ function OverviewBody({ data }: { data: DashboardOverview }) {
           })}
         </div>
       )}
+
+      <section className="dash-command">
+        <div className="dash-command__card">
+          <h2 className="dash-command__title"><Command size={17} /> Quick actions</h2>
+          <p className="dash-command__sub">
+            Your role gives you direct access to these tools. Tap a module to open it.
+          </p>
+          {quickLinks.length === 0 ? (
+            <p className="dash-empty">No modules have been assigned to your role yet.</p>
+          ) : (
+            <div className="dash-quick-actions">
+              {quickLinks.map((child, index) => {
+                const QuickIcon = groupIcon(child.icon);
+                return (
+                  <Link
+                    key={`${child.group}-${child.key}-${child.title}`}
+                    to={`/dashboard/modules/${child.key}`}
+                    state={{ module: child, group: child.group }}
+                    className={`dash-quick${index === 0 ? ' dash-quick--accent' : ''}`}
+                  >
+                    <QuickIcon size={16} />
+                    <span>{child.title}</span>
+                    <ArrowUpRight size={14} style={{ marginLeft: 'auto' }} />
+                  </Link>
+                );
+              })}
+            </div>
+          )}
+        </div>
+        <div className="dash-command__card">
+          <h2 className="dash-command__title"><ShieldCheck size={17} /> Your access</h2>
+          <p className="dash-command__sub">
+            Signed in with a verified campus account. Access is scoped to your role.
+          </p>
+          <span className="dash-rolechip"><Sparkles size={12} /> {data.roleTitle || data.user.role}</span>
+          <div className="dash-meta-row">
+            <span><Command size={14} /> {totalModules} modules</span>
+            <span><ArrowRight size={14} /> {data.groups.length} groups</span>
+            {data.isStudent ? <span>Student portal</span> : <span>Staff workspace</span>}
+          </div>
+        </div>
+      </section>
 
       <div className="dash-panels">
         <section className="dash-panel dash-panel--chart">

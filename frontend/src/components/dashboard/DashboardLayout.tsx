@@ -30,9 +30,11 @@ function initials(name: string): string {
 function GroupNav({
   groups,
   onNavigate,
+  forceOpen = false,
 }: {
   groups: DashboardGroup[];
   onNavigate?: () => void;
+  forceOpen?: boolean;
 }) {
   const location = useLocation();
   const [open, setOpen] = useState<Set<string>>(() => new Set(groups.slice(0, 1).map((g) => g.title)));
@@ -50,7 +52,7 @@ function GroupNav({
     <nav className="dash-nav" aria-label="Dashboard modules">
       {groups.map((group) => {
         const Icon = groupIcon(group.icon);
-        const isOpen = open.has(group.title);
+        const isOpen = forceOpen || open.has(group.title);
         return (
           <div className="dash-nav__group" key={group.title}>
             <button
@@ -94,6 +96,7 @@ export function DashboardLayout() {
   const navigate = useNavigate();
   const [mobileOpen, setMobileOpen] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
+  const [query, setQuery] = useState('');
 
   const { data } = useQuery({
     queryKey: ['dashboard-modules'],
@@ -102,6 +105,30 @@ export function DashboardLayout() {
   });
 
   const groups = useMemo(() => data?.groups ?? [], [data]);
+
+  const trimmedQuery = query.trim().toLowerCase();
+
+  const filteredGroups = useMemo(() => {
+    if (!trimmedQuery) return groups;
+    return groups
+      .map((group) => ({
+        ...group,
+        children: group.children.filter(
+          (child) =>
+            child.title.toLowerCase().includes(trimmedQuery) ||
+            group.title.toLowerCase().includes(trimmedQuery),
+        ),
+      }))
+      .filter((group) => group.children.length > 0);
+  }, [groups, trimmedQuery]);
+
+  const searchMatches = useMemo(() => {
+    if (!trimmedQuery) return [];
+    return groups
+      .flatMap((group) => group.children.map((child) => ({ ...child, group: group.title })))
+      .filter((child) => child.title.toLowerCase().includes(trimmedQuery))
+      .slice(0, 6);
+  }, [groups, trimmedQuery]);
 
   useEffect(() => {
     document.body.style.overflow = mobileOpen ? 'hidden' : '';
@@ -147,8 +174,10 @@ export function DashboardLayout() {
           </Link>
           {groups.length === 0 ? (
             <p className="dash-nav__loading">Loading modules...</p>
+          ) : filteredGroups.length === 0 ? (
+            <p className="dash-nav__empty">No modules match “{query.trim()}”.</p>
           ) : (
-            <GroupNav groups={groups} onNavigate={close} />
+            <GroupNav groups={filteredGroups} onNavigate={close} forceOpen={Boolean(trimmedQuery)} />
           )}
         </div>
 
@@ -174,7 +203,42 @@ export function DashboardLayout() {
 
           <div className="dash-search">
             <Search size={16} />
-            <input type="search" placeholder="Search modules..." aria-label="Search modules" />
+            <input
+              type="search"
+              placeholder="Search modules..."
+              aria-label="Search modules"
+              value={query}
+              onChange={(event) => setQuery(event.target.value)}
+            />
+            {query ? (
+              <button
+                type="button"
+                className="dash-search__clear"
+                aria-label="Clear search"
+                onClick={() => setQuery('')}
+              >
+                <X size={14} />
+              </button>
+            ) : null}
+            {trimmedQuery && searchMatches.length > 0 ? (
+              <ul className="dash-search__results">
+                {searchMatches.map((child) => (
+                  <li key={`${child.group}-${child.key}`}>
+                    <Link
+                      to={`/dashboard/modules/${child.key}`}
+                      state={{ module: child, group: child.group }}
+                      onClick={() => {
+                        setQuery('');
+                        close();
+                      }}
+                    >
+                      <span>{child.title}</span>
+                      <small>{child.group}</small>
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            ) : null}
           </div>
 
           <div className="dash-topbar__actions">
