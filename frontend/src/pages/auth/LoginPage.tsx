@@ -3,7 +3,7 @@ import { Link, useLocation, useNavigate, useSearchParams } from 'react-router-do
 import { AlertCircle, ArrowRight, Eye, EyeOff, Lock, Mail, ShieldCheck } from 'lucide-react';
 import { useAuth } from '@/context/AuthContext';
 import { ApiError } from '@/services/api/client';
-import { asset, media } from '@/utils/media';
+import { media } from '@/utils/media';
 
 type PortalType = 'staff' | 'student';
 
@@ -52,7 +52,7 @@ export default function LoginPage() {
   return (
     <div className="auth">
       <div className="auth__visual">
-        <img className="auth__bg" src={asset('hero-2.jpg')} alt="" aria-hidden="true"  onError={(e)=>{(e.currentTarget as HTMLImageElement).style.display="none";}} />
+        <img className="auth__bg" src={media('images/diploma-graduates-on-gown-use-it-for-hero.jpg')} alt="" aria-hidden="true"  onError={(e)=>{(e.currentTarget as HTMLImageElement).style.display="none";}} />
         <div className="auth__overlay" />
         <div className="auth__visual-content">
           <Link to="/" className="auth__brand">
@@ -174,3 +174,5 @@ export default function LoginPage() {
     </div>
   );
 }
+
+

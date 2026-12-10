@@ -41,9 +41,11 @@ function toQueryRoute(url: string): string | null {
     const m = u.pathname.match(/^(.*\/api)\/([^\/?#]+)\/([^\/?#]+?)(?:\.php)?\/?$/i);
     if (!m) return null;
     u.pathname = m[1] + '/index.php';
-    u.searchParams.set('route', ${m[2]}/);
+    u.searchParams.set('route', `${m[2]}/${m[3]}`);
     return u.toString();
-  } catch { return null; }
+  } catch {
+    return null;
+  }
 }
 
 async function request<T>(path: string, init: RequestInit = {}): Promise<T> {
@@ -72,14 +74,14 @@ async function request<T>(path: string, init: RequestInit = {}): Promise<T> {
       const { body, raw } = await readEnvelope<T>(response);
       const ok = response.ok && !!body && body.success !== false;
       if (ok) return (body!.data ?? (body as unknown)) as T;
-      if (i < candidates.length - 1 && shouldRetry(response, raw, body)) continue;
+      if (i < uniq.length - 1 && shouldRetry(response, raw, body)) continue;
       if (body?.message) throw new ApiError(body.message, response.status);
       if (!response.ok) throw new ApiError('Request failed (' + response.status + ')', response.status);
       throw new ApiError('The server returned an unexpected response.', response.status);
     } catch (err) {
       lastError = err;
       if (err instanceof ApiError && err.status && err.status !== 404) throw err;
-      if (i === candidates.length - 1) break;
+      if (i === uniq.length - 1) break;
     }
   }
 
@@ -104,3 +106,4 @@ export async function apiPost<T>(
     headers: isForm ? undefined : { 'Content-Type': 'application/json' },
   });
 }
+

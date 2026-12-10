@@ -1,4 +1,4 @@
-export function formatDate(value: string | null | undefined, opts?: Intl.DateTimeFormatOptions): string {
+﻿export function formatDate(value: string | null | undefined, opts?: Intl.DateTimeFormatOptions): string {
   if (!value) return '';
   const date = new Date(value.replace(' ', 'T'));
   if (Number.isNaN(date.getTime())) return value;
@@ -16,5 +16,6 @@ export function initials(name: string): string {
 
 export function truncate(text: string, max = 160): string {
   const clean = text.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim();
-  return clean.length > max ? `${clean.slice(0, max).trimEnd()}…` : clean;
+  return clean.length > max ? `${clean.slice(0, max).trimEnd()}â€¦` : clean;
 }
+
