@@ -1,4 +1,5 @@
-﻿import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
+import { useSearchParams } from 'react-router-dom';
 import { PageHero } from '@/components/pages/PageHero';
 import { Container } from '@/components/common/Container';
 import { SmartImage } from '@/components/common/SmartImage';
@@ -8,13 +9,36 @@ import { media } from '@/utils/media';
 const CATS = ['all','campus','students','graduation','leadership','facilities','documents','branding'] as const;
 type Cat = typeof CATS[number];
 
+function normalizeSrc(src: string) {
+  return src.replace(/\\/g, '/').toLowerCase();
+}
+
 export default function GalleryPage() {
-  const [cat, setCat] = useState<Cat>('all');
+  const [params, setParams] = useSearchParams();
+  const initial = (params.get('category') || 'all').toLowerCase();
+  const [cat, setCat] = useState<Cat>(CATS.includes(initial as Cat) ? (initial as Cat) : 'all');
   const [activeIndex, setActiveIndex] = useState<number | null>(null);
-  const items = useMemo(() => cat === 'all' ? SITE_IMAGES : SITE_IMAGES.filter(i => i.category === cat), [cat]);
+
+  const unique = useMemo(() => {
+    const seen = new Set<string>();
+    return SITE_IMAGES.filter((img) => {
+      const key = normalizeSrc(img.src);
+      if (seen.has(key)) return false;
+      seen.add(key);
+      return true;
+    });
+  }, []);
+
+  const items = useMemo(() => (cat === 'all' ? unique : unique.filter((i) => i.category === cat)), [cat, unique]);
   const active = activeIndex === null ? null : items[activeIndex];
 
   useEffect(() => { setActiveIndex(null); }, [cat]);
+  useEffect(() => {
+    const next = new URLSearchParams(params);
+    if (cat === 'all') next.delete('category'); else next.set('category', cat);
+    setParams(next, { replace: true });
+  }, [cat]); // eslint-disable-line react-hooks/exhaustive-deps
+
   useEffect(() => {
     if (activeIndex === null) return;
     const onKey = (e: KeyboardEvent) => {
@@ -29,13 +53,28 @@ export default function GalleryPage() {
 
   return (
     <>
-      <PageHero eyebrow="Gallery" title="Life at ISNM." subtitle="Explore moments from our campus, clinical training, leadership, graduation ceremonies, and student life." image="images/general-overview.jpeg" />
-      <section className="section">
+      <PageHero
+        eyebrow="Gallery"
+        title="Life at ISNM."
+        subtitle="Explore authentic moments from our campus, clinical training, leadership, graduation ceremonies, and student life."
+        image="images/general-overview.jpeg"
+        crumbs={[{ label: 'Home', to: '/' }, { label: 'Gallery' }]}
+      />
+      <section className="section section--cream gallery-page">
         <Container>
-          <div className="gallery-page__filters" aria-label="Gallery categories">
-            {CATS.map(c => <button key={c} type="button" className={`gallery-preview__filter${cat===c?' is-active':''}`} onClick={() => setCat(c)}>{c}</button>)}
+          <div className="gallery-page__intro">
+            <p className="eyebrow">Campus Moments</p>
+            <h2 className="gallery-page__title">A visual story of care, discipline, and excellence</h2>
+            <p className="gallery-page__lead">Every image reflects real ISNM learning, service, and community. Select a category to explore.</p>
           </div>
-          <p className="gallery-page__count">{items.length} photo{items.length===1?'':'s'}</p>
+          <div className="gallery-page__filters" aria-label="Gallery categories">
+            {CATS.map((c) => (
+              <button key={c} type="button" className={`gallery-preview__filter${cat===c?' is-active':''}`} onClick={() => setCat(c)}>
+                {c}
+              </button>
+            ))}
+          </div>
+          <p className="gallery-page__count">{items.length} photo{items.length===1?'':'s'}{cat !== 'all' ? ` in ${cat}` : ''}</p>
           <div className="gallery-page__grid">
             {items.map((img, idx) => (
               <button key={img.src} type="button" className="gallery-page__item gallery-page__item--button" onClick={() => setActiveIndex(idx)} aria-label={`Open image: ${img.alt}`}>
@@ -54,7 +93,7 @@ export default function GalleryPage() {
             <button type="button" className="gallery-lightbox__nav gallery-lightbox__nav--prev" onClick={() => setActiveIndex((i) => (i === null ? 0 : (i - 1 + items.length) % items.length))} aria-label="Previous image">?</button>
             <figure className="gallery-lightbox__figure">
               <SmartImage src={media(active.src)} alt={active.alt} className="gallery-lightbox__image" />
-              <figcaption className="gallery-lightbox__caption"><span>{active.category}</span><strong>{active.alt}</strong></figcaption>
+              <figcaption className="gallery-lightbox__caption"><span>{active.category}</span><strong>{active.alt}</strong><em>{activeIndex !== null ? `${activeIndex + 1} / ${items.length}` : ''}</em></figcaption>
             </figure>
             <button type="button" className="gallery-lightbox__nav gallery-lightbox__nav--next" onClick={() => setActiveIndex((i) => (i === null ? 0 : (i + 1) % items.length))} aria-label="Next image">?</button>
           </div>

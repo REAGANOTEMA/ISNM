@@ -1,4 +1,15 @@
 :root {
+  /* Premium palette extension */
+  --cream: #FBF3E3;
+  --cream-warm: #F5E6C8;
+  --cream-deep: #EED9AE;
+  --chocolate: #5A3725;
+  --chocolate-700: #3E2418;
+  --chocolate-soft: rgba(90,55,37,0.08);
+  --nurse-blue: #1E4F91;
+  --nurse-blue-700: #163D73;
+  --nurse-blue-soft: #EAF2FB;
+  --nurse-blue-mist: rgba(30,79,145,0.10);
   /* Brand — preserved from css/isnm-design-system.css */
   --navy-950: #060b26;
   --navy-900: #0a1030;

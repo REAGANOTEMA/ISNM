@@ -1,63 +1,52 @@
-﻿import { useMemo, useState } from 'react';
+import { ArrowRight, Camera, GraduationCap, HeartPulse, Stethoscope, Users, Building2 } from 'lucide-react';
 import { Container } from '@/components/common/Container';
 import { Reveal } from '@/components/common/Reveal';
 import { SectionHeading } from '@/components/common/SectionHeading';
 import { Button } from '@/components/common/Button';
-import { SITE_IMAGES } from '@/content/siteImages';
-import { SmartImage } from '@/components/common/SmartImage';
-import { media } from '@/utils/media';
+import { Link } from 'react-router-dom';
 
-const CATS = ['all','campus','students','graduation','leadership','facilities','documents'] as const;
-type Cat = typeof CATS[number];
+const CATS = [
+  { key: 'all', label: 'All Moments', icon: Camera, note: 'Campus, training, leadership and ceremonies' },
+  { key: 'campus', label: 'Campus', icon: Building2, note: 'Our learning environment and facilities' },
+  { key: 'students', label: 'Students', icon: Users, note: 'Classroom learning and student life' },
+  { key: 'graduation', label: 'Graduation', icon: GraduationCap, note: 'Milestones and celebrations' },
+  { key: 'leadership', label: 'Leadership', icon: Stethoscope, note: 'Governance and institutional direction' },
+  { key: 'facilities', label: 'Facilities', icon: HeartPulse, note: 'Skills labs and clinical training spaces' },
+] as const;
 
 export function GalleryPreviewSection() {
-  const [active, setActive] = useState<Cat>('all');
-  const items = useMemo(() => {
-    const preferred = [
-      'diploma-graduates-on-gown-use-it-for-hero.jpg',
-      'certificate-students-good-for-hero-andsome-pages-as-well.jpg',
-      'general-overview.jpeg',
-      'guets-official.jpg',
-      'students-in-class.jpg',
-      'nursing-skills-practice.jpeg',
-      'staffs-meeting4.jpg',
-      'graduation-celebrations.jpg',
-    ];
-    const pool = SITE_IMAGES.filter((i) => ['campus','students','graduation','leadership','facilities'].includes(i.category));
-    const source = active === 'all' ? pool : pool.filter((i) => i.category === active);
-    const ranked = [...source].sort((a,b)=>{
-      const ai = preferred.findIndex((n)=>a.src.endsWith('/'+n));
-      const bi = preferred.findIndex((n)=>b.src.endsWith('/'+n));
-      return (ai === -1 ? 999 : ai) - (bi === -1 ? 999 : bi);
-    });
-    return ranked.slice(0, 8);
-  }, [active]);
-
   return (
     <section className="section gallery-preview" id="gallery">
       <Container>
         <Reveal>
-          <SectionHeading eyebrow="Campus Moments" title="Life at ISNM" subtitle="A focused glimpse of campus life, training, and leadership. Explore the full gallery for more." align="center" />
+          <SectionHeading
+            eyebrow="Campus Moments"
+            title="Life at ISNM"
+            subtitle="Experience the spirit of Iganga School of Nursing & Midwifery. Explore our full gallery for campus life, clinical training, leadership, and graduation moments."
+            align="center"
+          />
         </Reveal>
-        <div className="gallery-preview__filters" aria-label="Gallery filters">
-          {CATS.filter((c) => c !== 'documents').map((c) => (
-            <button key={c} type="button" className={`gallery-preview__filter${active===c?' is-active':''}`} onClick={() => setActive(c)}>{c}</button>
-          ))}
+
+        <div className="gallery-preview__category-grid">
+          {CATS.map((c, idx) => {
+            const Icon = c.icon;
+            return (
+              <Reveal key={c.key} delay={idx * 50}>
+                <Link className="gallery-preview__category-card" to={`/gallery?category=${c.key}`} aria-label={`Open ${c.label} gallery`}>
+                  <span className="gallery-preview__category-icon"><Icon size={22} /></span>
+                  <span className="gallery-preview__category-label">{c.label}</span>
+                  <span className="gallery-preview__category-note">{c.note}</span>
+                  <span className="gallery-preview__category-link">View gallery <ArrowRight size={14} /></span>
+                </Link>
+              </Reveal>
+            );
+          })}
         </div>
-        <div className="gallery-preview__grid">
-          {items.map((img, idx) => (
-            <Reveal key={img.src} delay={idx * 40} className={`gallery-preview__item ${idx === 0 ? 'is-wide' : ''}`}>
-              <figure className="gallery-preview__card">
-                <SmartImage src={media(img.src)} alt={img.alt} />
-                <figcaption><span>{img.category}</span><strong>{img.alt}</strong></figcaption>
-              </figure>
-            </Reveal>
-          ))}
-        </div>
-        <div className="gallery-preview__cta" style={{ display: 'flex', gap: 12, justifyContent: 'center', flexWrap: 'wrap' }}>
-          <Button to="/gallery" variant="outline">View Full Gallery</Button>
-          <Button to="/about" variant="ghost">About ISNM</Button>
-          <Button to="/contact" variant="ghost">Contact Us</Button>
+
+        <div className="gallery-preview__cta" style={{ display: 'flex', gap: 12, justifyContent: 'center', flexWrap: 'wrap', marginTop: 28 }}>
+          <Button to="/gallery" variant="gold" icon={<ArrowRight size={16} />}>Open Full Gallery</Button>
+          <Button to="/about" variant="outline">About ISNM</Button>
+          <Button to="/contact" variant="outline">Contact Us</Button>
         </div>
       </Container>
     </section>
