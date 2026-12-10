@@ -18,7 +18,7 @@ const MILESTONES = [
   {
     year: '2012',
     title: 'First Major Expansion',
-    text: 'Enrolment grew to over 60 students. New classrooms were constructed and the first batch of midwifery students graduated with outstanding results, establishing ISNM's reputation for academic excellence.',
+    text: "Enrolment grew to over 60 students. New classrooms were constructed and the first batch of midwifery students graduated with outstanding results, establishing ISNM's reputation for academic excellence.",
   },
   {
     year: '2015',
@@ -28,12 +28,12 @@ const MILESTONES = [
   {
     year: '2018',
     title: 'Academic Excellence',
-    text: 'Achieved a 100% pass rate in midwifery and over 85% in nursing state final examinations. The school’s reputation attracted students from across the Eastern region and beyond.',
+    text: "Enrolment surpassed 200 students. Construction of a multi-purpose hall, additional classrooms and a girls' hostel began. The school also acquired 12 acres of land for future expansion.",
   },
   {
     year: '2020',
     title: 'Infrastructure Growth',
-    text: 'Enrolment surpassed 200 students. Construction of a multi-purpose hall, additional classrooms and a girls’ hostel began. The school also acquired 12 acres of land for future expansion.',
+    text: "Enrolment surpassed 200 students. Construction of a multi-purpose hall, additional classrooms and a girls' hostel began. The school also acquired 12 acres of land for future expansion.",
   },
   {
     year: '2023',
@@ -49,10 +49,10 @@ const MILESTONES = [
 
 const ACHIEVEMENTS = [
   { icon: Award, title: 'Academic Excellence', text: '100% pass rate in midwifery and over 85% in nursing in all state final examinations.' },
-  { icon: Building2, title: 'Infrastructure Development', text: 'Multi-purpose hall, computer lab, six classrooms, girls’ hostel and modern facilities.' },
+  { icon: Building2, title: 'Infrastructure Development', text: "Multi-purpose hall, computer lab, six classrooms, girls' hostel and modern facilities." },
   { icon: Bus, title: 'Transportation', text: 'Coaster buses for student transportation to clinical sites and school functions.' },
   { icon: Handshake, title: 'Clinical Partnerships', text: 'Partnerships with 7 major hospitals including Iganga, Mbale Regional and Tororo hospitals.' },
-  { icon: GraduationCap, title: 'Faculty Development', text: 'Sponsored staff for Medical Education at Health Tutors’ College, Mulago.' },
+  { icon: GraduationCap, title: 'Faculty Development', text: "Sponsored staff for Medical Education at Health Tutors' College, Mulago." },
   { icon: Landmark, title: 'Land Acquisition', text: 'Acquired over 12 acres of registered/leased land for future development.' },
 ];
 
@@ -166,16 +166,23 @@ export default function HistoryPage() {
 
           <div style={{ marginTop: 40 }}>
             <SectionHeading eyebrow="Leadership through the years" title="Continuity of vision" />
-            <div className="feature-grid" style={{ gridTemplateColumns: 'repeat(auto-fit, minmax(260px, 1fr))' }}>
+            <div className="leader-grid leader-grid--premium">
               {[
                 { name: 'Mr. Baliddawa David Byawaka', role: 'Founder & Executive Director / Chairman', image: media('images/mr.david-baliddawa-founder-and-executive-director.JPG') },
                 { name: 'Sr. Edith Mwebaza', role: 'Current Principal', image: media('images/current-school-principal-sister-edith-mwebaza.JPG') },
                 { name: 'Leadership Transition', role: 'New and former principal - continuity of service', image: media('images/new-and-old-principal-shaking-hands.JPG') },
               ].map((p, i) => (
                 <Reveal key={p.name} delay={i * 80}>
-                  <article className="leader-card">
-                    <div className="leader-card__media"><SmartImage src={p.image} alt={p.name} /></div>
-                    <div className="leader-card__body"><h3>{p.name}</h3><p>{p.role}</p></div>
+                  <article className="leader-card leader-card--premium">
+                    <div className="leader-card__media">
+                      <SmartImage src={p.image} alt={p.name} />
+                      <span className="leader-card__overlay" aria-hidden="true" />
+                    </div>
+                    <div className="leader-card__body">
+                      <p className="leader-card__role">Leadership</p>
+                      <h3 className="leader-card__name">{p.name}</h3>
+                      <p className="leader-card__meta">{p.role}</p>
+                    </div>
                   </article>
                 </Reveal>
               ))}

@@ -87,10 +87,7 @@ export default function OrganogramPage() {
       <PageHero
         eyebrow="Leadership & Structure"
         title="ISNM Organogram"
-        subtitle="The institutional governance and reporting structure of Iganga School of Nursing & Midwifery, from executive leadership to student representatives."
-        image={media('images/guets-official.jpg')}
-        crumbs={[{ label: 'Home', to: '/' }, { label: 'Organogram' }]}
-      /> and Midwifery. Tap any role to access its portal."
+        subtitle="The institutional governance and reporting structure of Iganga School of Nursing & Midwifery, from executive leadership to student representatives. Tap any role to access its portal."
         image={media('images/guets-official.jpg')}
         crumbs={[{ label: 'Home', to: '/' }, { label: 'Organogram' }]}
       />
