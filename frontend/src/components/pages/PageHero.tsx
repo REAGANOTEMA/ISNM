@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import { ChevronRight } from 'lucide-react';
 import { Container } from '@/components/common/Container';
 import { SmartImage } from '@/components/common/SmartImage';
+import { media } from '@/utils/media';
 
 interface PageHeroProps {
   eyebrow?: string;
@@ -14,6 +15,21 @@ interface PageHeroProps {
   align?: 'left' | 'center';
 }
 
+const fallbackPool = [
+  'images/general-overview.jpeg',
+  'images/students-in-class.jpg',
+  'images/skills-lab-nurses.jpeg',
+  'images/guets-official.jpg',
+  'images/graduation-celebrations.jpg',
+  'images/certificate-students-good-for-hero-andsome-pages-as-well.jpg',
+].map(media);
+
+function pickFallback(seed: string) {
+  let h = 0;
+  for (let i = 0; i < seed.length; i++) h = (h * 31 + seed.charCodeAt(i)) >>> 0;
+  return fallbackPool[h % fallbackPool.length];
+}
+
 export function PageHero({
   eyebrow,
   title,
@@ -23,14 +39,19 @@ export function PageHero({
   actions,
   align = 'left',
 }: PageHeroProps) {
+  const chosen = image ? (image.startsWith('http') || image.startsWith('data:') ? image : media(image.replace(/^images\//,''))) : undefined;
+  const bg = chosen || pickFallback(title || 'isnm');
   return (
     <section className={`page-hero page-hero--${align}${image ? ' has-image' : ''}`}>
-      {image ? (
-        <div className="page-hero__media" aria-hidden="true">
-          <SmartImage src={image} alt="" className="page-hero__img" eager sizes="100vw" />
-        </div>
-      ) : null}
+      <div className="page-hero__media" aria-hidden="true">
+        <SmartImage src={bg} alt="" className="page-hero__img" eager sizes="100vw" />
+      </div>
       <div className="page-hero__veil" aria-hidden="true" />
+      <div className="page-hero__ambient" aria-hidden="true">
+        <span className="page-hero__orb page-hero__orb--a" />
+        <span className="page-hero__orb page-hero__orb--b" />
+        <span className="page-hero__grid" />
+      </div>
       <Container className="page-hero__inner">
         {crumbs && crumbs.length > 0 ? (
           <nav className="page-hero__crumbs" aria-label="Breadcrumb">
