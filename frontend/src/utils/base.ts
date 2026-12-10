@@ -1,17 +1,44 @@
-﻿export const APP_BASE = detectAppBase();
-export const IS_APP = APP_BASE.length > 0;
+﻿/**
+ * Central runtime URL resolution for the ISNM SPA.
+ *
+ * The same production build is deployed in several shapes:
+ *   - https://host/app/          (built app lives in /app, API in /api)
+ *   - https://host/ISNM/app/     (local XAMPP sub-folder)
+ *   - https://host/              (served from domain root)
+ *
+ * Everything is derived from the actual module URL at runtime so no build
+ * needs to be regenerated per host. All helpers return root-absolute paths
+ * (single leading slash) which avoids protocol-relative URLs such as
+ * "//images/foo.jpg" being interpreted by browsers as "https://images/foo.jpg".
+ */
 
-function normalizeAbsoluteBase(path: string): string {
-  const p = (path || '/').startsWith('/') ? path : `/${path}`;
-  return p.endsWith('/') ? p : `${p}/`;
+function cleanBase(value: string): string {
+  let base = (value || '').trim();
+  if (base === '' || base === '.' || base === './' || base === '/') return '';
+  if (!base.startsWith('/')) base = `/${base}`;
+  // Remove a trailing "/app" (the app folder) to get the project root.
+  base = base.replace(/\/+$/, '');
+  if (/\/app$/i.test(base)) base = base.slice(0, -4);
+  base = base.replace(/\/+$/, '');
+  return base;
 }
 
-const rootBase = normalizeAbsoluteBase(APP_BASE ? APP_BASE.replace(/\/app\/?$/i, '/') : '/');
+export const APP_BASE = detectAppBase();
+export const IS_APP = APP_BASE.length > 0;
 
-// Absolute URLs so API/media resolve correctly on deep SPA routes (e.g. /ISNM/app/programs).
-export const API_BASE = `${rootBase}api/`.replace(/\/+/g, '/').replace(':/', '://');
-export const PHP_BASE = rootBase;
-export const MEDIA_BASE = rootBase;
+/** Project root without a trailing slash: "" for domain root, "/ISNM" for a sub-folder. */
+export const ROOT_BASE = APP_BASE.replace(/\/app$/i, '').replace(/\/+$/, '');
+export const API_BASE = `${ROOT_BASE}/api`;
+export const PHP_BASE = ROOT_BASE;
+export const MEDIA_BASE = ROOT_BASE;
+
+/** Join a base and a path into a root-absolute URL with exactly one slash. */
+export function joinUrl(base: string, path: string): string {
+  const cleanPath = String(path || '').replace(/^\/+/, '');
+  const clean = `${base || ''}/${cleanPath}`;
+  // The base never contains a protocol here, so collapsing "//" is always safe.
+  return clean.replace(/\/{2,}/g, '/');
+}
 
 function detectAppBase(): string {
   // 1) Most reliable: derive from this module's URL (works on localhost /ISNM/app and root hosting).
@@ -19,9 +46,9 @@ function detectAppBase(): string {
     const u = new URL(/* @vite-ignore */ import.meta.url);
     const p = u.pathname;
     const assetIdx = p.toLowerCase().lastIndexOf('/assets/');
-    if (assetIdx >= 0) return p.slice(0, assetIdx);
+    if (assetIdx >= 0) return cleanBase(p.slice(0, assetIdx));
     const appIdx = p.toLowerCase().indexOf('/app/');
-    if (appIdx >= 0) return p.slice(0, appIdx + 4);
+    if (appIdx >= 0) return cleanBase(p.slice(0, appIdx + 4));
   } catch {
     // ignore
   }
@@ -30,58 +57,35 @@ function detectAppBase(): string {
   if (typeof window !== 'undefined') {
     const path = window.location.pathname || '/';
     const m = path.match(/^(.*?\/app)(?:\/|$)/i);
-    if (m) return m[1];
+    if (m) return cleanBase(m[1]);
   }
 
   // 3) Vite base fallback.
   const baseUrl = import.meta.env.BASE_URL || '/';
-  if (baseUrl !== './' && baseUrl !== '/') return baseUrl.replace(/\/$/, '');
+  if (baseUrl !== './' && baseUrl !== '/' && baseUrl !== '.') return cleanBase(baseUrl);
   return '';
 }
 
 export function apiUrl(path: string): string {
-  const clean = path.replace(/^\//, '');
-  return `${API_BASE}${clean}`.replace(/([^:]\/)\/+/g, '$1');
+  return joinUrl(API_BASE, path);
 }
 
 export function phpUrl(path: string): string {
-  const clean = path.replace(/^\//, '');
-  return `${PHP_BASE}${clean}`.replace(/([^:]\/)\/+/g, '$1');
+  return joinUrl(PHP_BASE, path);
 }
 
 export function mediaUrl(path: string): string {
-  const clean = path.replace(/^\//, '');
-  return `${MEDIA_BASE}${clean}`.replace(/([^:]\/)\/+/g, '$1');
+  return joinUrl(MEDIA_BASE, path);
 }
 
 export function apiCandidates(path: string): string[] {
-  const clean = path.replace(/^\//, '');
-  const withPhp = clean.endsWith('.php') ? clean : `${clean}.php`;
+  const clean = path.replace(/^\/+/, '');
+  const withPhp = /\.php$/i.test(clean) ? clean : `${clean}.php`;
   const list = [
-    apiUrl(withPhp),
-    apiUrl(clean),
-    `${rootBase}api/${withPhp}`.replace(/\/+/g, '/'),
-    `${rootBase}api/${clean}`.replace(/\/+/g, '/'),
+    joinUrl(API_BASE, withPhp),
+    joinUrl(API_BASE, clean),
     `/api/${withPhp}`,
     `/api/${clean}`,
-    `../api/${withPhp}`,
-    `../api/${clean}`,
   ];
-  if (typeof window !== 'undefined') {
-    const loc = window.location;
-    const m = loc.pathname.match(/^(\/[^/]+)\/app\//i);
-    const base = m ? m[1] : '';
-    const bases = [base, base.toLowerCase(), base.toUpperCase(), '/ISNM', '/isnm', ''];
-    for (const b of bases) {
-      if (b === '') { list.push(`${loc.origin}/api/${clean}`); continue; }
-      list.push(`${b}/api/${clean}`);
-      list.push(`${loc.origin}${b}/api/${clean}`);
-    }
-    list.push(`/ISNM/api/${clean}`);
-    list.push(`/isnm/api/${clean}`);
-  }
-  return Array.from(new Set(list.map((s) => {
-    if (/^https?:/i.test(s)) return s.replace(/([^:]\/)\/+/g, '$1');
-    return s.replace(/\/+/g, '/');
-  })));
+  return Array.from(new Set(list.map((s) => s.replace(/\/{2,}/g, '/'))));
 }

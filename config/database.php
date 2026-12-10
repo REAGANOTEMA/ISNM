@@ -172,6 +172,7 @@ if (!function_exists('isnm_db_candidate_users')) {
             return $out;
         }
         $out[] = $user;
+        $out[] = $db; // cPanel often names the DB user the same as the DB.
 
         // Derive plausible cPanel account prefixes from the username and DB name.
         $prefixes = [];
@@ -188,13 +189,28 @@ if (!function_exists('isnm_db_candidate_users')) {
                 $out[] = $seed;
             }
         }
+        // Extra account prefixes are configurable (comma separated) and always
+        // include the known ISNM hosting account prefix. This lets a migrated
+        // site find "igangaschoolofl_system" even when .env still says
+        // "igangaschool_system".
+        $configuredPrefixes = array_filter(array_map('trim', explode(',', (string) isnm_env('DB_ACCOUNT_PREFIXES', ''))));
+        foreach ($configuredPrefixes as $p) $prefixes[] = $p;
+        $prefixes[] = 'igangaschoolofl';
+
         foreach (array_unique($prefixes) as $prefix) {
+            $prefix = trim((string) $prefix, '_');
             if ($prefix === '' || $prefix === $user) continue;
             // prefix + "_" + the last segment of the user (e.g. "system")
             $segments = explode('_', $user);
             $tail = end($segments);
             if ($tail !== '' && $tail !== $prefix) {
                 $out[] = $prefix . '_' . $tail;
+            }
+            // prefix + "_" + the DB tail (e.g. "igangaschoolofl_system")
+            $dbSegments = explode('_', trim($db, '_'));
+            $dbTail = end($dbSegments);
+            if ($dbTail !== '' && $dbTail !== $prefix) {
+                $out[] = $prefix . '_' . $dbTail;
             }
             // prefix + "_" + full user (if user was unprefixed)
             if (strpos($user, $prefix . '_') !== 0) {
@@ -215,15 +231,22 @@ if (!function_exists('isnm_db_candidate_names')) {
         $out = $db !== '' ? [$db] : [];
         $dbParts = $db !== '' ? explode('_', $db) : [];
         $dbTail = !empty($dbParts) ? end($dbParts) : '';
+        $prefixes = [];
         foreach ([$db, $user] as $seed) {
             $seed = trim((string) $seed, '_');
             if ($seed === '') continue;
             $parts = explode('_', $seed);
             if (count($parts) > 1) {
-                $prefix = $parts[0];
-                if ($prefix !== '' && $dbTail !== '') {
-                    $out[] = $prefix . '_' . $dbTail;
-                }
+                $prefixes[] = $parts[0];
+            }
+        }
+        foreach (array_filter(array_map('trim', explode(',', (string) isnm_env('DB_ACCOUNT_PREFIXES', '')))) as $p) {
+            $prefixes[] = $p;
+        }
+        $prefixes[] = 'igangaschoolofl';
+        foreach (array_unique($prefixes) as $prefix) {
+            if ($prefix !== '' && $dbTail !== '') {
+                $out[] = $prefix . '_' . $dbTail;
             }
         }
         return array_values(array_unique(array_filter($out)));
@@ -248,15 +271,29 @@ if ($isnmAppEnv !== 'production' && is_file(__DIR__ . '/../.env.local')) {
     isnm_load_env(__DIR__ . '/../.env.local', true);
 }
 
-// â”€â”€ Auto-detect session cookie path from actual deployment location â”€â”€
+// ── Auto-detect the project root from the actual script location ──
+// The cookie path must be the project root (e.g. "/ISNM" or "/"), NOT the
+// endpoint directory (e.g. "/api/auth"). Previous logic returned "/api/auth"
+// for api/auth/login.php which scoped the session cookie away from
+// /api/dashboard/* and broke authenticated dashboards.
 if (!defined('APP_BASE_PATH')) {
-    $scriptName = $_SERVER['SCRIPT_NAME'] ?? '/';
-    $scriptDir  = dirname($scriptName);
-    $upDirs     = ['dashboards','includes','config','sql','views','logs','students_data','api','app','assets','cms','controllers','models','handlers'];
-    while (in_array(basename($scriptDir), $upDirs, true) && $scriptDir !== '/') {
-        $scriptDir = dirname($scriptDir);
+    $scriptName = str_replace('\\', '/', (string) ($_SERVER['SCRIPT_NAME'] ?? '/'));
+    $scriptDir  = rtrim(str_replace('\\', '/', dirname($scriptName)), '/');
+    $markers = [
+        '/api', '/app', '/dashboards', '/includes', '/config', '/cms',
+        '/controllers', '/models', '/handlers', '/views', '/sql', '/logs',
+        '/students_data', '/assets', '/student_panel', '/teacher_panel',
+        '/admin_panel', '/owner_panel', '/payment_gateway', '/quality-assurance',
+    ];
+    $root = $scriptDir;
+    foreach ($markers as $marker) {
+        $pos = stripos($scriptDir, $marker);
+        if ($pos !== false && strlen(substr($scriptDir, 0, $pos)) < strlen($root)) {
+            $root = substr($scriptDir, 0, $pos);
+        }
     }
-    define('APP_BASE_PATH', rtrim($scriptDir, '/') ?: '/');
+    $root = rtrim($root, '/');
+    define('APP_BASE_PATH', $root === '' ? '/' : $root);
 }
 if (!defined('SESSION_COOKIE_PATH')) {
     define('SESSION_COOKIE_PATH', APP_BASE_PATH);
@@ -358,7 +395,11 @@ if (!function_exists('isnm_mysqli_connect')) {
     function isnm_mysqli_connect(string $label, string $host, string $user, string $pass, string $db, int $port, string $charset) {
         // Connection cache â€” singleton per database
         static $connections = [];
+        static $failed = []; // per-request negative cache to avoid repeated slow probes
         $cacheKey = $db;
+        if (isset($failed[$cacheKey])) {
+            return null;
+        }
         if (isset($connections[$cacheKey]) && $connections[$cacheKey] instanceof mysqli) {
             try {
                 if (@$connections[$cacheKey]->ping()) {
@@ -393,14 +434,24 @@ if (!function_exists('isnm_mysqli_connect')) {
             'igangaschool_system' => [
                 ['SYSTEM_DB_USER', 'SYSTEM_DB_PASS'],
                 ['DB_IGANGA_SYSTEM_USER', 'DB_IGANGA_SYSTEM_PASS'],
+                ['DB_IGANGAOFL_SYSTEM_USER', 'DB_IGANGAOFL_SYSTEM_PASS'],
                 ['DB_IGANGA_STUDENTS_USER', 'DB_IGANGA_STUDENTS_PASS'],
                 ['DB_IGANGA_STAFFS_USER', 'DB_IGANGA_STAFFS_PASS'],
                 ['DB_IGANGA_ICT_USER', 'DB_IGANGA_ICT_PASS'],
+                // A single cPanel/MySQL user is frequently granted access to both
+                // databases. If the system credentials are stale but the website
+                // pair is valid, reusing it recovers login without data changes.
+                ['WEBSITE_DB_USER', 'WEBSITE_DB_PASS'],
+                ['DB_IGANGA_WEBSITE_USER', 'DB_IGANGA_WEBSITE_PASS'],
+                ['DB_IGANGAOFL_WEBSITE_USER', 'DB_IGANGAOFL_WEBSITE_PASS'],
             ],
             'igangaschool_website' => [
                 ['WEBSITE_DB_USER', 'WEBSITE_DB_PASS'],
                 ['DB_IGANGA_WEBSITE_USER', 'DB_IGANGA_WEBSITE_PASS'],
                 ['DB_IGANGAOFL_WEBSITE_USER', 'DB_IGANGAOFL_WEBSITE_PASS'],
+                ['SYSTEM_DB_USER', 'SYSTEM_DB_PASS'],
+                ['DB_IGANGA_SYSTEM_USER', 'DB_IGANGA_SYSTEM_PASS'],
+                ['DB_IGANGAOFL_SYSTEM_USER', 'DB_IGANGAOFL_SYSTEM_PASS'],
             ],
         ];
 
@@ -463,32 +514,42 @@ if (!function_exists('isnm_mysqli_connect')) {
             }
         }
 
-        $hosts = array_values(array_unique(array_filter([$host, 'localhost', '127.0.0.1'])));
-        $ports = array_values(array_unique(array_filter([$port, 3306])));
+        $hosts = array_values(array_unique(array_filter([$host, '127.0.0.1', 'localhost'])));
+        $ports = array_values(array_unique(array_filter([(int) $port, 3306])));
         $dbNames = isnm_db_candidate_names($db, $user);
 
+        $attempts = 0;
+        $maxAttempts = 120; // bound worst-case latency on shared hosting
+        $stop = false;
         foreach ($credSet as $cred) {
+            if ($stop) break;
             $u = $cred['user'];
             $p = $cred['pass'];
             foreach ($dbNames as $d) {
+                if ($stop) break;
                 $unknownDb = false;
                 foreach ($hosts as $h) {
+                    if ($stop) break;
                     $accessDenied = false;
                     foreach ($ports as $pt) {
+                        if (++$attempts > $maxAttempts) { $stop = true; break; }
                         $pt = (int)$pt;
-                        $conn = @new mysqli($h, $u, $p, $d, $pt);
-                        if ($conn && !$conn->connect_error) {
+                        $conn = mysqli_init();
+                        if (!$conn) { continue; }
+                        @$conn->options(MYSQLI_OPT_CONNECT_TIMEOUT, 3);
+                        try {
+                            @$conn->real_connect($h, $u, $p, $d, $pt);
+                        } catch (\Throwable $_) { }
+                        if (!$conn->connect_errno) {
                             $conn->set_charset($charset);
                             $connections[$cacheKey] = $conn;
                             error_reporting($oldLevel);
                             return $conn;
                         }
-                        if ($conn) {
-                            $errText = (string) $conn->connect_error;
-                            if (stripos($errText, 'access denied') !== false) $accessDenied = true;
-                            if (stripos($errText, 'unknown database') !== false) $unknownDb = true;
-                            try { $conn->close(); } catch (\Throwable $_) {}
-                        }
+                        $errText = (string) $conn->connect_error;
+                        if (stripos($errText, 'access denied') !== false) $accessDenied = true;
+                        if (stripos($errText, 'unknown database') !== false) $unknownDb = true;
+                        try { $conn->close(); } catch (\Throwable $_) {}
                         $conn = null;
                     }
                     if ($accessDenied) break;
@@ -498,6 +559,7 @@ if (!function_exists('isnm_mysqli_connect')) {
         }
 
         error_reporting($oldLevel);
+        $failed[$cacheKey] = true;
         $detail = '';
         // Capture last mysqli connect error safely (no credentials).
         $lastErr = mysqli_connect_error();

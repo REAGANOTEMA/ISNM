@@ -5,13 +5,19 @@
  */
 if (session_status() === PHP_SESSION_NONE) session_start();
 
-// Access control: only system admin or director general may view
+// Access control: system admin / director general, OR a server-side diagnostic
+// token (DIAG_TOKEN in .env) so connectivity can be checked before login works.
 $allowedRoles = ['Director General', 'System Admin'];
 $isAdmin = isset($_SESSION['user_id'])
     && isset($_SESSION['role'])
     && in_array($_SESSION['role'], $allowedRoles, true);
 
-if (!$isAdmin) {
+$diagToken = trim((string) getenv('DIAG_TOKEN'));
+$diagProvided = isset($_GET['token']) ? (string) $_GET['token'] : '';
+$isDiag = $diagToken !== '' && $diagProvided !== '' && hash_equals($diagToken, $diagProvided);
+$asJson = $isDiag && (($_GET['format'] ?? '') === 'json');
+
+if (!$isAdmin && !$isDiag) {
     http_response_code(403);
     echo '<!DOCTYPE html><html><head>
   <link rel="icon" type="image/png" href="images/school-logo.png">
@@ -47,8 +53,12 @@ foreach ($requiredExt as $ext) {
 
 // 3. Database connections
 require_once __DIR__ . '/config/database.php';
-$dbNames = ['staffs' => 'getStaffConnection', 'students' => 'getStudentsConnection', 'website' => 'getWebsiteConnection', 'ict' => 'getICTConnection'];
-foreach ($dbNames as $label => $func) {
+$dbChecks = [
+    'System'  => ['getSystemConnection', defined('SYSTEM_DB_HOST') ? SYSTEM_DB_HOST : '', defined('SYSTEM_DB_NAME') ? SYSTEM_DB_NAME : ''],
+    'Website' => ['getWebsiteConnection', defined('WEBSITE_DB_HOST') ? WEBSITE_DB_HOST : '', defined('WEBSITE_DB_NAME') ? WEBSITE_DB_NAME : ''],
+];
+foreach ($dbChecks as $label => $spec) {
+    [$func, $dbHost, $dbName] = $spec;
     $conn = null;
     $error = '';
     try {
@@ -56,15 +66,17 @@ foreach ($dbNames as $label => $func) {
     } catch (\Throwable $e) {
         $error = $e->getMessage();
     }
+    $where = trim(($dbHost !== '' ? 'host=' . $dbHost : '') . ($dbName !== '' ? ' db=' . $dbName : ''));
     if ($conn && !$conn->connect_error) {
         $info = $conn->get_server_info();
-        $checks[] = ['name' => "Database: $label", 'status' => 'ok', 'detail' => "Connected ($info)"];
+        $checks[] = ['name' => "Database: $label", 'status' => 'ok', 'detail' => "Connected ($info) " . $where];
     } else {
         $err = $conn ? $conn->connect_error : ($error ?: 'Connection returned null');
-        $checks[] = ['name' => "Database: $label", 'status' => 'fail', 'detail' => $err];
+        $checks[] = ['name' => "Database: $label", 'status' => 'fail', 'detail' => trim($err . ' ' . $where)];
         $overall = 'degraded';
     }
 }
+$checks[] = ['name' => 'App Base Path', 'status' => 'ok', 'detail' => (string) APP_BASE_PATH];
 
 // 4. Writable directories
 $writableDirs = ['uploads', 'logs', 'adminUploads', 'studentUploads'];
@@ -91,6 +103,22 @@ $checks[] = [
 // Determine overall status
 foreach ($checks as $c) {
     if ($c['status'] === 'fail') { $overall = 'failing'; break; }
+}
+
+$appBase = defined('APP_BASE_PATH') ? APP_BASE_PATH : '';
+
+if ($asJson) {
+    header('Content-Type: application/json; charset=utf-8');
+    header('Cache-Control: no-store');
+    echo json_encode([
+        'success'       => $overall !== 'failing',
+        'overall'       => $overall,
+        'php_version'   => phpversion(),
+        'app_base_path' => $appBase,
+        'checks'        => $checks,
+        'timestamp'     => date('c'),
+    ], JSON_UNESCAPED_SLASHES | JSON_PRETTY_PRINT);
+    exit;
 }
 
 $colors = ['ok' => '#16a34a', 'warn' => '#d97706', 'fail' => '#dc2626'];

@@ -56,9 +56,9 @@ export function PageHero({
   highlights,
 }: PageHeroProps) {
   const chosen = image
-    ? image.startsWith('http') || image.startsWith('data:')
+    ? /^(https?:|data:|\/)/i.test(image)
       ? image
-      : media(image.replace(/^images\//, ''))
+      : media(image.startsWith('images/') ? image : `images/${image}`)
     : undefined;
   const bg = chosen || pickFallback(title || 'isnm');
   const heroTone = tone || pickTone(title || 'isnm');
