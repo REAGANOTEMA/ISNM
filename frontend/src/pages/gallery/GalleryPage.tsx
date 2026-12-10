@@ -29,7 +29,7 @@ export default function GalleryPage() {
 
   return (
     <>
-      <PageHero eyebrow="Gallery" title="Life at ISNM." subtitle="Explore moments from our campus, clinical training, leadership, graduation ceremonies, and student life." image="images/students/cover.jpg" />
+      <PageHero eyebrow="Gallery" title="Life at ISNM." subtitle="Explore moments from our campus, clinical training, leadership, graduation ceremonies, and student life." image="images/general-overview.jpeg" />
       <section className="section">
         <Container>
           <div className="gallery-page__filters" aria-label="Gallery categories">
@@ -50,13 +50,13 @@ export default function GalleryPage() {
       {active && (
         <div className="gallery-lightbox" role="dialog" aria-modal="true" aria-label={active.alt} onClick={() => setActiveIndex(null)}>
           <div className="gallery-lightbox__panel" onClick={(e) => e.stopPropagation()}>
-            <button type="button" className="gallery-lightbox__close" onClick={() => setActiveIndex(null)} aria-label="Close image">Ã—</button>
-            <button type="button" className="gallery-lightbox__nav gallery-lightbox__nav--prev" onClick={() => setActiveIndex((i) => (i === null ? 0 : (i - 1 + items.length) % items.length))} aria-label="Previous image">â€¹</button>
+            <button type="button" className="gallery-lightbox__close" onClick={() => setActiveIndex(null)} aria-label="Close image">?</button>
+            <button type="button" className="gallery-lightbox__nav gallery-lightbox__nav--prev" onClick={() => setActiveIndex((i) => (i === null ? 0 : (i - 1 + items.length) % items.length))} aria-label="Previous image">?</button>
             <figure className="gallery-lightbox__figure">
               <SmartImage src={media(active.src)} alt={active.alt} className="gallery-lightbox__image" />
               <figcaption className="gallery-lightbox__caption"><span>{active.category}</span><strong>{active.alt}</strong></figcaption>
             </figure>
-            <button type="button" className="gallery-lightbox__nav gallery-lightbox__nav--next" onClick={() => setActiveIndex((i) => (i === null ? 0 : (i + 1) % items.length))} aria-label="Next image">â€º</button>
+            <button type="button" className="gallery-lightbox__nav gallery-lightbox__nav--next" onClick={() => setActiveIndex((i) => (i === null ? 0 : (i + 1) % items.length))} aria-label="Next image">?</button>
           </div>
         </div>
       )}

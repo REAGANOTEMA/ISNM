@@ -87,7 +87,10 @@ export default function OrganogramPage() {
       <PageHero
         eyebrow="Leadership & Structure"
         title="ISNM Organogram"
-        subtitle="The institutional governance and reporting structure of Iganga School of Nursing and Midwifery. Tap any role to access its portal."
+        subtitle="The institutional governance and reporting structure of Iganga School of Nursing & Midwifery, from executive leadership to student representatives."
+        image={media('images/guets-official.jpg')}
+        crumbs={[{ label: 'Home', to: '/' }, { label: 'Organogram' }]}
+      /> and Midwifery. Tap any role to access its portal."
         image={media('images/guets-official.jpg')}
         crumbs={[{ label: 'Home', to: '/' }, { label: 'Organogram' }]}
       />
@@ -133,6 +136,13 @@ export default function OrganogramPage() {
           <div className="org-note">
             <Crown size={18} />
             <p>For official access, use the role portal links above. Staff and student dashboards remain available through the main login page.</p>
+          </div>
+          <div className="org-visual-strip" aria-label="Institutional moments">
+            {[ 'images/guets-official.jpg','images/staffs-meeting4.jpg','images/students/cover.jpg','images/general-overview.jpeg' ].map((src) => (
+              <figure className="org-visual-strip__item" key={src}>
+                <img src={media(src)} alt="ISNM institutional activity" loading="lazy" />
+              </figure>
+            ))}
           </div>
         </Container>
       </section>

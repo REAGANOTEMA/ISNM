@@ -1,4 +1,4 @@
-import {
+﻿import {
   Heart,
   Eye,
   Target,
@@ -216,12 +216,13 @@ export default function AboutPage() {
 
           <div style={{ marginTop: 36 }}>
             <SectionHeading eyebrow="Governance" title="Board of Directors" subtitle="The founding directors provide strategic direction and institutional oversight." align="left" />
-            <div className="leader-grid">
+            <div className="leader-grid leader-grid--premium">
               {DIRECTORS.map((p, i) => (
                 <Reveal key={p.name} delay={i * 80}>
-                  <article className="leader-card">
+                  <article className="leader-card leader-card--premium">
                     <div className="leader-card__media">
                       <SmartImage src={p.image} alt={`${p.name}, ${p.role}, Board of Directors`} />
+                    <span className="leader-card__overlay" aria-hidden="true" />
                     </div>
                     <div className="leader-card__body">
                       <p className="leader-card__role">{p.role}</p>
@@ -236,16 +237,18 @@ export default function AboutPage() {
 
           <div style={{ marginTop: 40 }}>
             <SectionHeading eyebrow="Administration" title="School Leadership" subtitle="The leadership team manages academics, student welfare, and day-to-day operations." align="left" />
-            <div className="leader-grid">
+            <div className="leader-grid leader-grid--premium">
               {LEADERS.map((p, i) => (
                 <Reveal key={p.name} delay={i * 80}>
-                  <article className="leader-card">
+                  <article className="leader-card leader-card--premium">
                     <div className="leader-card__media">
                       <SmartImage src={p.image} alt={`${p.name}, ${p.role}`} />
+                    <span className="leader-card__overlay" aria-hidden="true" />
                     </div>
                     <div className="leader-card__body">
                       <p className="leader-card__role">{p.role}</p>
                       <h3 className="leader-card__name">{p.name}</h3>
+                    <p className="leader-card__meta">School Administration</p>
                     </div>
                   </article>
                 </Reveal>
@@ -336,3 +339,4 @@ export default function AboutPage() {
     </>
   );
 }
+

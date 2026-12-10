@@ -18,7 +18,7 @@ const MILESTONES = [
   {
     year: '2012',
     title: 'First Major Expansion',
-    text: 'Enrolment grew to over 60 students. New classrooms were constructed and the first batch of midwifery students graduated with outstanding results, establishing ISNM’s reputation for academic excellence.',
+    text: 'Enrolment grew to over 60 students. New classrooms were constructed and the first batch of midwifery students graduated with outstanding results, establishing ISNM's reputation for academic excellence.',
   },
   {
     year: '2015',

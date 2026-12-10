@@ -13,9 +13,24 @@ type Cat = typeof CATS[number];
 export function GalleryPreviewSection() {
   const [active, setActive] = useState<Cat>('all');
   const items = useMemo(() => {
-    const pool = SITE_IMAGES.filter(i => ['campus','students','graduation','leadership','facilities'].includes(i.category));
-    const filtered = active === 'all' ? pool : pool.filter(i => i.category === active);
-    return filtered.slice(0, 6);
+    const preferred = [
+      'diploma-graduates-on-gown-use-it-for-hero.jpg',
+      'certificate-students-good-for-hero-andsome-pages-as-well.jpg',
+      'general-overview.jpeg',
+      'guets-official.jpg',
+      'students-in-class.jpg',
+      'nursing-skills-practice.jpeg',
+      'staffs-meeting4.jpg',
+      'graduation-celebrations.jpg',
+    ];
+    const pool = SITE_IMAGES.filter((i) => ['campus','students','graduation','leadership','facilities'].includes(i.category));
+    const source = active === 'all' ? pool : pool.filter((i) => i.category === active);
+    const ranked = [...source].sort((a,b)=>{
+      const ai = preferred.findIndex((n)=>a.src.endsWith('/'+n));
+      const bi = preferred.findIndex((n)=>b.src.endsWith('/'+n));
+      return (ai === -1 ? 999 : ai) - (bi === -1 ? 999 : bi);
+    });
+    return ranked.slice(0, 8);
   }, [active]);
 
   return (

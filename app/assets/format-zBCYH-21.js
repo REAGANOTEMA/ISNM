@@ -1,0 +1,1 @@
+function n(t,r){if(!t)return"";const e=new Date(t.replace(" ","T"));return Number.isNaN(e.getTime())?t:new Intl.DateTimeFormat("en-GB",{day:"numeric",month:"short",year:"numeric"}).format(e)}function a(t,r=160){const e=t.replace(/<[^>]+>/g," ").replace(/\s+/g," ").trim();return e.length>r?`${e.slice(0,r).trimEnd()}â€¦`:e}export{n as f,a as t};

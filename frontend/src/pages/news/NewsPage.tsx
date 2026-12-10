@@ -129,7 +129,7 @@ export default function NewsPage() {
                       <p className="editorial-card__date">
                         <CalendarDays size={14} aria-hidden="true" />
                         {formatDate(event.eventDate)}
-                        {event.eventTime ? ` · ${event.eventTime}` : ''}
+                        {event.eventTime ? ` ? ${event.eventTime}` : ''}
                       </p>
                       <h3 className="editorial-card__title">{event.title}</h3>
                       {event.shortDescription || event.description ? (

@@ -12,17 +12,17 @@ import { FALLBACK_PROGRAMS, PROGRAM_BLURBS } from '@/data/programs';
 import { media, phpUrl } from '@/utils/media';
 
 const SITES = [
-  { name: 'Iganga Hospital', detail: 'Government Hospital • 3km from school • 200 bed capacity' },
-  { name: 'Bugiri Hospital', detail: 'Government Hospital • 30km from school • 200 bed capacity' },
-  { name: 'Tororo Hospital', detail: 'Government Hospital • 50km from school • 200 bed capacity' },
-  { name: 'Busolwe Hospital', detail: 'Government Hospital • 40km from school • 200 bed capacity' },
-  { name: 'Masafu Hospital', detail: 'Government Hospital • 40km from school • 200 bed capacity' },
-  { name: 'Mbale Regional Referral Hospital', detail: 'Government Hospital • 80km from school • 300 bed capacity' },
+  { name: 'Iganga Hospital', detail: 'Government Hospital ? 3 km from school ? 200 bed capacity' },
+  { name: 'Bugiri Hospital', detail: 'Government Hospital ? 30 km from school ? 200 bed capacity' },
+  { name: 'Tororo Hospital', detail: 'Government Hospital ? 50 km from school ? 200 bed capacity' },
+  { name: 'Busolwe Hospital', detail: 'Government Hospital ? 40 km from school ? 200 bed capacity' },
+  { name: 'Masafu Hospital', detail: 'Government Hospital ? 40 km from school ? 200 bed capacity' },
+  { name: 'Mbale Regional Referral Hospital', detail: 'Government Hospital ? 80 km from school ? 300 bed capacity' },
 ];
 
 const DETAILED = [
   {
-    title: 'Certificate in Nursing', duration: '2½ Years',
+    title: 'Certificate in Nursing', duration: '2? Years',
     overview: 'Our Certificate in Nursing program provides comprehensive nursing education combining theoretical knowledge with practical clinical experience. Students are trained to provide quality nursing care in various healthcare settings.',
     entry: ['Must have passed "O" Level in English, Mathematics, Biology, Chemistry and Physics at least with a pass or D for candidates of the New Lower Secondary curriculum','This MUST be obtained at the same sitting','"A" Level is an added advantage',"Attach copies of both O' and A' Level results/certificates"],
     content: ['Anatomy and Physiology','Pharmacology','Medical Surgical Nursing','Community Health Nursing','Mental Health Nursing','Pediatric Nursing','Research Methodology','Clinical Practicum'],
@@ -30,7 +30,7 @@ const DETAILED = [
     image: media('images/skills-lab-nurses.jpeg'),
   },
   {
-    title: 'Certificate in Midwifery', duration: '2½ Years',
+    title: 'Certificate in Midwifery', duration: '2? Years',
     overview: 'Our Certificate in Midwifery program specializes in maternal and child health, preparing students to provide comprehensive midwifery care including antenatal, intrapartum, and postnatal services.',
     entry: ['Must have passed "O" Level in English, Mathematics, Biology, Chemistry and Physics at least with a pass or D for candidates of the New Lower Secondary curriculum','This MUST be obtained at the same sitting','"A" Level is an added advantage',"Attach copies of both O' and A' Level results/certificates"],
     content: ['Midwifery Foundations','Antenatal Care','Intrapartum Care','Postnatal Care','Newborn Care','Family Planning','High Risk Pregnancy Management','Clinical Practicum'],
@@ -38,7 +38,7 @@ const DETAILED = [
     image: media('images/certificate-nurses-and-midwifery-in-graduation.jpg'),
   },
   {
-    title: 'Diploma in Nursing - Extension', duration: '1½ Years',
+    title: 'Diploma in Nursing - Extension', duration: '1? Years',
     overview: 'This extension program is designed for enrolled nurses who wish to upgrade to diploma level, providing advanced nursing knowledge and leadership skills.',
     entry: ['Must have qualified as an Enrolled Nurse from a recognized Institution','Must have a pass slip and a Certificate from the Uganda Nurses and Midwives Examinations Board (UNMEB)','Must have a Certificate of Enrolment from the Uganda Nurses and Midwives Council (UNMC)','Must have an experience of two (2) years in the field'],
     content: ['Advanced Nursing Concepts','Nursing Leadership and Management','Advanced Medical Surgical Nursing','Research and Evidence-Based Practice','Healthcare Ethics and Law','Quality Improvement in Healthcare','Teaching and Supervision Skills'],
@@ -46,7 +46,7 @@ const DETAILED = [
     image: media('images/students-in-class.jpg'),
   },
   {
-    title: 'Diploma in Midwifery - Extension', duration: '1½ Years',
+    title: 'Diploma in Midwifery - Extension', duration: '1? Years',
     overview: 'This extension program is designed for enrolled midwives who wish to upgrade to diploma level, providing advanced midwifery skills and specialized knowledge in maternal health.',
     entry: ['Must have qualified as an Enrolled Midwife from a recognized Institution','Must have a pass slip and a Certificate from the Uganda Nurses and Midwives Examinations Board (UNMEB)','Must have a Certificate of Enrolment from the Uganda Nurses and Midwives Council (UNMC)','Must have an experience of two (2) years in the field'],
     content: ['Advanced Midwifery Practice','High Risk Obstetrics','Neonatal Intensive Care','Gynecological Nursing','Midwifery Research','Healthcare Management','Reproductive Health Policy'],

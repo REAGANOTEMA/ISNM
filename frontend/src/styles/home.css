@@ -1722,3 +1722,25 @@
 .partner-strip__item img { max-width:100%; max-height:52px; object-fit:contain; }
 @media (max-width: 1000px){ .showcase__grid{ grid-template-columns:repeat(2,minmax(0,1fr)); } }
 @media (max-width: 640px){ .showcase__grid{ grid-template-columns:1fr; } .showcase__card img,.showcase__card.is-tall img{ height:220px; } .partner-strip__item{ width:96px; } }
+
+/* Premium gallery preview */
+.gallery-preview__grid--premium { grid-template-columns: repeat(12, minmax(0,1fr)); gap: 18px; }
+.gallery-preview__grid--premium .gallery-preview__item { grid-column: span 4; }
+.gallery-preview__grid--premium .gallery-preview__item.is-wide { grid-column: span 8; }
+.gallery-preview__grid--premium .gallery-preview__card { min-height: 320px; border-radius: 22px; }
+.gallery-preview__grid--premium .gallery-preview__card img { min-height: 320px; height: 100%; object-position: center 24%; }
+.gallery-preview__grid--premium .gallery-preview__item:not(.is-wide) .gallery-preview__card { min-height: 320px; }
+.gallery-preview__grid--premium .gallery-preview__card figcaption { padding: 64px 18px 18px; }
+.gallery-preview__grid--premium .gallery-preview__card figcaption strong { font-size: 1rem; line-height: 1.35; }
+@media (max-width: 1100px) {
+  .gallery-preview__grid--premium { grid-template-columns: repeat(2,minmax(0,1fr)); }
+  .gallery-preview__grid--premium .gallery-preview__item,
+  .gallery-preview__grid--premium .gallery-preview__item.is-wide { grid-column: auto; }
+  .gallery-preview__grid--premium .gallery-preview__card,
+  .gallery-preview__grid--premium .gallery-preview__card img { min-height: 280px; }
+}
+@media (max-width: 640px) {
+  .gallery-preview__grid--premium { grid-template-columns: 1fr; }
+  .gallery-preview__grid--premium .gallery-preview__card,
+  .gallery-preview__grid--premium .gallery-preview__card img { min-height: 260px; }
+}
