@@ -1,0 +1,1 @@
+import{f as o}from"./index-CNCM_bXi.js";const s={getOverview:e=>o("/dashboard/overview",e),getModules:e=>o("/dashboard/modules",e),getModule:(e,t)=>{const r=new URLSearchParams({key:e.key,title:e.title,route:e.route});return o(`/dashboard/module?${r.toString()}`,t).then(d=>d.module)}};export{s as d};

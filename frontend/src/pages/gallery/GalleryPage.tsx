@@ -3,28 +3,34 @@ import { useSearchParams } from 'react-router-dom';
 import { PageHero } from '@/components/pages/PageHero';
 import { Container } from '@/components/common/Container';
 import { SmartImage } from '@/components/common/SmartImage';
-import { SITE_IMAGES } from '@/content/siteImages';
+import { SITE_IMAGES, GALLERY_CATEGORIES, isGalleryPhoto } from '@/content/siteImages';
 import { media } from '@/utils/media';
 
-const CATS = ['all','campus','students','graduation','leadership','facilities','documents','branding'] as const;
-type Cat = typeof CATS[number];
+type Cat = typeof GALLERY_CATEGORIES[number];
 
 function normalizeSrc(src: string) {
-  return src.replace(/\\/g, '/').toLowerCase();
+  return src.replace(/\\/g, '/').trim().toLowerCase();
+}
+
+function normalizeLabel(s: string) {
+  return s.replace(/\s+/g, ' ').trim().toLowerCase();
 }
 
 export default function GalleryPage() {
   const [params, setParams] = useSearchParams();
   const initial = (params.get('category') || 'all').toLowerCase();
-  const [cat, setCat] = useState<Cat>(CATS.includes(initial as Cat) ? (initial as Cat) : 'all');
+  const [cat, setCat] = useState<Cat>(GALLERY_CATEGORIES.includes(initial as Cat) ? (initial as Cat) : 'all');
   const [activeIndex, setActiveIndex] = useState<number | null>(null);
 
   const unique = useMemo(() => {
-    const seen = new Set<string>();
-    return SITE_IMAGES.filter((img) => {
+    const seenSrc = new Set<string>();
+    const seenAlt = new Set<string>();
+    return SITE_IMAGES.filter(isGalleryPhoto).filter((img) => {
       const key = normalizeSrc(img.src);
-      if (seen.has(key)) return false;
-      seen.add(key);
+      const altKey = normalizeLabel(img.alt);
+      if (seenSrc.has(key) || seenAlt.has(altKey)) return false;
+      seenSrc.add(key);
+      seenAlt.add(altKey);
       return true;
     });
   }, []);
@@ -68,7 +74,7 @@ export default function GalleryPage() {
             <p className="gallery-page__lead">Every image reflects real ISNM learning, service, and community. Select a category to explore.</p>
           </div>
           <div className="gallery-page__filters" aria-label="Gallery categories">
-            {CATS.map((c) => (
+            {GALLERY_CATEGORIES.map((c) => (
               <button key={c} type="button" className={`gallery-preview__filter${cat===c?' is-active':''}`} onClick={() => setCat(c)}>
                 {c}
               </button>

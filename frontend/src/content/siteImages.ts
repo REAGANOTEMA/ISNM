@@ -1,5 +1,9 @@
 export type SiteImage = { src: string; alt: string; category: 'campus'|'students'|'graduation'|'leadership'|'facilities'|'branding'|'documents'|'partners'; featured?: boolean; cinematic?: boolean; };
 
+export const GALLERY_CATEGORIES = ['all','campus','students','graduation','leadership','facilities'] as const;
+export type GalleryCategory = typeof GALLERY_CATEGORIES[number];
+export const isGalleryPhoto = (img: SiteImage) => ['campus','students','graduation','leadership','facilities'].includes(img.category);
+
 const I = (file: string, alt: string, category: SiteImage['category'], flags: Partial<SiteImage> = {}): SiteImage => ({ src: `images/${file}`, alt, category, ...flags });
 
 export const SITE_IMAGES: SiteImage[] = [
