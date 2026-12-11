@@ -1,6 +1,0 @@
-import{c,j as e,C as d,L as p}from"./index-Beyb74JL.js";import{S as m}from"./SmartImage-BC71WZVm.js";/**
- * @license lucide-react v0.446.0 - ISC
- *
- * This source code is licensed under the ISC license.
- * See the LICENSE file in the root directory of this source tree.
- */const g=c("ChevronRight",[["path",{d:"m9 18 6-6-6-6",key:"mthhwq"}]]);function j({eyebrow:r,title:h,subtitle:i,image:s,crumbs:l,actions:n,align:o="left"}){return e.jsxs("section",{className:`page-hero page-hero--${o}${s?" has-image":""}`,children:[s?e.jsx("div",{className:"page-hero__media","aria-hidden":"true",children:e.jsx(m,{src:s,alt:"",className:"page-hero__img",eager:!0,sizes:"100vw"})}):null,e.jsx("div",{className:"page-hero__veil","aria-hidden":"true"}),e.jsxs(d,{className:"page-hero__inner",children:[l&&l.length>0?e.jsx("nav",{className:"page-hero__crumbs","aria-label":"Breadcrumb",children:l.map((a,t)=>e.jsxs("span",{className:"page-hero__crumb",children:[a.to?e.jsx(p,{to:a.to,children:a.label}):e.jsx("span",{children:a.label}),e.jsx(g,{size:13,"aria-hidden":"true"})]},`${a.label}-${t}`))}):null,r?e.jsx("p",{className:"eyebrow eyebrow--light",children:r}):null,e.jsx("h1",{className:"page-hero__title",children:h}),i?e.jsx("p",{className:"page-hero__subtitle",children:i}):null,n?e.jsx("div",{className:"page-hero__actions",children:n}):null]})]})}export{j as P};

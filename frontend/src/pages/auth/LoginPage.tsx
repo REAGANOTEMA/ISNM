@@ -1,4 +1,4 @@
-﻿import { useEffect, useState, type FormEvent } from 'react';
+import { useEffect, useState, type FormEvent } from 'react';
 import { Link, useLocation, useNavigate, useSearchParams } from 'react-router-dom';
 import { AlertCircle, ArrowRight, Eye, EyeOff, Lock, Mail, ShieldCheck } from 'lucide-react';
 import { useAuth } from '@/context/AuthContext';
@@ -82,7 +82,7 @@ export default function LoginPage() {
 
       <div className="auth__panel">
         <div className="auth__card">
-          <Link to="/" className="auth__home-link">â† Back to website</Link>
+          <Link to="/" className="auth__home-link">← Back to website</Link>
           <h1>Sign in</h1>
           <p className="auth__subtitle">Access your ISNM portal.</p>
 

@@ -42,7 +42,7 @@ export function UpdatesSection({ events, news, loading }: UpdatesSectionProps) {
         <div className="updates__block">
           <div className="updates__block-head">
             <h3>School calendar</h3>
-            <a href={phpUrl('events.php')}>All events <span aria-hidden="true">â†’</span></a>
+            <a href={phpUrl('events.php')}>All events <span aria-hidden="true">→</span></a>
           </div>
 
           {loading ? (
@@ -96,7 +96,7 @@ export function UpdatesSection({ events, news, loading }: UpdatesSectionProps) {
         <div className="updates__block updates__block--news">
           <div className="updates__block-head">
             <h3>From the newsroom</h3>
-            <a href={phpUrl('news.php')}>All news <span aria-hidden="true">â†’</span></a>
+            <a href={phpUrl('news.php')}>All news <span aria-hidden="true">→</span></a>
           </div>
 
           {loading ? (

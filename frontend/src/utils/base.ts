@@ -81,11 +81,14 @@ export function mediaUrl(path: string): string {
 export function apiCandidates(path: string): string[] {
   const clean = path.replace(/^\/+/, '');
   const withPhp = /\.php$/i.test(clean) ? clean : `${clean}.php`;
+  // Prefer the canonical router (/api/auth/me) over per-action .php shims, so a
+  // stale shim on the host cannot shadow the current API module. The client
+  // automatically falls back to the .php form if the router 404s.
   const list = [
-    joinUrl(API_BASE, withPhp),
     joinUrl(API_BASE, clean),
-    `/api/${withPhp}`,
+    joinUrl(API_BASE, withPhp),
     `/api/${clean}`,
+    `/api/${withPhp}`,
   ];
   return Array.from(new Set(list.map((s) => s.replace(/\/{2,}/g, '/'))));
 }

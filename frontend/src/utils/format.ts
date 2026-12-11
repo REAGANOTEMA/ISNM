@@ -16,6 +16,6 @@ export function initials(name: string): string {
 
 export function truncate(text: string, max = 160): string {
   const clean = text.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim();
-  return clean.length > max ? `${clean.slice(0, max).trimEnd()}â€¦` : clean;
+  return clean.length > max ? `${clean.slice(0, max).trimEnd()}…` : clean;
 }
 

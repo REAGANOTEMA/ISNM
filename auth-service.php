@@ -281,11 +281,16 @@ class AuthenticationService {
         $password    = is_string($password) ? trim($password) : null;
 
         if (empty($indexNumber))
-            return ['success' => false, 'message' => 'Index number is required.'];
-        if (!validateIndexNumber($indexNumber))
-            return ['success' => false, 'message' => 'Invalid index number format'];
+            return ['success' => false, 'code' => 'validation', 'message' => 'Index number or email is required.'];
+        $isEmailLogin = strpos($indexNumber, '@') !== false;
+        if ($isEmailLogin) {
+            if (!validateEmail(strtolower($indexNumber)))
+                return ['success' => false, 'code' => 'validation', 'message' => 'Invalid email format'];
+        } elseif (!validateIndexNumber($indexNumber)) {
+            return ['success' => false, 'code' => 'validation', 'message' => 'Invalid index number format'];
+        }
         if ($this->isStudentAccountLocked($indexNumber))
-            return ['success' => false, 'message' => 'Account temporarily locked. Please try again later.'];
+            return ['success' => false, 'code' => 'locked', 'message' => 'Account temporarily locked. Please try again later.'];
 
         $conn = getConnection();
         if (!$conn) {
@@ -298,25 +303,35 @@ class AuthenticationService {
                     : ((stripos($detail, 'refused') !== false || stripos($detail, 'No connection could be made') !== false)
                         ? 'Cannot reach MySQL/MariaDB. Please start the database service.'
                         : 'Student database is unavailable right now. Please try again shortly.'));
-            return ['success' => false, 'message' => $msg];
+            return ['success' => false, 'code' => 'db_unavailable', 'message' => $msg];
         }
 
-        $q = $conn->prepare("SELECT id, index_number, TRIM(CONCAT_WS(' ', first_name, NULLIF(other_name,''), surname)) AS full_name, phone, password, is_first_login FROM students WHERE index_number = ? LIMIT 1");
+        $q = $conn->prepare("SELECT id, index_number, TRIM(CONCAT_WS(' ', first_name, NULLIF(other_name,''), surname)) AS full_name, phone, password, is_first_login FROM students WHERE index_number = ? OR LOWER(email) = ? LIMIT 1");
 
         $existing = null;
         if ($q) {
-            $q->bind_param('s', $indexNumber);
+            $identifierLookup = strtolower($indexNumber);
+            $q->bind_param('ss', $indexNumber, $identifierLookup);
             if (!$q->execute()) { error_log('$q execute failed: ' . ($q->error ?? 'unknown')); };
             $existing = $q->get_result()->fetch_assoc();
             $q->close();
+        } else {
+            // Older schemas may not expose an email column; fall back to index-only lookup.
+            $q = $conn->prepare("SELECT id, index_number, TRIM(CONCAT_WS(' ', first_name, NULLIF(other_name,''), surname)) AS full_name, phone, password, is_first_login FROM students WHERE index_number = ? LIMIT 1");
+            if ($q) {
+                $q->bind_param('s', $indexNumber);
+                if (!$q->execute()) { error_log('$q execute failed: ' . ($q->error ?? 'unknown')); };
+                $existing = $q->get_result()->fetch_assoc();
+                $q->close();
+            }
         }
 
         if ($existing && !empty($existing['password'])) {
             if (empty($password))
-                return ['success' => false, 'message' => 'Password is required for this account.'];
+                return ['success' => false, 'code' => 'validation', 'message' => 'Password is required for this account.'];
             if (!password_verify($password, $existing['password'])) {
                 $this->recordStudentFailedAttempt($indexNumber);
-                return ['success' => false, 'message' => 'Invalid password. Please try again.'];
+                return ['success' => false, 'code' => 'invalid_credentials', 'message' => 'Invalid password. Please try again.'];
             }
             $this->resetStudentFailedAttempts($existing['id']);
             return ['success' => true, 'first_login' => false, 'user' => [
@@ -330,22 +345,22 @@ class AuthenticationService {
         }
 
         if (empty($fullName) || empty($phoneNumber))
-            return ['success' => false, 'message' => 'Full name and phone number are required for first-time login.'];
+            return ['success' => false, 'code' => 'validation', 'message' => 'Full name and phone number are required for first-time login.'];
         if (!validatePhoneLenient($phoneNumber))
-            return ['success' => false, 'message' => 'Please enter a valid phone number.'];
+            return ['success' => false, 'code' => 'validation', 'message' => 'Please enter a valid phone number.'];
 
         $student = $this->loadOrCreateStudentFromMaster($indexNumber, $fullName, $phoneNumber);
         if (!$student) {
             $this->recordStudentFailedAttempt($indexNumber);
-            return ['success' => false, 'message' => 'Unable to find a matching student profile. Please verify your details.'];
+            return ['success' => false, 'code' => 'invalid_credentials', 'message' => 'Unable to find a matching student profile. Please verify your details.'];
         }
 
         if (!empty($student['password'])) {
             if (empty($password))
-                return ['success' => false, 'message' => 'Password is required for this student account.'];
+                return ['success' => false, 'code' => 'validation', 'message' => 'Password is required for this student account.'];
             if (!password_verify($password, $student['password'])) {
                 $this->recordStudentFailedAttempt($indexNumber);
-                return ['success' => false, 'message' => 'Invalid student credentials. Please check your password.'];
+                return ['success' => false, 'code' => 'invalid_credentials', 'message' => 'Invalid student credentials. Please check your password.'];
             }
         } else {
             $dbName  = trim(preg_replace('/\s+/', ' ', strtolower($student['full_name'] ?? '')));
@@ -354,7 +369,7 @@ class AuthenticationService {
             $inPhone = preg_replace('/[^0-9]/', '', $phoneNumber);
             if ($dbName !== $inName || $dbPhone !== $inPhone) {
                 $this->recordStudentFailedAttempt($indexNumber);
-                return ['success' => false, 'message' => 'Name or phone does not match our records. Please use the exact details you registered with.'];
+                return ['success' => false, 'code' => 'invalid_credentials', 'message' => 'Name or phone does not match our records. Please use the exact details you registered with.'];
             }
         }
 
@@ -383,9 +398,9 @@ class AuthenticationService {
             $email .= '@igangaschoolofnursingandmidwifery.ac.ug';
 
         if (empty($email) || empty($password))
-            return ['success' => false, 'message' => 'Email and password are required'];
+            return ['success' => false, 'code' => 'validation', 'message' => 'Email and password are required'];
         if (!validateEmail($email))
-            return ['success' => false, 'message' => 'Invalid email format'];
+            return ['success' => false, 'code' => 'validation', 'message' => 'Invalid email format'];
 
         $conn = getStaffConnection();
         if (!$conn) {
@@ -399,12 +414,12 @@ class AuthenticationService {
                     : ((stripos($detail, 'refused') !== false || stripos($detail, 'No connection could be made') !== false)
                         ? 'Cannot reach MySQL/MariaDB. Please start the database service.'
                         : 'System database is unavailable right now. Please try again shortly.'));
-            return ['success' => false, 'message' => $msg];
+            return ['success' => false, 'code' => 'db_unavailable', 'message' => $msg];
         }
 
         if ($this->isStaffAccountLocked($email)) {
             error_log("authenticateStaff: Account locked for $email");
-            return ['success' => false, 'message' => 'Account temporarily locked. Please try again later.'];
+            return ['success' => false, 'code' => 'locked', 'message' => 'Account temporarily locked. Please try again later.'];
         }
 
         // Try with staff_roles JOIN first, fall back to staff-only query if table missing
@@ -423,21 +438,21 @@ class AuthenticationService {
             );
             if (!$stmt) {
                 error_log('authenticateStaff prepare failed: ' . $conn->error);
-                return ['success' => false, 'message' => 'Database error. Please contact the system administrator.'];
+                return ['success' => false, 'code' => 'server_error', 'message' => 'Database error. Please contact the system administrator.'];
             }
         }
         $stmt->bind_param('s', $email);
         if (!$stmt->execute()) {
             error_log("authenticateStaff: execute failed for $email: " . $stmt->error);
             $stmt->close();
-            return ['success' => false, 'message' => 'Database error. Please try again.'];
+            return ['success' => false, 'code' => 'server_error', 'message' => 'Database error. Please try again.'];
         }
         $result = $stmt->get_result();
         if (!$result || $result->num_rows === 0) {
             error_log("authenticateStaff: No staff found for email=$email");
             $stmt->close();
             $this->recordStaffFailedAttempt($email);
-            return ['success' => false, 'message' => 'Invalid email or password'];
+            return ['success' => false, 'code' => 'invalid_credentials', 'message' => 'Invalid email or password'];
         }
         $staff = $result->fetch_assoc();
         $stmt->close();
@@ -470,7 +485,7 @@ class AuthenticationService {
         if (!$isActive) {
             error_log("authenticateStaff: Account inactive for $email");
             $this->recordStaffFailedAttempt($email);
-            return ['success' => false, 'message' => 'Invalid email or password'];
+            return ['success' => false, 'code' => 'inactive', 'message' => 'Invalid email or password'];
         }
 
         // Check password — support bcrypt, MD5, sha1, and plain text with auto-rehash
@@ -509,7 +524,7 @@ class AuthenticationService {
         if (!$passwordVerified) {
             error_log("authenticateStaff: Password mismatch for $email");
             $this->recordStaffFailedAttempt($email);
-            return ['success' => false, 'message' => 'Invalid email or password'];
+            return ['success' => false, 'code' => 'invalid_credentials', 'message' => 'Invalid email or password'];
         }
 
         // Auto-upgrade legacy password to bcrypt

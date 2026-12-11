@@ -1,4 +1,4 @@
-﻿<?php
+<?php
 require_once __DIR__ . '/../../includes/bootstrap.php';
 require_once __DIR__ . '/../../includes/EnterpriseAuth.php';
 require_once __DIR__ . '/../modules/dashboard.php';

@@ -1,4 +1,4 @@
-﻿<?php
+<?php
 /**
  * Student Set Viewer Ã¢â‚¬“ Reusable Component
  * 

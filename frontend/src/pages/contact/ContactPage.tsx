@@ -220,7 +220,7 @@ export default function ContactPage() {
                 <p><strong>Directions:</strong> Before C.M.S Trading Centre, along the Jinja,Iganga Highway, after Nekoli Guest House.</p>
                 <p>
                   For admissions enquiries, use the admissions office contacts above. For general enquiries,
-                  call the Principalâ€™s office or send us a message using the form.
+                  call the Principal's office or send us a message using the form.
                 </p>
               </div>
             </Reveal>

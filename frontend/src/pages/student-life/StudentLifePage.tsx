@@ -7,7 +7,7 @@ import { SmartImage } from '@/components/common/SmartImage';
 import { PageHero } from '@/components/pages/PageHero';
 import { FeatureCard } from '@/components/pages/FeatureCard';
 import { CtaBand } from '@/components/pages/CtaBand';
-import { media } from '@/utils/media';
+import { asset, media } from '@/utils/media';
 
 const LIFE = [
   {
@@ -47,7 +47,7 @@ export default function StudentLifePage() {
         <Container>
           <div className="split">
             <Reveal className="split__media">
-              <SmartImage src={media('campus.jpg')} alt="Students on the ISNM campus" />
+              <SmartImage src={asset('campus.jpg')} alt="Students on the ISNM campus" />
               <div className="split__badge">
                 <strong>Community</strong>
                 <span>Life at ISNM</span>

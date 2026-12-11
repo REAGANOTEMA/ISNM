@@ -84,7 +84,7 @@ class EnterpriseAuth {
             } else {
                 session_set_cookie_params(0, $path, '', $secure, true);
             }
-            session_name('ISNMSESSID');
+            session_name('PHPSESSID');
             session_start();
         }
     }

@@ -1,4 +1,4 @@
-﻿<?php
+<?php
 // ISNM Unified Database Connection System
 // Connects to two databases: igangaschool_system + igangaschool_website
 

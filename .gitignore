@@ -5,3 +5,4 @@
 !.env.production
 logs/
 *.log
+.deploy/

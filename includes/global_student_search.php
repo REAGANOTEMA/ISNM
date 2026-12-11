@@ -1,4 +1,4 @@
-﻿<?php
+<?php
 /**
  * Centralized Global Student Search — ISNM
  *

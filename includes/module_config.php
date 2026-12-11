@@ -1095,7 +1095,13 @@ function getFilteredModules(string $userRole): array {
     foreach ($all as $parent) {
         $kids = [];
         foreach ($parent['children'] as $child) {
-            if (userCanAccessModule($child['roles'], $userRole)) {
+            // A child with wildcard roles inherits the parent group's audience,
+            // so shared pages stay inside the department they belong to.
+            $roles = $child['roles'];
+            if ($roles === '*' || $roles === true) {
+                $roles = $parent['roles'];
+            }
+            if (userCanAccessModule($roles, $userRole)) {
                 $kids[] = $child;
             }
         }

@@ -1,4 +1,4 @@
-﻿<?php
+<?php
 /**
  * ISNM Centralized API Router
  * Single entry point for all AJAX requests.
@@ -11,10 +11,13 @@ require_once __DIR__ . '/../includes/EnterpriseAuth.php';
 
 $allowedOrigins = ['http://localhost', 'http://localhost:3000', 'http://127.0.0.1'];
 $origin = $_SERVER['HTTP_ORIGIN'] ?? '';
+$isHttps = (!empty($_SERVER['HTTPS']) && strtolower((string) $_SERVER['HTTPS']) !== 'off')
+    || (strtolower((string) ($_SERVER['HTTP_X_FORWARDED_PROTO'] ?? '')) === 'https');
+$selfScheme = $isHttps ? 'https' : 'http';
 if (in_array($origin, $allowedOrigins)) {
     header('Access-Control-Allow-Origin: ' . $origin);
 } elseif ($origin === '') {
-    header('Access-Control-Allow-Origin: ' . ($_SERVER['SERVER_NAME'] ? ('http://' . $_SERVER['SERVER_NAME']) : ''));
+    header('Access-Control-Allow-Origin: ' . ($_SERVER['SERVER_NAME'] ? ($selfScheme . '://' . $_SERVER['SERVER_NAME']) : ''));
 }
 header('Access-Control-Allow-Methods: GET, POST, PUT, DELETE, OPTIONS');
 header('Access-Control-Allow-Headers: Content-Type, X-CSRF-Token, X-Requested-With');
