@@ -1,5 +1,5 @@
 ﻿import { useEffect, useMemo, useState } from 'react';
-import { ArrowRight, GraduationCap, Pause, Play } from 'lucide-react';
+import { ArrowRight, GraduationCap } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { Container } from '@/components/common/Container';
 import { Button } from '@/components/common/Button';
@@ -104,16 +104,6 @@ export function Hero() {
         </nav>
       </Container>
 
-      <div className="hero__controls">
-        <button type="button" className="hero__control" aria-label={paused ? 'Play slideshow' : 'Pause slideshow'} aria-pressed={paused} onClick={() => setPaused((v) => !v)}>
-          {paused ? <Play size={16} /> : <Pause size={16} />}
-        </button>
-        <div className="hero__dots" role="tablist" aria-label="Campus highlights">
-          {HERO_IMAGES.map((img, position) => (
-            <button key={img.src} type="button" role="tab" aria-selected={position === index} aria-label={`Show highlight ${position + 1}`} className={`hero__dot${position === index ? ' is-active' : ''}`} onClick={() => setIndex(position)} />
-          ))}
-        </div>
-      </div>
       <a className="hero__scroll" href="#stats" aria-label="Scroll to statistics"><span>Explore</span><i aria-hidden="true" /></a>
     </section>
   );
