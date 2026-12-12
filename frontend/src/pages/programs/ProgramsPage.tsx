@@ -1,63 +1,172 @@
-import { ArrowRight, CalendarClock, Clock, GraduationCap, MapPin, Wallet } from 'lucide-react';
+import { useEffect, useMemo, useState } from 'react';
+import {
+  ArrowRight,
+  Award,
+  BadgeCheck,
+  BookOpen,
+  CalendarClock,
+  Clock,
+  GraduationCap,
+  HeartPulse,
+  MapPin,
+  Microscope,
+  ShieldCheck,
+  Sparkles,
+  Stethoscope,
+  Users,
+  Wallet,
+} from 'lucide-react';
+import { Link } from 'react-router-dom';
 import { Container } from '@/components/common/Container';
 import { Reveal } from '@/components/common/Reveal';
 import { SectionHeading } from '@/components/common/SectionHeading';
 import { Button } from '@/components/common/Button';
 import { SmartImage } from '@/components/common/SmartImage';
-import { PageHero } from '@/components/pages/PageHero';
 import { FeatureCard } from '@/components/pages/FeatureCard';
 import { CtaBand } from '@/components/pages/CtaBand';
 import { usePrograms } from '@/hooks/useSiteData';
-import { FALLBACK_PROGRAMS, PROGRAM_BLURBS } from '@/data/programs';
+import { FALLBACK_PROGRAMS, PROGRAM_BLURBS, PROGRAM_FEATURES } from '@/data/programs';
 import { media, phpUrl } from '@/utils/media';
+import type { Program } from '@/types/content';
+
+const HERO_SLIDES = [
+  { src: media('images/diploma-graduates-on-gown-use-it-for-hero.jpg'), alt: 'ISNM graduands on graduation day' },
+  { src: media('images/skills-lab-nurses.jpeg'), alt: 'Student nurses practising in the skills laboratory' },
+  { src: media('images/students-in-class.jpg'), alt: 'Student nurses in a classroom session' },
+  { src: media('images/certificate-nurses-and-midwifery-in-graduation.jpg'), alt: 'Certificate nurses and midwives graduating' },
+  { src: media('images/graduation-celebrations1.jpg'), alt: 'Graduates celebrating at ISNM' },
+];
+
+const IMAGE_BY_CODE: Record<string, string> = {
+  CNN: media('images/students-in-class.jpg'),
+  CNM: media('images/certificate-nurses-and-midwifery-in-graduation.jpg'),
+  DNM: media('images/skills-lab-nurses.jpeg'),
+  DMM: media('images/diploma-2students.jpeg'),
+  DNE: media('images/classes.JPG'),
+  BNM: media('images/graduation-celebrations1.jpg'),
+};
+
+const DEFAULT_CARD_IMAGE = media('images/general-overview.jpeg');
+
+const TYPE_ICON: Record<string, typeof GraduationCap> = {
+  Certificate: BadgeCheck,
+  Diploma: BookOpen,
+  Degree: Award,
+};
 
 const SITES = [
-  { name: 'Iganga Hospital', detail: 'Government Hospital ? 3 km from school ? 200 bed capacity' },
-  { name: 'Bugiri Hospital', detail: 'Government Hospital ? 30 km from school ? 200 bed capacity' },
-  { name: 'Tororo Hospital', detail: 'Government Hospital ? 50 km from school ? 200 bed capacity' },
-  { name: 'Busolwe Hospital', detail: 'Government Hospital ? 40 km from school ? 200 bed capacity' },
-  { name: 'Masafu Hospital', detail: 'Government Hospital ? 40 km from school ? 200 bed capacity' },
-  { name: 'Mbale Regional Referral Hospital', detail: 'Government Hospital ? 80 km from school ? 300 bed capacity' },
+  { name: 'Iganga Hospital', distance: '3 km from campus', beds: '200-bed capacity' },
+  { name: 'Bugiri Hospital', distance: '30 km from campus', beds: '200-bed capacity' },
+  { name: 'Tororo Hospital', distance: '50 km from campus', beds: '200-bed capacity' },
+  { name: 'Busolwe Hospital', distance: '40 km from campus', beds: '200-bed capacity' },
+  { name: 'Masafu Hospital', distance: '40 km from campus', beds: '200-bed capacity' },
+  { name: 'Mbale Regional Referral Hospital', distance: '80 km from campus', beds: '300-bed capacity' },
 ];
 
 const DETAILED = [
   {
-    title: 'Certificate in Nursing', duration: '2? Years',
-    overview: 'Our Certificate in Nursing program provides comprehensive nursing education combining theoretical knowledge with practical clinical experience. Students are trained to provide quality nursing care in various healthcare settings.',
-    entry: ['Must have passed "O" Level in English, Mathematics, Biology, Chemistry and Physics at least with a pass or D for candidates of the New Lower Secondary curriculum','This MUST be obtained at the same sitting','"A" Level is an added advantage',"Attach copies of both O' and A' Level results/certificates"],
-    content: ['Anatomy and Physiology','Pharmacology','Medical Surgical Nursing','Community Health Nursing','Mental Health Nursing','Pediatric Nursing','Research Methodology','Clinical Practicum'],
-    note: 'Students gain hands-on experience at major hospitals including Iganga, Bugiri, Busolwe, Tororo, Masafu, and Mbale Regional Referral hospitals.',
+    code: 'CNN',
+    title: 'Certificate in Nursing',
+    duration: '2½ Years',
+    overview:
+      'Our Certificate in Nursing programme provides comprehensive nursing education, combining theoretical knowledge with practical clinical experience. Students are trained to provide quality nursing care in a range of healthcare settings.',
+    entry: [
+      'Must have passed "O" Level in English, Mathematics, Biology, Chemistry and Physics with at least a pass or D for candidates of the new Lower Secondary curriculum',
+      'This MUST be obtained at the same sitting',
+      '"A" Level is an added advantage',
+      "Attach copies of both O' and A' Level results/certificates",
+    ],
+    content: [
+      'Anatomy and Physiology',
+      'Pharmacology',
+      'Medical Surgical Nursing',
+      'Community Health Nursing',
+      'Mental Health Nursing',
+      'Pediatric Nursing',
+      'Research Methodology',
+      'Clinical Practicum',
+    ],
+    note: 'Students gain hands-on experience at major hospitals including Iganga, Bugiri, Busolwe, Tororo, Masafu and Mbale Regional Referral hospitals.',
     image: media('images/skills-lab-nurses.jpeg'),
   },
   {
-    title: 'Certificate in Midwifery', duration: '2? Years',
-    overview: 'Our Certificate in Midwifery program specializes in maternal and child health, preparing students to provide comprehensive midwifery care including antenatal, intrapartum, and postnatal services.',
-    entry: ['Must have passed "O" Level in English, Mathematics, Biology, Chemistry and Physics at least with a pass or D for candidates of the New Lower Secondary curriculum','This MUST be obtained at the same sitting','"A" Level is an added advantage',"Attach copies of both O' and A' Level results/certificates"],
-    content: ['Midwifery Foundations','Antenatal Care','Intrapartum Care','Postnatal Care','Newborn Care','Family Planning','High Risk Pregnancy Management','Clinical Practicum'],
+    code: 'CNM',
+    title: 'Certificate in Midwifery',
+    duration: '2½ Years',
+    overview:
+      'Our Certificate in Midwifery programme specialises in maternal and child health, preparing students to provide comprehensive midwifery care including antenatal, intrapartum and postnatal services.',
+    entry: [
+      'Must have passed "O" Level in English, Mathematics, Biology, Chemistry and Physics with at least a pass or D for candidates of the new Lower Secondary curriculum',
+      'This MUST be obtained at the same sitting',
+      '"A" Level is an added advantage',
+      "Attach copies of both O' and A' Level results/certificates",
+    ],
+    content: [
+      'Midwifery Foundations',
+      'Antenatal Care',
+      'Intrapartum Care',
+      'Postnatal Care',
+      'Newborn Care',
+      'Family Planning',
+      'High Risk Pregnancy Management',
+      'Clinical Practicum',
+    ],
     note: 'Extensive hands-on training in delivery rooms and maternity wards at partner hospitals, ensuring students gain practical experience in real delivery situations.',
     image: media('images/certificate-nurses-and-midwifery-in-graduation.jpg'),
   },
   {
-    title: 'Diploma in Nursing - Extension', duration: '1? Years',
-    overview: 'This extension program is designed for enrolled nurses who wish to upgrade to diploma level, providing advanced nursing knowledge and leadership skills.',
-    entry: ['Must have qualified as an Enrolled Nurse from a recognized Institution','Must have a pass slip and a Certificate from the Uganda Nurses and Midwives Examinations Board (UNMEB)','Must have a Certificate of Enrolment from the Uganda Nurses and Midwives Council (UNMC)','Must have an experience of two (2) years in the field'],
-    content: ['Advanced Nursing Concepts','Nursing Leadership and Management','Advanced Medical Surgical Nursing','Research and Evidence-Based Practice','Healthcare Ethics and Law','Quality Improvement in Healthcare','Teaching and Supervision Skills'],
-    note: 'Graduates can work as senior nurses, nursing officers, nurse managers, and pursue further education to become nurse educators or advanced practice nurses.',
+    code: 'DNM-EXT',
+    title: 'Diploma in Nursing — Extension',
+    duration: '1½ Years',
+    overview:
+      'This extension programme is designed for enrolled nurses who wish to upgrade to diploma level, providing advanced nursing knowledge and leadership skills.',
+    entry: [
+      'Must have qualified as an Enrolled Nurse from a recognised institution',
+      'Must have a pass slip and a certificate from the Uganda Nurses and Midwives Examinations Board (UNMEB)',
+      'Must have a Certificate of Enrolment from the Uganda Nurses and Midwives Council (UNMC)',
+      'Must have an experience of two (2) years in the field',
+    ],
+    content: [
+      'Advanced Nursing Concepts',
+      'Nursing Leadership and Management',
+      'Advanced Medical Surgical Nursing',
+      'Research and Evidence-Based Practice',
+      'Healthcare Ethics and Law',
+      'Quality Improvement in Healthcare',
+      'Teaching and Supervision Skills',
+    ],
+    note: 'Graduates can work as senior nurses, nursing officers and nurse managers, and pursue further education to become nurse educators or advanced practice nurses.',
     image: media('images/students-in-class.jpg'),
   },
   {
-    title: 'Diploma in Midwifery - Extension', duration: '1? Years',
-    overview: 'This extension program is designed for enrolled midwives who wish to upgrade to diploma level, providing advanced midwifery skills and specialized knowledge in maternal health.',
-    entry: ['Must have qualified as an Enrolled Midwife from a recognized Institution','Must have a pass slip and a Certificate from the Uganda Nurses and Midwives Examinations Board (UNMEB)','Must have a Certificate of Enrolment from the Uganda Nurses and Midwives Council (UNMC)','Must have an experience of two (2) years in the field'],
-    content: ['Advanced Midwifery Practice','High Risk Obstetrics','Neonatal Intensive Care','Gynecological Nursing','Midwifery Research','Healthcare Management','Reproductive Health Policy'],
-    note: 'Graduates can work as senior midwives, maternity ward managers, reproductive health specialists, and pursue roles in healthcare policy and administration.',
+    code: 'DMM-EXT',
+    title: 'Diploma in Midwifery — Extension',
+    duration: '1½ Years',
+    overview:
+      'This extension programme is designed for enrolled midwives who wish to upgrade to diploma level, providing advanced midwifery skills and specialised knowledge in maternal health.',
+    entry: [
+      'Must have qualified as an Enrolled Midwife from a recognised institution',
+      'Must have a pass slip and a certificate from the Uganda Nurses and Midwives Examinations Board (UNMEB)',
+      'Must have a Certificate of Enrolment from the Uganda Nurses and Midwives Council (UNMC)',
+      'Must have an experience of two (2) years in the field',
+    ],
+    content: [
+      'Advanced Midwifery Practice',
+      'High Risk Obstetrics',
+      'Neonatal Intensive Care',
+      'Gynaecological Nursing',
+      'Midwifery Research',
+      'Healthcare Management',
+      'Reproductive Health Policy',
+    ],
+    note: 'Graduates can work as senior midwives, maternity ward managers and reproductive health specialists, and pursue roles in healthcare policy and administration.',
     image: media('images/diploma-2students.jpeg'),
   },
 ];
 
 const TRAINING = [
   'Each semester, students spend 8 weeks at practicum sites.',
-  'Clinical mentors at hospitals provide daily supervision.',
+  'Clinical mentors at partner hospitals provide daily supervision.',
   'Students rotate through partner hospitals during their training.',
 ];
 
@@ -68,95 +177,263 @@ const STEPS = [
   { title: 'Offer and registration', text: 'Successful applicants receive an offer and a registration guide for the intake.' },
 ];
 
-const ugx = (value: number | null): string =>
-  value === null
+const ugx = (value: number | null | undefined): string =>
+  value === null || value === undefined
     ? 'On request'
     : new Intl.NumberFormat('en-UG', { style: 'currency', currency: 'UGX', maximumFractionDigits: 0 }).format(value);
+
+function ProgrammeHero() {
+  const [index, setIndex] = useState(0);
+  const [paused, setPaused] = useState(false);
+  const reduced = useMemo(
+    () => typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches,
+    [],
+  );
+
+  useEffect(() => {
+    if (reduced || paused) return;
+    const timer = window.setInterval(() => {
+      setIndex((current) => (current + 1) % HERO_SLIDES.length);
+    }, 5200);
+    return () => window.clearInterval(timer);
+  }, [reduced, paused]);
+
+  return (
+    <section
+      className="program-hero"
+      aria-label="Academic programmes at Iganga School of Nursing and Midwifery"
+      onMouseEnter={() => setPaused(true)}
+      onMouseLeave={() => setPaused(false)}
+    >
+      <div className="program-hero__media" aria-hidden="true">
+        {HERO_SLIDES.map((slide, position) => (
+          <SmartImage
+            key={slide.src}
+            src={slide.src}
+            alt=""
+            eager={position === 0}
+            sizes="100vw"
+            className={`program-hero__img${position === index ? ' is-active' : ''}`}
+          />
+        ))}
+        <span className="program-hero__veil" />
+      </div>
+      <div className="program-hero__ambient" aria-hidden="true">
+        <span className="program-hero__orb program-hero__orb--a" />
+        <span className="program-hero__orb program-hero__orb--b" />
+        <span className="program-hero__grid" />
+      </div>
+
+      <Container className="program-hero__inner">
+        <nav className="program-hero__crumbs" aria-label="Breadcrumb">
+          <span className="program-hero__crumb">
+            <Link to="/">Home</Link>
+            <ArrowRight size={12} aria-hidden="true" />
+          </span>
+          <span className="program-hero__crumb">Programs</span>
+        </nav>
+
+        <p className="eyebrow eyebrow--light">Academic programmes</p>
+        <h1 className="program-hero__title">
+          Where compassion becomes <em>clinical mastery</em>.
+        </h1>
+        <p className="program-hero__subtitle">
+          Rigorous classroom learning, modern skills laboratories and supervised practice in partner
+          hospitals — six accredited pathways into a healthcare career that changes lives.
+        </p>
+
+        <div className="program-hero__actions">
+          <Button href={phpUrl('application.php')} variant="gold" size="lg" icon={<ArrowRight size={18} />}>
+            Apply now
+          </Button>
+          <Button href="#catalogue" variant="glass" size="lg" icon={<GraduationCap size={18} />}>
+            Explore the catalogue
+          </Button>
+        </div>
+
+        <ul className="program-hero__chips">
+          <li><ShieldCheck size={15} aria-hidden="true" /> UNMEB accredited</li>
+          <li><Stethoscope size={15} aria-hidden="true" /> Partner-hospital practice</li>
+          <li><Microscope size={15} aria-hidden="true" /> Modern skills laboratories</li>
+        </ul>
+      </Container>
+
+      <div className="program-hero__dots" role="tablist" aria-label="Campus highlights">
+        {HERO_SLIDES.map((slide, position) => (
+          <button
+            key={slide.src}
+            type="button"
+            role="tab"
+            aria-selected={position === index}
+            aria-label={`Show programme highlight ${position + 1}`}
+            className={`program-hero__dot${position === index ? ' is-active' : ''}`}
+            onClick={() => setIndex(position)}
+          />
+        ))}
+      </div>
+    </section>
+  );
+}
 
 export default function ProgramsPage() {
   const { data, isLoading } = usePrograms();
   const programmes = data && data.length > 0 ? data : isLoading ? [] : FALLBACK_PROGRAMS;
+  const [typeFilter, setTypeFilter] = useState('All');
+
+  const typeOptions = useMemo(() => {
+    const types = Array.from(new Set(programmes.map((programme) => programme.type ?? 'Programme')));
+    return ['All', ...types];
+  }, [programmes]);
+
+  const visible = useMemo(
+    () => (typeFilter === 'All' ? programmes : programmes.filter((p) => (p.type ?? 'Programme') === typeFilter)),
+    [programmes, typeFilter],
+  );
+
+  const counts = useMemo(() => {
+    const base: Record<string, number> = { All: programmes.length };
+    programmes.forEach((programme) => {
+      const key = programme.type ?? 'Programme';
+      base[key] = (base[key] ?? 0) + 1;
+    });
+    return base;
+  }, [programmes]);
 
   return (
     <>
-      <PageHero
-        eyebrow="Academic Programs"
-        title="Our Academic Programs"
-        subtitle="Comprehensive nursing and midwifery pathways that combine rigorous classroom learning with supervised clinical practice in partner hospitals."
-        image={media('images/certificate-students-good-for-hero-andsome-pages-as-well.jpg')}
-        crumbs={[{ label: 'Home', to: '/' }, { label: 'Programs' }]}
-        actions={
-          <Button href={phpUrl('application.php')} variant="gold" icon={<ArrowRight size={16} />}>
-            Apply Now
-          </Button>
-        }
-      />
+      <ProgrammeHero />
 
-      <section className="section section--white">
+      <section className="section section--white programs-catalogue" id="catalogue">
         <Container>
           <SectionHeading
             eyebrow="Programme catalogue"
             title="Choose the pathway that fits your calling"
-            subtitle="Quality healthcare education for tomorrow's professionals. Our catalogue is loaded live from the school records."
+            subtitle="Quality healthcare education for tomorrow's professionals. The catalogue is loaded live from the school records."
           />
-          <div className="program-grid">
-            {isLoading
-              ? Array.from({ length: 6 }).map((_, index) => (<div key={`p-skeleton-${index}`} className="skeleton skeleton-card" />))
-              : programmes.map((programme, index) => (
-                  <Reveal key={programme.code + programme.id} delay={index * 50}>
-                    <article className="program-card">
-                      <div className="program-card__top">
-                        <span className="program-card__code">{programme.code}</span>
-                        <span className="program-card__type">{programme.type ?? 'Programme'}</span>
-                      </div>
-                      <h3 className="program-card__title">{programme.name}</h3>
-                      <p className="program-card__meta">
-                        <span><Clock size={14} aria-hidden="true" /><strong>{programme.durationYears ?? 'N/A'} years</strong></span>
-                        <span><Wallet size={14} aria-hidden="true" />{ugx(programme.totalFee)}</span>
-                      </p>
-                      <p className="program-card__body" style={{ color: 'var(--ink-500)', lineHeight: 1.65 }}>
-                        {PROGRAM_BLURBS[programme.code] ?? 'A healthcare programme designed to develop competent, compassionate professionals.'}
-                      </p>
-                      <div className="program-card__actions">
-                        <Button href={phpUrl('application.php')} variant="navy" size="sm" icon={<ArrowRight size={14} />}>Apply</Button>
-                        <Button href="/admissions" variant="outline" size="sm">Entry requirements</Button>
-                      </div>
-                    </article>
-                  </Reveal>
-                ))}
+
+          <div className="program-filter" role="tablist" aria-label="Filter programmes by level">
+            {typeOptions.map((type) => (
+              <button
+                key={type}
+                type="button"
+                role="tab"
+                aria-selected={typeFilter === type}
+                className={`program-filter__pill${typeFilter === type ? ' is-active' : ''}`}
+                onClick={() => setTypeFilter(type)}
+              >
+                {type}
+                <span className="program-filter__count">{counts[type] ?? 0}</span>
+              </button>
+            ))}
           </div>
+
+          <div className="program-grid program-grid--cinematic">
+            {isLoading
+              ? Array.from({ length: 6 }).map((_, index) => (
+                  <div key={`p-skeleton-${index}`} className="skeleton skeleton-card" />
+                ))
+              : visible.map((programme: Program, index: number) => {
+                  const TypeIcon = TYPE_ICON[programme.type ?? ''] ?? GraduationCap;
+                  return (
+                    <Reveal key={`${programme.code}-${programme.id}`} delay={index * 55}>
+                      <article className="program-card program-card--media">
+                        <div className="program-card__media">
+                          <SmartImage
+                            src={IMAGE_BY_CODE[programme.code] ?? DEFAULT_CARD_IMAGE}
+                            alt={`${programme.name} at ISNM`}
+                            className="program-card__img"
+                            sizes="(max-width: 720px) 100vw, 33vw"
+                          />
+                          <span className="program-card__scrim" aria-hidden="true" />
+                          <span className="program-card__code">{programme.code}</span>
+                          <span className="program-card__tag">
+                            <TypeIcon size={13} aria-hidden="true" />
+                            {programme.type ?? 'Programme'}
+                          </span>
+                        </div>
+                        <div className="program-card__panel">
+                          <h3 className="program-card__title">{programme.name}</h3>
+                          <p className="program-card__lead">
+                            {PROGRAM_BLURBS[programme.code] ??
+                              'A healthcare programme designed to develop competent, compassionate professionals.'}
+                          </p>
+                          <ul className="program-card__features">
+                            {(PROGRAM_FEATURES[programme.code] ?? []).slice(0, 2).map((feature) => (
+                              <li key={feature}>
+                                <Sparkles size={13} aria-hidden="true" /> {feature}
+                              </li>
+                            ))}
+                          </ul>
+                          <p className="program-card__meta">
+                            <span><Clock size={14} aria-hidden="true" /><strong>{programme.durationYears ?? 'N/A'} years</strong></span>
+                            <span><Wallet size={14} aria-hidden="true" />{ugx(programme.totalFee)}</span>
+                          </p>
+                          <div className="program-card__actions">
+                            <Button href={phpUrl('application.php')} variant="navy" size="sm" icon={<ArrowRight size={14} />}>
+                              Apply
+                            </Button>
+                            <Button to="/admissions" variant="outline" size="sm">
+                              Entry requirements
+                            </Button>
+                          </div>
+                        </div>
+                      </article>
+                    </Reveal>
+                  );
+                })}
+          </div>
+          {!isLoading && visible.length === 0 ? (
+            <p className="program-empty">No programmes in this category right now. Please check back soon.</p>
+          ) : null}
         </Container>
       </section>
 
       <section className="section section--cream">
         <Container>
-          <SectionHeading eyebrow="Program Details" title="Our Academic Programs" subtitle="ISNM offers comprehensive nursing and midwifery programs designed to produce competent healthcare professionals." />
-          <div className="program-detail-list">
-            {DETAILED.map((p, i) => (
-              <Reveal key={p.title} delay={i * 60}>
-                <article className="program-detail">
-                  <div className="program-detail__media">
-                    <SmartImage src={p.image} alt={p.title} />
-                    <span className="program-detail__badge">{p.duration}</span>
+          <SectionHeading
+            eyebrow="Programme pathways"
+            title="A closer look at each pathway"
+            subtitle="Entry requirements, course content and clinical expectations for our flagship programmes."
+          />
+          <div className="program-pathways">
+            {DETAILED.map((programme, index) => (
+              <Reveal key={programme.title} delay={index * 60}>
+                <article className={`program-pathway${index % 2 === 1 ? ' program-pathway--reverse' : ''}`}>
+                  <div className="program-pathway__media">
+                    <SmartImage src={programme.image} alt={programme.title} className="program-pathway__img" />
+                    <span className="program-pathway__badge">{programme.duration}</span>
+                    <span className="program-pathway__code">{programme.code.replace('-EXT', '')}</span>
                   </div>
-                  <div className="program-detail__body">
-                    <p className="eyebrow">Program Overview</p>
-                    <h3>{p.title}</h3>
-                    <p className="program-detail__overview">{p.overview}</p>
-                    <div className="program-detail__cols">
+                  <div className="program-pathway__body">
+                    <p className="eyebrow">Programme overview</p>
+                    <h3>{programme.title}</h3>
+                    <p className="program-pathway__overview">{programme.overview}</p>
+                    <div className="program-pathway__cols">
                       <div>
-                        <h4>Entry Requirements</h4>
-                        <ul>{p.entry.map((e) => <li key={e}>{e}</li>)}</ul>
+                        <h4>Entry requirements</h4>
+                        <ul className="program-pathway__entry">
+                          {programme.entry.map((item) => (
+                            <li key={item}><BadgeCheck size={15} aria-hidden="true" />{item}</li>
+                          ))}
+                        </ul>
                       </div>
                       <div>
-                        <h4>Course Content</h4>
-                        <ul className="program-detail__tags">{p.content.map((c) => <li key={c}>{c}</li>)}</ul>
+                        <h4>Course content</h4>
+                        <ul className="program-pathway__tags">
+                          {programme.content.map((item) => (
+                            <li key={item}>{item}</li>
+                          ))}
+                        </ul>
                       </div>
                     </div>
-                    <p className="program-detail__note">{p.note}</p>
-                    <div className="program-card__actions" style={{ marginTop: 14 }}>
-                      <Button href={phpUrl('application.php')} variant="navy" size="sm" icon={<ArrowRight size={14} />}>Apply Now</Button>
-                      <Button href="/contact" variant="outline" size="sm">Talk to Admissions</Button>
+                    <p className="program-pathway__note">{programme.note}</p>
+                    <div className="program-pathway__actions">
+                      <Button href={phpUrl('application.php')} variant="navy" size="sm" icon={<ArrowRight size={14} />}>
+                        Apply now
+                      </Button>
+                      <Button to="/contact" variant="outline" size="sm">
+                        Talk to admissions
+                      </Button>
                     </div>
                   </div>
                 </article>
@@ -166,28 +443,33 @@ export default function ProgramsPage() {
         </Container>
       </section>
 
-      <section className="section section--cream">
+      <section className="section section--white">
         <Container>
           <SectionHeading
-            eyebrow="Clinical Training"
-            title="Clinical Practicum Sites"
+            eyebrow="Clinical training"
+            title="Clinical practicum sites"
             subtitle="ISNM has entered into Memoranda of Understanding with major hospitals to provide students with hands-on practical experience."
           />
-          <div className="feature-grid">
+          <div className="clinical-grid">
             {SITES.map((site, index) => (
-              <Reveal key={site.name} delay={index * 50}>
-                <FeatureCard icon={<MapPin size={22} />} title={site.name}>
-                  <p>{site.detail}</p>
-                </FeatureCard>
+              <Reveal key={site.name} delay={index * 45}>
+                <article className="clinical-card">
+                  <span className="clinical-card__icon"><MapPin size={20} aria-hidden="true" /></span>
+                  <div>
+                    <h3>{site.name}</h3>
+                    <p>{site.distance}</p>
+                    <span className="clinical-card__meta"><HeartPulse size={13} aria-hidden="true" /> {site.beds}</span>
+                  </div>
+                </article>
               </Reveal>
             ))}
           </div>
         </Container>
       </section>
 
-      <section className="section section--white">
+      <section className="section section--paper">
         <Container>
-          <SectionHeading eyebrow="Clinical Training Structure" title="How clinical learning works" />
+          <SectionHeading eyebrow="Clinical training structure" title="How clinical learning works" />
           <div className="feature-grid">
             {TRAINING.map((item, index) => (
               <Reveal key={item} delay={index * 70}>
@@ -200,13 +482,13 @@ export default function ProgramsPage() {
         </Container>
       </section>
 
-      <section className="section section--paper">
+      <section className="section section--white">
         <Container>
-          <SectionHeading eyebrow="Admission Process" title="Four steps to enrolment" />
+          <SectionHeading eyebrow="Admission process" title="Four steps to enrolment" />
           <div className="feature-grid feature-grid--four">
             {STEPS.map((step, index) => (
               <Reveal key={step.title} delay={index * 60}>
-                <FeatureCard icon={<GraduationCap size={22} />} index={`0${index + 1}`} title={step.title}>
+                <FeatureCard icon={<Users size={22} />} index={`0${index + 1}`} title={step.title}>
                   <p>{step.text}</p>
                 </FeatureCard>
               </Reveal>
@@ -217,14 +499,14 @@ export default function ProgramsPage() {
 
       <CtaBand
         eyebrow="Take the next step"
-        title="Take the Next Step in Your Healthcare Career"
+        title="Take the next step in your healthcare career"
         image={media('images/graduation-celebrations1.jpg')}
         actions={
           <>
             <Button href={phpUrl('application.php')} variant="gold" icon={<ArrowRight size={16} />}>
               Begin your application
             </Button>
-            <Button href="/contact" variant="glass">Talk to admissions</Button>
+            <Button to="/contact" variant="glass">Talk to admissions</Button>
           </>
         }
       />

@@ -5,55 +5,55 @@
      ============================================================ */
 
   /* ---- Cream foundation ---- */
-  --cream: #F6EBDD;
-  --cream-warm: #F1E0C6;
-  --cream-deep: #E7D1AE;
-  --cream-50: #FFFBF4;
-  --cream-100: #FFF5E4;
-  --ivory: #FFF9F0;
+  --cream: #F7F1E8;
+  --cream-warm: #F3E9DA;
+  --cream-deep: #EADCC9;
+  --cream-50: #FFFDF8;
+  --cream-100: #FBF4EA;
+  --ivory: #F7F1E8;
 
   /* ---- Chocolate (headings, navigation, premium accents) ---- */
-  --chocolate: #593526;
-  --chocolate-800: #2B1913;
-  --chocolate-700: #38231D;
-  --chocolate-600: #4A2E22;
-  --chocolate-500: #6B4632;
+  --chocolate: #493027;
+  --chocolate-800: #2D211D;
+  --chocolate-700: #3A2820;
+  --chocolate-600: #493027;
+  --chocolate-500: #5C4638;
   --chocolate-300: #8C6A57;
-  --chocolate-soft: rgba(89, 53, 38, 0.09);
-  --chocolate-mist: rgba(89, 53, 38, 0.16);
+  --chocolate-soft: rgba(73, 48, 39, 0.09);
+  --chocolate-mist: rgba(73, 48, 39, 0.16);
 
   /* ---- Nursing blue (trust, clinical excellence) ---- */
-  --nurse-blue: #287DA8;
-  --nurse-blue-700: #164E73;
-  --nurse-blue-600: #1F6B92;
-  --nurse-blue-300: #8FC0D8;
-  --nurse-blue-soft: #E5F1F7;
-  --nurse-blue-mist: rgba(40, 125, 168, 0.12);
+  --nurse-blue: #236B91;
+  --nurse-blue-700: #16445F;
+  --nurse-blue-600: #1E5C7E;
+  --nurse-blue-300: #8FB9CF;
+  --nurse-blue-soft: #E3EFF5;
+  --nurse-blue-mist: rgba(35, 107, 145, 0.12);
 
   /* ---- Elegant green (success, growth, health) ---- */
-  --green-500: #39865B;
-  --green-600: #20583E;
-  --green-300: #8FCFAE;
-  --green-soft: #E7F4EC;
+  --green-500: #39734F;
+  --green-600: #245139;
+  --green-300: #8FC0A3;
+  --green-soft: #E7F1EB;
 
   /* Map legacy brand names onto the official palette so every
      existing component inherits the new identity automatically. */
-  --navy-950: #2B1913;
-  --navy-900: #38231D;
-  --navy-800: #4A2E22;
-  --navy-700: #593526;
-  --navy-600: #6B4632;
-  --navy-500: #7E5640;
-  --navy-100: #F3E6DA;
+  --navy-950: #2D211D;
+  --navy-900: #2D211D;
+  --navy-800: #3A2820;
+  --navy-700: #493027;
+  --navy-600: #5C4638;
+  --navy-500: #6E5A4E;
+  --navy-100: #F3E9DA;
 
-  --gold-500: #2F87B3;
-  --gold-600: #24729B;
-  --gold-700: #164E73;
-  --gold-400: #6FB0CE;
-  --gold-300: #A6CFE2;
-  --gold-soft: rgba(40, 125, 168, 0.12);
+  --gold-500: #236B91;
+  --gold-600: #1E5C7E;
+  --gold-700: #16445F;
+  --gold-400: #6BA3BF;
+  --gold-300: #A6C9DA;
+  --gold-soft: rgba(35, 107, 145, 0.12);
 
-  --accent: #287DA8;
+  --accent: #236B91;
   --muted: #8C7A6D;
 
   /* ---- Warm neutrals / ink ---- */

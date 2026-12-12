@@ -22,11 +22,15 @@ class EnterpriseAuth {
         'hr-manager',
         'school-librarian',
         'head-of-department',
+        'head-of-nursing',
+        'head-of-midwifery',
+        'matron',
         'bursar',
         'deputy-principal',
         'principal',
         'academic-registrar',
         'director',
+        'system-administrator',
         'director-general',
         'ceo',
     ];
@@ -40,11 +44,15 @@ class EnterpriseAuth {
         'hr-manager'           => ['dashboard', 'staff', 'payroll', 'recruitment', 'appraisals', 'leaves'],
         'school-librarian'     => ['dashboard', 'library', 'inventory'],
         'head-of-department'   => ['dashboard', 'staff', 'budget', 'reports', 'curriculum'],
+        'head-of-nursing'      => ['dashboard', 'staff', 'budget', 'reports', 'curriculum'],
+        'head-of-midwifery'    => ['dashboard', 'staff', 'budget', 'reports', 'curriculum'],
+        'matron'               => ['dashboard', 'staff', 'budget', 'reports', 'curriculum'],
         'bursar'               => ['dashboard', 'fees', 'payments', 'ledger', 'payroll', 'reports', 'tax'],
         'deputy-principal'     => ['dashboard', 'students', 'staff', 'discipline', 'academics'],
         'principal'            => ['dashboard', 'students', 'staff', 'academics', 'discipline', 'reports'],
         'academic-registrar'   => ['dashboard', 'students', 'exams', 'transcripts', 'graduation', 'certificates'],
         'director'             => ['dashboard', 'budget', 'reports', 'staff', 'strategic'],
+        'system-administrator' => ['dashboard', 'all'],
         'director-general'     => ['dashboard', 'all'],
         'ceo'                  => ['dashboard', 'all'],
     ];
@@ -107,25 +115,79 @@ class EnterpriseAuth {
 
     private function normalizeRole(string $role): string {
         $role = strtolower(trim($role));
-        // Map legacy role names to canonical form
+        // Collapse punctuation/whitespace so "Director  Academics",
+        // "Director-Academics" and "director of academics" share a key.
+        $key = trim(preg_replace('/[^a-z0-9]+/', ' ', $role));
+
+        // Map every role_name found in staff_roles (plus common legacy names)
+        // onto a canonical role so permissions and dashboards resolve.
         $map = [
-            'admin' => 'director',
-            'owner' => 'director-general',
-            'teachers' => 'lecturer',
-            'teacher' => 'lecturer',
-            'lecturers' => 'lecturer',
-            'students' => 'student',
-            'school principal' => 'principal',
-            'school bursar' => 'bursar',
-            'school secretary' => 'secretary',
-            'school librarian' => 'school-librarian',
-            'hr manager' => 'hr-manager',
-            'academic registrar' => 'academic-registrar',
-            'director general' => 'director-general',
-            'deputy principal' => 'deputy-principal',
-            'head of department' => 'head-of-department',
+            'admin'                    => 'director',
+            'administrator'            => 'director',
+            'system administrator'     => 'system-administrator',
+            'system admin'             => 'system-administrator',
+            'ict administrator'        => 'system-administrator',
+            'owner'                    => 'director-general',
+            'director general'         => 'director-general',
+            'chief executive officer'  => 'ceo',
+            'director'                 => 'director',
+            'director academics'       => 'director',
+            'director academic'        => 'director',
+            'director of academics'    => 'director',
+            'director admissions'      => 'director',
+            'director of admissions'   => 'director',
+            'director finance'         => 'director',
+            'director of finance'      => 'director',
+            'director ict'             => 'director',
+            'director of ict'          => 'director',
+            'academic registrar'       => 'academic-registrar',
+            'registrar'                => 'academic-registrar',
+            'school principal'         => 'principal',
+            'principal'                => 'principal',
+            'deputy principal'         => 'deputy-principal',
+            'school bursar'            => 'bursar',
+            'bursar'                   => 'bursar',
+            'school secretary'         => 'secretary',
+            'secretary'                => 'secretary',
+            'school librarian'         => 'school-librarian',
+            'librarian'                => 'school-librarian',
+            'hr manager'               => 'hr-manager',
+            'human resource manager'   => 'hr-manager',
+            'head of department'       => 'head-of-department',
+            'head of nursing'          => 'head-of-nursing',
+            'head nursing'             => 'head-of-nursing',
+            'head of midwifery'        => 'head-of-midwifery',
+            'head midwifery'           => 'head-of-midwifery',
+            'matron'                   => 'matron',
+            'lecturer'                 => 'lecturer',
+            'lecturers'                => 'lecturer',
+            'senior lecturer'          => 'lecturer',
+            'senior lecturers'         => 'lecturer',
+            'teacher'                  => 'lecturer',
+            'teachers'                 => 'lecturer',
+            'tutor'                    => 'lecturer',
+            'student'                  => 'student',
+            'students'                 => 'student',
+            'non teaching staff'       => 'non-teaching-staff',
+            'non-teaching-staff'       => 'non-teaching-staff',
+            'support staff'            => 'non-teaching-staff',
+            'alumni relations officer' => 'non-teaching-staff',
+            'computer lab manager'     => 'non-teaching-staff',
+            'skills lab manager'       => 'non-teaching-staff',
+            'skills lab technician'    => 'non-teaching-staff',
+            'driver'                   => 'non-teaching-staff',
+            'events coordinator'       => 'non-teaching-staff',
+            'guild president'          => 'non-teaching-staff',
+            'security officer'         => 'non-teaching-staff',
+            'sickbay nurse'            => 'non-teaching-staff',
+            'storekeeper'              => 'non-teaching-staff',
+            'warden'                   => 'non-teaching-staff',
         ];
-        return $map[$role] ?? $role;
+        if (isset($map[$key])) {
+            return $map[$key];
+        }
+        // Preserve already-canonical values and genuinely unknown roles.
+        return $role;
     }
 
     // ── Authentication ──
@@ -265,6 +327,7 @@ class EnterpriseAuth {
         $map = [
             'ceo' => 'dashboards/ceo.php',
             'director-general' => 'dashboards/director-general.php',
+            'system-administrator' => 'dashboards/system-admin.php',
             'director' => 'dashboards/director-academics.php',
             'academic-registrar' => 'dashboards/academic-registrar.php',
             'principal' => 'dashboards/school-principal.php',
@@ -275,6 +338,9 @@ class EnterpriseAuth {
             'school-librarian' => 'dashboards/school-librarian.php',
             'lecturer' => 'dashboards/lecturers.php',
             'head-of-department' => 'dashboards/head-nursing.php',
+            'head-of-nursing' => 'dashboards/head-nursing.php',
+            'head-of-midwifery' => 'dashboards/head-midwifery.php',
+            'matron' => 'dashboards/matrons.php',
             'student' => 'student_panel/index.php',
             'non-teaching-staff' => 'dashboards/non-teaching-staff.php',
         ];
