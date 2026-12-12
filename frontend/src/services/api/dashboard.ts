@@ -10,12 +10,8 @@ export const dashboardApi = {
       signal,
     ),
 
-  getModule: (params: { key: string; title: string; route: string }, signal?: AbortSignal) => {
-    const query = new URLSearchParams({
-      key: params.key,
-      title: params.title,
-      route: params.route,
-    });
+  getModule: (key: string, signal?: AbortSignal) => {
+    const query = new URLSearchParams({ key });
     return apiGet<{ module: ModuleDetail }>(`/dashboard/module?${query.toString()}`, signal).then(
       (data) => data.module,
     );

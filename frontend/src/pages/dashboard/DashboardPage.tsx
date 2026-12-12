@@ -97,9 +97,13 @@ function OverviewBody({ data }: { data: DashboardOverview }) {
             {greeting()}, {data.user.full_name?.split(' ')[0] || 'there'}.
           </h1>
           <p className="dash-hero__sub">
-            Welcome to your ISNM management workspace. Everything you have access to is organised by module below.
+            {data.workspace?.description
+              || 'Welcome to your ISNM management workspace. Everything you have access to is organised by module below.'}
           </p>
           <div className="dash-meta-row">
+            {data.workspace?.label ? (
+              <span><Building2 size={14} /> {data.workspace.label}</span>
+            ) : null}
             {data.user.email ? (
               <span><Mail size={14} /> {data.user.email}</span>
             ) : null}

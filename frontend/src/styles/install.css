@@ -1,0 +1,477 @@
+/* ISNM — Install / PWA page */
+
+.install-page {
+  background:
+    radial-gradient(1100px 520px at 12% -12%, rgba(49, 95, 125, 0.16), transparent 62%),
+    radial-gradient(900px 460px at 100% 0%, rgba(102, 59, 66, 0.1), transparent 58%),
+    var(--cream);
+  padding-bottom: clamp(48px, 7vw, 96px);
+}
+
+.install-hero {
+  position: relative;
+  overflow: hidden;
+  color: var(--white);
+  background:
+    radial-gradient(760px 420px at 82% -30%, rgba(255, 255, 255, 0.14), transparent 60%),
+    linear-gradient(135deg, var(--navy-950) 0%, var(--navy-800) 56%, var(--navy-700) 100%);
+  padding: clamp(40px, 6vw, 76px) 0 clamp(60px, 7vw, 92px);
+  padding-top: calc(clamp(40px, 6vw, 76px) + env(safe-area-inset-top, 0px));
+}
+
+.install-hero::after {
+  content: '';
+  position: absolute;
+  inset: auto 0 -1px 0;
+  height: 46px;
+  background: var(--cream);
+  clip-path: polygon(0 100%, 0 46%, 100% 0, 100% 100%);
+  pointer-events: none;
+}
+
+.install-hero__inner {
+  width: min(var(--container), 100% - 2 * var(--gutter));
+  margin-inline: auto;
+  position: relative;
+  z-index: 1;
+}
+
+.install-eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 7px 14px;
+  border-radius: var(--radius-full);
+  background: rgba(255, 255, 255, 0.12);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  color: #F3EADB;
+  font-family: var(--font-heading);
+  font-size: 0.74rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+.install-hero h1 {
+  font-family: var(--font-display);
+  font-size: clamp(2rem, 4.2vw, 3.15rem);
+  line-height: 1.08;
+  letter-spacing: -0.02em;
+  margin: 18px 0 14px;
+  max-width: 20ch;
+}
+
+.install-hero p {
+  max-width: 62ch;
+  color: rgba(255, 255, 255, 0.82);
+  font-size: clamp(1rem, 1.3vw, 1.1rem);
+  line-height: 1.65;
+}
+
+.install-hero__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 28px;
+}
+
+.install-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  border-radius: var(--radius-full);
+  padding: 13px 22px;
+  font-family: var(--font-heading);
+  font-size: 0.95rem;
+  font-weight: 700;
+  text-decoration: none;
+  border: 1px solid transparent;
+  cursor: pointer;
+  transition: transform var(--dur-fast) var(--ease), box-shadow var(--dur-fast) var(--ease),
+    background var(--dur-fast) var(--ease);
+}
+
+.install-btn--primary {
+  background: var(--gold-500);
+  color: var(--white);
+  box-shadow: 0 14px 30px -14px rgba(0, 0, 0, 0.55);
+}
+
+.install-btn--primary:hover {
+  transform: translateY(-1px);
+  background: var(--gold-600);
+}
+
+.install-btn--ghost {
+  background: rgba(255, 255, 255, 0.08);
+  border-color: rgba(255, 255, 255, 0.28);
+  color: var(--white);
+}
+
+.install-btn--ghost:hover {
+  background: rgba(255, 255, 255, 0.16);
+  transform: translateY(-1px);
+}
+
+.install-device {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  flex-wrap: wrap;
+  margin-top: clamp(28px, 4vw, 44px);
+  padding: 16px 20px;
+  border-radius: var(--radius-lg);
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  backdrop-filter: blur(8px);
+  max-width: 640px;
+}
+
+.install-device__logo {
+  display: grid;
+  place-items: center;
+  width: 64px;
+  height: 64px;
+  border-radius: 18px;
+  background: var(--white);
+  box-shadow: 0 10px 24px -12px rgba(0, 0, 0, 0.5);
+  overflow: hidden;
+  flex-shrink: 0;
+}
+
+.install-device__logo img {
+  width: 54px;
+  height: 54px;
+  object-fit: contain;
+}
+
+.install-device__meta {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+  flex: 1 1 200px;
+}
+
+.install-device__meta strong {
+  font-family: var(--font-heading);
+  font-size: 0.98rem;
+  letter-spacing: 0.01em;
+}
+
+.install-device__meta span {
+  font-size: 0.86rem;
+  color: rgba(255, 255, 255, 0.72);
+}
+
+.install-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 13px;
+  border-radius: var(--radius-full);
+  background: rgba(255, 255, 255, 0.14);
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  font-family: var(--font-heading);
+  font-size: 0.78rem;
+  font-weight: 700;
+}
+
+.install-chip.is-installed {
+  background: rgba(85, 116, 92, 0.34);
+  border-color: rgba(168, 187, 174, 0.5);
+  color: #EAF3ED;
+}
+
+.install-body {
+  width: min(var(--container), 100% - 2 * var(--gutter));
+  margin-inline: auto;
+  padding-top: clamp(28px, 4vw, 44px);
+}
+
+.install-success {
+  display: flex;
+  gap: 14px;
+  align-items: flex-start;
+  padding: 18px 20px;
+  border-radius: var(--radius-lg);
+  background: var(--green-soft);
+  border: 1px solid rgba(85, 116, 92, 0.28);
+  color: var(--green-600);
+  margin-bottom: 24px;
+}
+
+.install-success strong {
+  display: block;
+  font-family: var(--font-heading);
+  color: var(--ink-900);
+  margin-bottom: 4px;
+}
+
+.install-success p {
+  color: var(--ink-600);
+  font-size: 0.92rem;
+  line-height: 1.6;
+}
+
+.install-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr);
+  gap: clamp(18px, 3vw, 30px);
+  align-items: start;
+}
+
+.install-card {
+  background: var(--white);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-xl);
+  padding: clamp(22px, 3vw, 34px);
+  box-shadow: var(--shadow-md);
+}
+
+.install-card__head {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding-bottom: 18px;
+  border-bottom: 1px solid var(--line);
+  margin-bottom: 22px;
+}
+
+.install-card__icon {
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  border-radius: 14px;
+  background: var(--nurse-blue-soft);
+  color: var(--nurse-blue-700);
+  flex-shrink: 0;
+}
+
+.install-card__head h2 {
+  font-family: var(--font-heading);
+  font-size: 1.18rem;
+  color: var(--ink-900);
+  margin: 0 0 3px;
+}
+
+.install-card__badge {
+  display: inline-block;
+  font-size: 0.76rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--chocolate);
+}
+
+.install-steps {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 16px;
+}
+
+.install-steps li {
+  display: flex;
+  gap: 14px;
+  align-items: flex-start;
+  font-size: 0.98rem;
+  line-height: 1.55;
+  color: var(--ink-700);
+}
+
+.install-steps__num {
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: var(--nurse-blue-700);
+  color: var(--white);
+  font-family: var(--font-heading);
+  font-size: 0.82rem;
+  font-weight: 800;
+  flex-shrink: 0;
+  margin-top: 1px;
+}
+
+.install-note {
+  margin-top: 20px;
+  padding: 13px 16px;
+  border-radius: var(--radius-md);
+  background: var(--cream-100);
+  border: 1px dashed var(--line-strong);
+  color: var(--ink-600);
+  font-size: 0.9rem;
+  line-height: 1.6;
+}
+
+.install-hint {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  margin-top: 18px;
+  padding: 9px 14px;
+  border-radius: var(--radius-full);
+  background: var(--chocolate-soft);
+  color: var(--chocolate-600);
+  font-size: 0.85rem;
+  font-weight: 600;
+}
+
+.install-aside {
+  display: grid;
+  gap: 16px;
+}
+
+.install-panel {
+  background: var(--white);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+  padding: 22px;
+  box-shadow: var(--shadow-xs);
+}
+
+.install-panel__icon {
+  display: grid;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  border-radius: 11px;
+  background: var(--green-soft);
+  color: var(--green-600);
+  margin-bottom: 12px;
+}
+
+.install-panel h3 {
+  font-family: var(--font-heading);
+  font-size: 1rem;
+  color: var(--ink-900);
+  margin: 0 0 7px;
+}
+
+.install-panel p {
+  font-size: 0.9rem;
+  line-height: 1.65;
+  color: var(--ink-600);
+}
+
+.install-others {
+  margin-top: clamp(24px, 3vw, 36px);
+  background: var(--white);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+  padding: 6px 22px;
+}
+
+.install-others summary {
+  cursor: pointer;
+  padding: 16px 0;
+  font-family: var(--font-heading);
+  font-weight: 700;
+  color: var(--nurse-blue-700);
+  list-style: none;
+}
+
+.install-others summary::-webkit-details-marker {
+  display: none;
+}
+
+.install-others summary::after {
+  content: '+';
+  float: right;
+  font-size: 1.2rem;
+  color: var(--ink-400);
+}
+
+.install-others[open] summary::after {
+  content: '−';
+}
+
+.install-others__grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+  gap: 22px;
+  padding: 6px 0 24px;
+}
+
+.install-others__item h3 {
+  font-family: var(--font-heading);
+  font-size: 0.92rem;
+  color: var(--ink-900);
+  margin: 0 0 10px;
+}
+
+.install-others__item ol {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 8px;
+}
+
+.install-others__item li {
+  display: flex;
+  gap: 8px;
+  align-items: flex-start;
+  font-size: 0.85rem;
+  line-height: 1.5;
+  color: var(--ink-600);
+}
+
+.install-others__item li svg {
+  color: var(--green-500);
+  flex-shrink: 0;
+  margin-top: 2px;
+}
+
+.install-foot {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  margin-top: 24px;
+  color: var(--ink-500);
+  font-size: 0.86rem;
+}
+
+@media (max-width: 900px) {
+  .install-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .install-hero h1 {
+    max-width: none;
+  }
+}
+
+@media (max-width: 560px) {
+  .install-hero__actions {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .install-btn {
+    justify-content: center;
+    width: 100%;
+  }
+
+  .install-device {
+    padding: 14px 16px;
+  }
+
+  .install-card {
+    border-radius: var(--radius-lg);
+  }
+
+  .install-others {
+    padding: 4px 16px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .install-btn {
+    transition: none;
+  }
+}

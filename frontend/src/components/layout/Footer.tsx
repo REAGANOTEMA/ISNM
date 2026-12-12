@@ -37,6 +37,7 @@ const PORTALS = [
   { label: 'Volunteer', href: '/volunteer' },
   { label: 'Contact', href: '/contact' },
   { label: 'Organogram', href: '/organogram' },
+  { label: 'Install App', href: '/install' },
 ];
 
 function FooterCol({ title, children, defaultOpen = false }: { title: string; children: ReactNode; defaultOpen?: boolean }) {

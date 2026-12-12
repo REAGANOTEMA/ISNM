@@ -44,14 +44,23 @@ class Api_Dashboard
             'department' => (string) ($_SESSION['department'] ?? ''),
         ];
 
-        $groups = $this->buildGroups($roleRaw, $isStudent);
-        $stats  = $this->buildStats($roleRaw, $isStudent);
-        $chart  = $this->enrollmentChart($isStudent);
+        $groups    = $this->buildGroups($roleRaw, $isStudent);
+        $stats     = $this->buildStats($roleRaw, $isStudent);
+        $workspace = $this->workspaceProfile($roleRaw, $isStudent);
+        $chart     = $this->enrollmentChart($isStudent);
+
+        if (!$isStudent) {
+            $domainStats = $this->buildDomainStats((string) ($workspace['domainKey'] ?? ''), $roleRaw);
+            if ($domainStats) {
+                $stats = $domainStats;
+            }
+        }
 
         Response::success([
             'user'          => $user,
             'roleTitle'     => $this->roleTitle($roleRaw, $isStudent),
             'isStudent'     => $isStudent,
+            'workspace'     => $workspace,
             'groups'        => $groups,
             'stats'         => $stats,
             'chart'         => $chart,
@@ -81,16 +90,36 @@ class Api_Dashboard
         ], 'Modules loaded');
     }
 
-    /** GET /api/dashboard/module?key=students&title=... */
+    /** GET /api/dashboard/module?key=students */
     public function module(): void
     {
         $this->auth->requireAuth();
         $this->requireGet();
 
-        $key   = isset($_GET['key']) ? preg_replace('/[^a-z0-9_-]/i', '', (string) $_GET['key']) : '';
-        $title = isset($_GET['title']) ? trim(strip_tags((string) $_GET['title'])) : 'Module';
-        $route = isset($_GET['route']) ? trim((string) $_GET['route']) : '';
+        require_once __DIR__ . '/../../includes/module_config.php';
+
+        $roleRaw   = (string) ($_SESSION['role'] ?? '');
         $isStudent = ($_SESSION['type'] ?? '') === 'student';
+        $key       = isset($_GET['key']) ? preg_replace('/[^a-z0-9_-]/i', '', (string) $_GET['key']) : '';
+
+        // The client may only open modules that the server has already decided
+        // this role is allowed to see. Never trust a client-supplied route.
+        $allowed = [];
+        foreach ($this->buildGroups($roleRaw, $isStudent) as $group) {
+            foreach ($group['children'] as $child) {
+                if (!isset($allowed[$child['key']])) {
+                    $allowed[$child['key']] = $child;
+                }
+            }
+        }
+
+        if ($key === '' || !isset($allowed[$key])) {
+            Response::forbidden('This module is not available for your role.');
+        }
+
+        $module = $allowed[$key];
+        $title  = (string) $module['title'];
+        $route  = (string) $module['route'];
 
         $payload = [
             'key'     => $key,
@@ -217,6 +246,197 @@ class Api_Dashboard
         }
 
         return $stats;
+    }
+
+    /**
+     * Describe the role's home department/workspace. Presentation only — it does
+     * not grant any access; module access remains governed by module_config.php.
+     */
+    private function workspaceProfile(string $roleRaw, bool $isStudent): array
+    {
+        if ($isStudent) {
+            return [
+                'domainKey'   => 'student',
+                'label'       => 'Student Portal',
+                'level'       => 'student',
+                'description' => 'Your personal academic, financial and campus self-service workspace.',
+            ];
+        }
+
+        $r = strtolower(trim($roleRaw));
+        $map = [
+            ['keys' => ['director general', 'ceo', 'system admin'], 'domainKey' => 'executive', 'label' => 'Executive Office', 'level' => 'executive',
+             'description' => 'Institution-wide oversight, approvals and strategic reporting for authorised senior offices.'],
+            ['keys' => ['school principal', 'principal', 'deputy'], 'domainKey' => 'academic_leadership', 'label' => 'Academic Leadership', 'level' => 'management',
+             'description' => 'Teaching, examinations, student progress and academic quality oversight.'],
+            ['keys' => ['registrar', 'admissions'], 'domainKey' => 'registry', 'label' => 'Registry & Admissions', 'level' => 'management',
+             'description' => 'Applicant, student record, registration and academic documentation services.'],
+            ['keys' => ['bursar', 'finance', 'accountant'], 'domainKey' => 'finance', 'label' => 'Finance & Bursary', 'level' => 'management',
+             'description' => 'Student accounts, collections, budgets, expenditure and financial reporting.'],
+            ['keys' => ['ict', 'computer lab', 'lab manager', 'system admin'], 'domainKey' => 'ict', 'label' => 'ICT & Digital Services', 'level' => 'operational',
+             'description' => 'Systems, networks, support tickets, assets and institutional technology administration.'],
+            ['keys' => ['hr', 'human resource'], 'domainKey' => 'hr', 'label' => 'Human Resources', 'level' => 'operational',
+             'description' => 'Staff records, leave, appraisals, recruitment and personnel administration.'],
+            ['keys' => ['librarian', 'library'], 'domainKey' => 'library', 'label' => 'Library Services', 'level' => 'operational',
+             'description' => 'Book catalogue, circulation, members and digital learning resources.'],
+            ['keys' => ['nursing', 'midwifery', 'lecturer', 'academics', 'head', 'senior'], 'domainKey' => 'academics', 'label' => 'Academic Affairs', 'level' => 'operational',
+             'description' => 'Programmes, courses, clinical placement and assessment for your department.'],
+            ['keys' => ['matron', 'warden', 'sickbay', 'nurse'], 'domainKey' => 'welfare', 'label' => 'Student Welfare & Health', 'level' => 'operational',
+             'description' => 'Student welfare, hostel life, discipline and health services.'],
+            ['keys' => ['store', 'storekeeper', 'inventory'], 'domainKey' => 'stores', 'label' => 'Stores & Procurement', 'level' => 'operational',
+             'description' => 'Stock, requisitions, suppliers and institutional assets.'],
+            ['keys' => ['security', 'driver'], 'domainKey' => 'security', 'label' => 'Security & Transport', 'level' => 'operational',
+             'description' => 'Access control, visitor records, fleet and trip operations.'],
+            ['keys' => ['secretary'], 'domainKey' => 'administration', 'label' => 'General Administration', 'level' => 'operational',
+             'description' => 'Correspondence, meetings, appointments and administrative records.'],
+            ['keys' => ['guild'], 'domainKey' => 'student_government', 'label' => 'Student Government', 'level' => 'student',
+             'description' => 'Student leadership, representation and campus activities.'],
+            ['keys' => ['events'], 'domainKey' => 'events', 'label' => 'Events & Activities', 'level' => 'operational',
+             'description' => 'Institutional events, schedules and attendance.'],
+            ['keys' => ['alumni'], 'domainKey' => 'alumni', 'label' => 'Alumni Relations', 'level' => 'operational',
+             'description' => 'Alumni engagement, contributions and opportunities.'],
+        ];
+
+        foreach ($map as $entry) {
+            foreach ($entry['keys'] as $needle) {
+                if ($needle !== '' && strpos($r, $needle) !== false) {
+                    return [
+                        'domainKey'   => $entry['domainKey'],
+                        'label'       => $entry['label'],
+                        'level'       => $entry['level'],
+                        'description' => $entry['description'],
+                    ];
+                }
+            }
+        }
+
+        return [
+            'domainKey'   => 'general',
+            'label'       => 'ISNM Workspace',
+            'level'       => 'operational',
+            'description' => 'Your authorised institutional workspace.',
+        ];
+    }
+
+    /**
+     * Department-relevant KPI tiles. Every count is wrapped so a missing table
+     * or column can never break the dashboard — it simply reads zero.
+     */
+    private function buildDomainStats(string $domainKey, string $roleRaw): ?array
+    {
+        $system = getSystemConnection();
+        if (!$system instanceof mysqli) {
+            return [[
+                'label' => 'System',
+                'value' => 'Offline',
+                'hint'  => 'Database unavailable — contact ICT',
+                'tone'  => 'warning',
+                'icon'  => 'alert',
+            ]];
+        }
+
+        $stat = function (string $label, $value, string $hint, string $tone, string $icon): array {
+            return ['label' => $label, 'value' => $value, 'hint' => $hint, 'tone' => $tone, 'icon' => $icon];
+        };
+        $n = function (string $table) use ($system): int {
+            return $this->countTable($system, $table);
+        };
+
+        switch ($domainKey) {
+            case 'registry':
+                return [
+                    $stat('Students', $n('students'), 'Enrolled records', 'navy', 'users'),
+                    $stat('Applications', $n('student_applications'), 'All applications', 'blue', 'clipboard'),
+                    $stat('Programmes', $n('academic_programs'), 'Academic programmes', 'green', 'book'),
+                    $stat('Requirements', $n('student_requirements'), 'Requirement records', 'gold', 'check'),
+                ];
+            case 'finance':
+                $sum = $this->safeFirstRow($system,
+                    "SELECT COUNT(*) invoices, COALESCE(SUM(net_amount),0) billed, COALESCE(SUM(amount_paid),0) paid, COALESCE(SUM(balance),0) balance FROM student_invoices");
+                if (!$sum) break;
+                return [
+                    $stat('Invoices', (string) ($sum['invoices'] ?? '0'), 'Student invoices', 'navy', 'wallet'),
+                    $stat('Billed', $this->money((float) ($sum['billed'] ?? 0)), 'Total assessed', 'blue', 'trending'),
+                    $stat('Collected', $this->money((float) ($sum['paid'] ?? 0)), 'Amount received', 'green', 'trending'),
+                    $stat('Outstanding', $this->money((float) ($sum['balance'] ?? 0)), 'Balance due', 'red', 'alert'),
+                ];
+            case 'ict':
+                return [
+                    $stat('Support Tickets', $n('ict_support_tickets'), 'Help desk queue', 'navy', 'clipboard'),
+                    $stat('Managed Assets', $n('ict_assets'), 'ICT asset register', 'blue', 'monitor'),
+                    $stat('System Alerts', $n('ict_system_alerts'), 'Recorded alerts', 'gold', 'alert'),
+                    $stat('Staff Online Base', $n('staff'), 'Staff accounts', 'green', 'badge'),
+                ];
+            case 'hr':
+                return [
+                    $stat('Staff', $n('staff'), 'Personnel records', 'navy', 'badge'),
+                    $stat('Leave Requests', $n('leave_requests'), 'Recorded requests', 'blue', 'calendar'),
+                    $stat('Appraisals', $n('staff_appraisals'), 'Performance records', 'green', 'check'),
+                    $stat('Departments', $n('departments'), 'Institutional units', 'gold', 'building'),
+                ];
+            case 'library':
+                return [
+                    $stat('Books', $n('library_books'), 'Catalogue titles', 'navy', 'book'),
+                    $stat('Members', $n('library_members'), 'Registered members', 'blue', 'users'),
+                    $stat('Borrowing', $n('library_borrowing'), 'Circulation records', 'green', 'clipboard'),
+                    $stat('Fines', $n('library_fines'), 'Fine records', 'gold', 'wallet'),
+                ];
+            case 'stores':
+                return [
+                    $stat('Inventory Items', $n('inventory_items'), 'Stock records', 'navy', 'building'),
+                    $stat('Store Requests', $n('store_requests'), 'Requisition records', 'blue', 'clipboard'),
+                    $stat('Suppliers', $n('suppliers'), 'Registered vendors', 'green', 'handshake'),
+                    $stat('Assets', $n('assets'), 'Asset register', 'gold', 'monitor'),
+                ];
+            case 'welfare':
+                return [
+                    $stat('Students', $n('students'), 'Enrolled records', 'navy', 'users'),
+                    $stat('Hostel Rooms', $n('hostel_rooms'), 'Accommodation units', 'blue', 'building'),
+                    $stat('Welfare Cases', $n('welfare_cases'), 'Support records', 'gold', 'alert'),
+                    $stat('Sickbay Visits', $n('sickbay_visits'), 'Health visits', 'green', 'check'),
+                ];
+            case 'security':
+                return [
+                    $stat('Visitor Logs', $n('security_visitors'), 'Access records', 'navy', 'users'),
+                    $stat('Vehicles', $n('vehicles'), 'Fleet register', 'blue', 'building'),
+                    $stat('Trips', $n('transport_trips'), 'Journey records', 'green', 'calendar'),
+                    $stat('Incidents', $n('security_incidents'), 'Security reports', 'gold', 'alert'),
+                ];
+            case 'academics':
+                return [
+                    $stat('Students', $n('students'), 'Enrolled records', 'navy', 'users'),
+                    $stat('Courses', $n('courses'), 'Course catalogue', 'blue', 'book'),
+                    $stat('Results', $n('exam_results'), 'Assessment records', 'green', 'check'),
+                    $stat('Clinical Placements', $n('clinical_placements'), 'Placement records', 'gold', 'clipboard'),
+                ];
+            case 'administration':
+                return [
+                    $stat('Staff', $n('staff'), 'Personnel records', 'navy', 'badge'),
+                    $stat('Students', $n('students'), 'Enrolled records', 'blue', 'users'),
+                    $stat('Enquiries', $n('contact_submissions'), 'Contact submissions', 'green', 'mail'),
+                    $stat('Visitors', $n('visitor_logs'), 'Reception records', 'gold', 'users'),
+                ];
+            case 'executive':
+            case 'academic_leadership':
+            case 'student':
+            default:
+                return null;
+        }
+
+        // Finance fallthrough when invoice data is unavailable.
+        return [
+            $stat('Invoices', $n('student_invoices'), 'Student invoices', 'navy', 'wallet'),
+            $stat('Bursar Payments', $n('bursar_payments'), 'Verified payments', 'green', 'trending'),
+            $stat('Expenditures', $n('expenditures'), 'Expense records', 'blue', 'wallet'),
+            $stat('Budgets', $n('budgets'), 'Budget records', 'gold', 'clipboard'),
+        ];
+    }
+
+    private function countTable(mysqli $conn, string $table): int
+    {
+        $table = preg_replace('/[^a-z0-9_]/i', '', $table);
+        if ($table === '') return 0;
+        return $this->count($conn, "SELECT COUNT(*) c FROM `$table`");
     }
 
     private function studentStats(): array
@@ -494,7 +714,9 @@ class Api_Dashboard
             if ($row) return $row;
         }
         return null;
-    }    /* --------------------------------------------------------------------- */
+    }
+
+    /* --------------------------------------------------------------------- */
     /* Helpers                                                               */
     /* --------------------------------------------------------------------- */
 

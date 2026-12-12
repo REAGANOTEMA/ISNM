@@ -1,5 +1,11 @@
-﻿/* ISNM service worker - installability, app-shell caching and offline support. */
-const VERSION = 'isnm-v4';
+﻿/* ISNM service worker — installability, secure caching and offline support.
+ *
+ * Security model:
+ *  - Never cache API responses, PHP pages or staff/student/admin panels.
+ *  - Authenticated and financial data always go straight to the network.
+ *  - Only the public app shell, compiled assets and icons are cached.
+ */
+const VERSION = 'isnm-v5';
 const SHELL_CACHE = `${VERSION}-shell`;
 const RUNTIME_CACHE = `${VERSION}-runtime`;
 
@@ -11,16 +17,42 @@ const shellUrls = [
   new URL('offline.html', scope).toString(),
   new URL('icons/icon-192.png', scope).toString(),
   new URL('icons/icon-512.png', scope).toString(),
+  new URL('icons/apple-touch-icon.png', scope).toString(),
 ];
 
+const PRIVATE_PATH = /(\/api\/|\/dashboards\/|\/admin_panel\/|\/student_panel\/|\/teacher_panel\/|\/owner_panel\/|\/cms\/|\/payment_gateway\/|\/workflow\/|\/private\/|\/logs\/|\.php($|\?))/i;
+
+async function precache() {
+  const cache = await caches.open(SHELL_CACHE);
+  await cache.addAll(shellUrls).catch(() => undefined);
+
+  // Discover the hashed Vite bundles referenced by index.html so the app shell
+  // can boot offline after the first visit, not only after a runtime hit.
+  try {
+    const indexUrl = new URL('index.html', scope).toString();
+    const response = await fetch(indexUrl, { cache: 'reload' });
+    if (!response.ok) return;
+    const html = await response.text();
+    const urls = new Set();
+    const re = /(?:src|href)="([^"]+)"/g;
+    let match;
+    while ((match = re.exec(html)) !== null) {
+      const value = match[1];
+      if (!/\/assets\//.test(value) && !/^assets\//.test(value)) continue;
+      try {
+        urls.add(new URL(value, indexUrl).toString());
+      } catch {
+        /* ignore malformed asset URLs */
+      }
+    }
+    await Promise.allSettled([...urls].map((url) => cache.add(url).catch(() => undefined)));
+  } catch {
+    /* offline precache discovery is best-effort */
+  }
+}
+
 self.addEventListener('install', (event) => {
-  event.waitUntil(
-    caches
-      .open(SHELL_CACHE)
-      .then((cache) => cache.addAll(shellUrls))
-      .catch(() => undefined)
-      .then(() => self.skipWaiting()),
-  );
+  event.waitUntil(precache().then(() => self.skipWaiting()));
 });
 
 self.addEventListener('activate', (event) => {
@@ -38,14 +70,9 @@ self.addEventListener('activate', (event) => {
   );
 });
 
-function isBackend(pathname) {
-  return (
-    pathname.includes('/api/') ||
-    pathname.endsWith('.php') ||
-    pathname.startsWith('/ISNM/api') ||
-    pathname.startsWith('/ISNM/dashboards')
-  );
-}
+self.addEventListener('message', (event) => {
+  if (event.data === 'SKIP_WAITING') self.skipWaiting();
+});
 
 self.addEventListener('fetch', (event) => {
   const { request } = event;
@@ -53,14 +80,17 @@ self.addEventListener('fetch', (event) => {
 
   const url = new URL(request.url);
   if (url.origin !== self.location.origin) return;
-  if (isBackend(url.pathname)) return;
+  if (PRIVATE_PATH.test(url.pathname)) return;
 
+  // App navigations: network-first with an offline shell fallback.
   if (request.mode === 'navigate') {
     event.respondWith(
       fetch(request)
         .then((response) => {
-          const copy = response.clone();
-          caches.open(RUNTIME_CACHE).then((cache) => cache.put(request, copy)).catch(() => undefined);
+          if (response && response.status === 200) {
+            const copy = response.clone();
+            caches.open(RUNTIME_CACHE).then((cache) => cache.put(request, copy)).catch(() => undefined);
+          }
           return response;
         })
         .catch(async () => {
@@ -82,6 +112,7 @@ self.addEventListener('fetch', (event) => {
 
   if (!cacheable) return;
 
+  // Static assets: stale-while-revalidate keeps updates flowing while offline-safe.
   event.respondWith(
     caches.match(request).then((cached) => {
       const network = fetch(request)

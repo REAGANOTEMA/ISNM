@@ -99,17 +99,15 @@ export default function ModulePage() {
   const groupTitle = state?.group ?? fallback?.group ?? 'Module';
 
   const detailQuery = useQuery({
-    queryKey: ['dashboard-module', key, module?.title, module?.route],
-    queryFn: ({ signal }) =>
-      dashboardApi.getModule(
-        { key, title: module?.title ?? key, route: module?.route ?? '' },
-        signal,
-      ),
+    queryKey: ['dashboard-module', key],
+    queryFn: ({ signal }) => dashboardApi.getModule(key, signal),
     enabled: Boolean(module),
     staleTime: 60 * 1000,
   });
 
   const detail = detailQuery.data;
+  const title = detail?.title ?? module?.title ?? 'Module';
+  const href = detail?.href ?? module?.href ?? '';
 
   return (
     <div className="dash-module-page">
@@ -119,12 +117,12 @@ export default function ModulePage() {
             <ArrowLeft size={16} /> Dashboard
           </Link>
           <p className="dash-module-page__group">{groupTitle}</p>
-          <h1>{module?.title ?? 'Module'}</h1>
+          <h1>{title}</h1>
         </div>
-        {module?.href && (
+        {href && (
           <a
             className="dash-btn dash-btn--gold"
-            href={phpUrl(module.href)}
+            href={phpUrl(href)}
             target="_blank"
             rel="noopener noreferrer"
           >
@@ -159,9 +157,9 @@ export default function ModulePage() {
                   <p>
                     This module is available in your role workspace. Live preview data appears here when available, and the full management actions remain available in the original module (permissions preserved).
                   </p>
-                  {module?.href && (
-                    <a className="dash-btn" href={phpUrl(module.href)} target="_blank" rel="noopener noreferrer">
-                      Launch {module.title} <ExternalLink size={15} />
+                  {href && (
+                    <a className="dash-btn" href={phpUrl(href)} target="_blank" rel="noopener noreferrer">
+                      Launch {title} <ExternalLink size={15} />
                     </a>
                   )}
                 </div>

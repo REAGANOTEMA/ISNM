@@ -24,6 +24,7 @@ const VolunteerPage = lazy(() => import('@/pages/volunteer/VolunteerPage'));
 const PortalPage = lazy(() => import('@/pages/portal/PortalPage'));
 const OrganogramPage = lazy(() => import('@/pages/organogram/OrganogramPage'));
 const SystemsHomePage = lazy(() => import('@/pages/systems/SystemsHomePage'));
+const InstallPage = lazy(() => import('@/pages/install/InstallPage'));
 const NotFoundPage = lazy(() => import('@/pages/not-found/NotFoundPage'));
 
 const LoginPage = lazy(() => import('@/pages/auth/LoginPage'));
@@ -66,8 +67,9 @@ export default function App() {
             <Route path="volunteer" element={<VolunteerPage />} />
             <Route path="portal" element={<PortalPage />} />
             <Route path="organogram" element={<OrganogramPage />} />
-            <Route path="systems" element={<SystemsHomePage />} />
-            <Route path="*" element={<NotFoundPage />} />
+        <Route path="systems" element={<SystemsHomePage />} />
+        <Route path="install" element={<InstallPage />} />
+        <Route path="*" element={<NotFoundPage />} />
           </Route>
         </Routes>
       </Suspense>

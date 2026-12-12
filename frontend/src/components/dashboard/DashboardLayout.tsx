@@ -9,6 +9,7 @@ import {
   LogOut,
   Menu,
   Search,
+  Smartphone,
   Sparkles,
   X,
 } from 'lucide-react';
@@ -182,6 +183,9 @@ export function DashboardLayout() {
         </div>
 
         <div className="dash-sidebar__foot">
+          <Link to="/install" className="dash-sidebar__weblink" onClick={close}>
+            <Smartphone size={15} /> Install app
+          </Link>
           <Link to="/" className="dash-sidebar__weblink">
             <ExternalLink size={15} /> View public website
           </Link>

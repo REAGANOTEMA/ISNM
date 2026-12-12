@@ -2,17 +2,21 @@
   "name": "Iganga School of Nursing and Midwifery",
   "short_name": "ISNM",
   "description": "Official portal and management workspace for Iganga School of Nursing and Midwifery — programmes, admissions, news and role-based dashboards.",
-  "id": "/",
-  "start_url": ".",
-  "scope": ".",
+  "id": "./",
+  "start_url": "./",
+  "scope": "./",
   "display": "standalone",
   "display_override": ["standalone", "minimal-ui", "browser"],
-  "orientation": "portrait-primary",
+  "orientation": "any",
   "background_color": "#F5F1E9",
   "theme_color": "#102C43",
   "lang": "en",
   "dir": "ltr",
+  "prefer_related_applications": false,
   "categories": ["education", "productivity"],
+  "launch_handler": {
+    "client_mode": ["navigate-existing", "auto"]
+  },
   "icons": [
     {
       "src": "icons/icon-192.png",
@@ -56,6 +60,12 @@
       "name": "Apply / Admissions",
       "short_name": "Admissions",
       "url": "admissions",
+      "icons": [{ "src": "icons/icon-192.png", "sizes": "192x192" }]
+    },
+    {
+      "name": "Install App",
+      "short_name": "Install",
+      "url": "install",
       "icons": [{ "src": "icons/icon-192.png", "sizes": "192x192" }]
     }
   ]

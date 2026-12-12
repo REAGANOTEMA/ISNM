@@ -49,10 +49,18 @@ export interface DashboardChart {
   values: number[];
 }
 
+export interface DashboardWorkspace {
+  domainKey: string;
+  label: string;
+  level: string;
+  description: string;
+}
+
 export interface DashboardOverview {
   user: DashboardUser;
   roleTitle: string;
   isStudent: boolean;
+  workspace?: DashboardWorkspace;
   groups: DashboardGroup[];
   stats: DashboardStat[];
   chart: DashboardChart;
