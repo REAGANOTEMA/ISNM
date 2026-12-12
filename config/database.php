@@ -255,9 +255,9 @@ if (!function_exists('isnm_db_candidate_names')) {
 
 // Load order, lowest priority first. Later files override earlier ones, EXCEPT
 // that keys provided by the real process environment are never overwritten.
-//   1. .env.production â€” tracked defaults (safe fallback if .env is absent)
-//   2. .env            â€” server/operator-specific values (wins over defaults)
-//   3. .env.local      â€” local development only (wins over everything on disk)
+//   1. .env.production Ã¢â‚¬â€ tracked defaults (safe fallback if .env is absent)
+//   2. .env            Ã¢â‚¬â€ server/operator-specific values (wins over defaults)
+//   3. .env.local      Ã¢â‚¬â€ local development only (wins over everything on disk)
 // This guarantees the live host can override credentials by editing .env, and a
 // stale committed .env.production can no longer break a correctly configured host.
 if (is_file(__DIR__ . '/../.env.production')) {
@@ -271,7 +271,7 @@ if ($isnmAppEnv !== 'production' && is_file(__DIR__ . '/../.env.local')) {
     isnm_load_env(__DIR__ . '/../.env.local', true);
 }
 
-// ── Auto-detect the project root from the actual script location ──
+// â”€â”€ Auto-detect the project root from the actual script location â”€â”€
 // The cookie path must be the project root (e.g. "/ISNM" or "/"), NOT the
 // endpoint directory (e.g. "/api/auth"). Previous logic returned "/api/auth"
 // for api/auth/login.php which scoped the session cookie away from
@@ -299,6 +299,28 @@ if (!defined('SESSION_COOKIE_PATH')) {
     define('SESSION_COOKIE_PATH', APP_BASE_PATH);
 }
 
+// Secure local credentials override (gitignored). Allows host secrets without commits.
+$isnmLocalCreds = [];
+foreach ([__DIR__ . '/credentials.local.php', __DIR__ . '/credentials.production.php'] as $__credPath) {
+    if (is_file($__credPath) && is_readable($__credPath)) {
+        $__loaded = require $__credPath;
+        if (is_array($__loaded)) { $isnmLocalCreds = array_merge($isnmLocalCreds, $__loaded); }
+    }
+}
+if (!function_exists('isnm_cred')) {
+    function isnm_cred(string $key, $default = null) {
+        $env = isnm_env($key, null);
+        if ($env !== null && $env !== '') {
+            return $env;
+        }
+        global $isnmLocalCreds;
+        if (is_array($isnmLocalCreds) && array_key_exists($key, $isnmLocalCreds) && $isnmLocalCreds[$key] !== '') {
+            return $isnmLocalCreds[$key];
+        }
+        return $default;
+    }
+}
+
 if (!defined('APP_DEBUG')) {
     define('APP_DEBUG', in_array(isnm_env('APP_DEBUG', 'false'), ['true', '1', 'yes'], true));
 }
@@ -316,47 +338,47 @@ if (!defined('DB_CHARSET')) {
     define('DB_CHARSET', isnm_env('DB_CHARSET', 'utf8mb4'));
 }
 
-// â”€â”€ System database (igangaschool_system) â”€â”€
+// Ã¢â€â‚¬Ã¢â€â‚¬ System database (igangaschool_system) Ã¢â€â‚¬Ã¢â€â‚¬
 if (!defined('SYSTEM_DB_HOST')) {
-    define('SYSTEM_DB_HOST', isnm_env('SYSTEM_DB_HOST', DB_HOST));
+    define('SYSTEM_DB_HOST', isnm_cred('SYSTEM_DB_HOST', DB_HOST));
 }
 if (!defined('SYSTEM_DB_PORT')) {
     define('SYSTEM_DB_PORT', (int) isnm_env('SYSTEM_DB_PORT', DB_PORT));
 }
 if (!defined('SYSTEM_DB_NAME')) {
-    define('SYSTEM_DB_NAME', isnm_env('SYSTEM_DB_NAME', 'igangaschool_system'));
+    define('SYSTEM_DB_NAME', isnm_cred('SYSTEM_DB_NAME', 'igangaschool_system'));
 }
 if (!defined('SYSTEM_DB_USER')) {
-    define('SYSTEM_DB_USER', isnm_env('SYSTEM_DB_USER', SYSTEM_DB_NAME));
+    define('SYSTEM_DB_USER', isnm_cred('SYSTEM_DB_USER', SYSTEM_DB_NAME));
 }
 if (!defined('SYSTEM_DB_PASS')) {
-    define('SYSTEM_DB_PASS', isnm_env('SYSTEM_DB_PASS', ''));
+    define('SYSTEM_DB_PASS', isnm_cred('SYSTEM_DB_PASS', ''));
 }
 if (!defined('SYSTEM_DB_CHARSET')) {
     define('SYSTEM_DB_CHARSET', isnm_env('SYSTEM_DB_CHARSET', DB_CHARSET));
 }
 
-// â”€â”€ Website database (igangaschool_website) â”€â”€
+// Ã¢â€â‚¬Ã¢â€â‚¬ Website database (igangaschool_website) Ã¢â€â‚¬Ã¢â€â‚¬
 if (!defined('WEBSITE_DB_HOST')) {
-    define('WEBSITE_DB_HOST', isnm_env('WEBSITE_DB_HOST', DB_HOST));
+    define('WEBSITE_DB_HOST', isnm_cred('WEBSITE_DB_HOST', DB_HOST));
 }
 if (!defined('WEBSITE_DB_PORT')) {
     define('WEBSITE_DB_PORT', (int) isnm_env('WEBSITE_DB_PORT', DB_PORT));
 }
 if (!defined('WEBSITE_DB_NAME')) {
-    define('WEBSITE_DB_NAME', isnm_env('WEBSITE_DB_NAME', 'igangaschool_website'));
+    define('WEBSITE_DB_NAME', isnm_cred('WEBSITE_DB_NAME', 'igangaschool_website'));
 }
 if (!defined('WEBSITE_DB_USER')) {
-    define('WEBSITE_DB_USER', isnm_env('WEBSITE_DB_USER', WEBSITE_DB_NAME));
+    define('WEBSITE_DB_USER', isnm_cred('WEBSITE_DB_USER', WEBSITE_DB_NAME));
 }
 if (!defined('WEBSITE_DB_PASS')) {
-    define('WEBSITE_DB_PASS', isnm_env('WEBSITE_DB_PASS', ''));
+    define('WEBSITE_DB_PASS', isnm_cred('WEBSITE_DB_PASS', ''));
 }
 if (!defined('WEBSITE_DB_CHARSET')) {
     define('WEBSITE_DB_CHARSET', isnm_env('WEBSITE_DB_CHARSET', DB_CHARSET));
 }
 
-// â”€â”€ Backward-compatibility aliases â”€â”€
+// Ã¢â€â‚¬Ã¢â€â‚¬ Backward-compatibility aliases Ã¢â€â‚¬Ã¢â€â‚¬
 // All legacy "department" databases now live inside igangaschool_system.
 if (!defined('STUDENTS_DB_HOST')) define('STUDENTS_DB_HOST', SYSTEM_DB_HOST);
 if (!defined('STUDENTS_DB_PORT')) define('STUDENTS_DB_PORT', SYSTEM_DB_PORT);
@@ -393,7 +415,7 @@ if (!defined('VAPID_PUBLIC_KEY')) {
 
 if (!function_exists('isnm_mysqli_connect')) {
     function isnm_mysqli_connect(string $label, string $host, string $user, string $pass, string $db, int $port, string $charset) {
-        // Connection cache â€” singleton per database
+        // Connection cache Ã¢â‚¬â€ singleton per database
         static $connections = [];
         static $failed = []; // per-request negative cache to avoid repeated slow probes
         $cacheKey = $db;
@@ -583,7 +605,7 @@ if (!function_exists('getWebsiteConnection')) {
     }
 }
 
-// â€”â€” Backward-compatibility connection functions for legacy callers â€”â€”
+// Ã¢â‚¬â€Ã¢â‚¬â€ Backward-compatibility connection functions for legacy callers Ã¢â‚¬â€Ã¢â‚¬â€
 if (!function_exists('getStudentsConnection')) {
     function getStudentsConnection() {
         return getSystemConnection();
@@ -820,3 +842,4 @@ if (!function_exists('isnm_fetch_all')) {
     }
 }
 ?>
+

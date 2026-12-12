@@ -14,7 +14,12 @@ function encodeMediaPath(path: string): string {
  * "/ISNM/images/foo.jpg" in a sub-folder) - never a protocol-relative
  * "//images/..." URL.
  */
-export const media = (path: string): string => joinUrl(MEDIA_BASE, encodeMediaPath(path));
+export const media = (path: string): string => {
+  const raw = String(path || '').trim();
+  if (!raw) return '';
+  if (/^(https?:)?\/\//i.test(raw) || raw.startsWith('data:') || raw.startsWith('blob:')) return raw;
+  return joinUrl(MEDIA_BASE, encodeMediaPath(raw));
+};
 
 /** Resolve an optimized image generated under images/optimized/. */
 export const asset = (file: string): string => media(`images/optimized/${file.replace(/^\/+/, '')}`);

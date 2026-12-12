@@ -35,9 +35,13 @@ export const MEDIA_BASE = ROOT_BASE;
 /** Join a base and a path into a root-absolute URL with exactly one slash. */
 export function joinUrl(base: string, path: string): string {
   const cleanPath = String(path || '').replace(/^\/+/, '');
-  const clean = `${base || ''}/${cleanPath}`;
-  // The base never contains a protocol here, so collapsing "//" is always safe.
-  return clean.replace(/\/{2,}/g, '/');
+  const rawBase = String(base || '').trim();
+  if (/^https?:\/\//i.test(rawBase)) {
+    return `${rawBase.replace(/\/+$/, '')}/${cleanPath}`;
+  }
+  const clean = `${rawBase}/${cleanPath}`.replace(/\/{2,}/g, '/');
+  if (/^https?:\//i.test(clean)) return clean.replace(/^(https?:\/)(\/?)/i, '$1/');
+  return clean.startsWith('/') ? clean : `/${clean}`;
 }
 
 function detectAppBase(): string {

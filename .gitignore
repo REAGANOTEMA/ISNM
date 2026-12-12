@@ -6,3 +6,8 @@
 logs/
 *.log
 .deploy/
+
+config/credentials.local.php
+config/credentials.production.php
+tmp_dbtest*.php
+tmp_logintest.php
