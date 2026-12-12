@@ -2,6 +2,7 @@ import { useQuery } from '@tanstack/react-query';
 import { Link, useLocation, useParams } from 'react-router-dom';
 import { AlertCircle, ArrowLeft, ExternalLink, RefreshCw } from 'lucide-react';
 import { dashboardApi } from '@/services/api/dashboard';
+import { useAuth } from '@/context/AuthContext';
 import type { DashboardModule, ModuleDetail } from '@/types/dashboard';
 import { phpUrl } from '@/utils/media';
 
@@ -84,11 +85,18 @@ export default function ModulePage() {
   const { key = '' } = useParams();
   const location = useLocation();
   const state = (location.state as ModuleLocationState | null) ?? null;
+  const { status } = useAuth();
 
   const { data: modulesData } = useQuery({
     queryKey: ['dashboard-modules'],
     queryFn: ({ signal }) => dashboardApi.getModules(signal),
     staleTime: 5 * 60 * 1000,
+    enabled: status === 'authenticated',
+    retry: (count, err) => {
+      const s = err instanceof Error && 'status' in err ? Number((err as { status?: number }).status) : 0;
+      if (s === 401 || s === 403) return false;
+      return count < 2;
+    },
   });
 
   const fallback = modulesData?.groups
@@ -101,8 +109,13 @@ export default function ModulePage() {
   const detailQuery = useQuery({
     queryKey: ['dashboard-module', key],
     queryFn: ({ signal }) => dashboardApi.getModule(key, signal),
-    enabled: Boolean(module),
+    enabled: Boolean(module) && status === 'authenticated',
     staleTime: 60 * 1000,
+    retry: (count, err) => {
+      const s = err instanceof Error && 'status' in err ? Number((err as { status?: number }).status) : 0;
+      if (s === 401 || s === 403) return false;
+      return count < 2;
+    },
   });
 
   const detail = detailQuery.data;

@@ -40,6 +40,16 @@ const PORTALS = [
   { label: 'Install App', href: '/install' },
 ];
 
+const LEGAL = [
+  { label: 'Privacy Policy', href: '/privacy' },
+  { label: 'Cookie Policy', href: '/cookies' },
+  { label: 'Terms & Conditions', href: '/terms' },
+  { label: 'Accessibility', href: '/accessibility' },
+  { label: 'Disclaimer', href: '/disclaimer' },
+  { label: 'FAQ', href: '/faq' },
+  { label: 'Contact & Support', href: '/contact' },
+];
+
 function FooterCol({ title, children, defaultOpen = false }: { title: string; children: ReactNode; defaultOpen?: boolean }) {
   const [open, setOpen] = useState(defaultOpen);
   return (
@@ -99,6 +109,14 @@ export function Footer() {
           <Link to="/" className="site-footer__home"><ArrowRight size={15} aria-hidden="true" /> Homepage</Link>
         </FooterCol>
 
+        <FooterCol title="Legal & Help">
+          <ul>
+            {LEGAL.map((item) => (
+              <li key={item.href}><Link to={item.href}>{item.label}</Link></li>
+            ))}
+          </ul>
+        </FooterCol>
+
         <div className="site-footer__col site-footer__developer">
           <p className="site-footer__devkicker">Designed &amp; Developed by</p>
           <a href="https://reagansoftinnovation.com" target="_blank" rel="noopener noreferrer" className="site-footer__devbrand" aria-label="ReaganSoft Innovation Limited">
@@ -125,11 +143,15 @@ export function Footer() {
       <div className="site-footer__bottom">
         <Container className="site-footer__bottom-inner">
           <p>&copy; {year} Iganga School of Nursing and Midwifery. All rights reserved.</p>
+          <nav className="site-footer__legal" aria-label="Legal and help">
+            <Link to="/privacy">Privacy</Link>
+            <Link to="/cookies">Cookies</Link>
+            <Link to="/terms">Terms</Link>
+            <Link to="/accessibility">Accessibility</Link>
+            <Link to="/disclaimer">Disclaimer</Link>
+            <Link to="/faq">FAQ</Link>
+          </nav>
           <p className="site-footer__bottom-motto">Chosen to Serve.</p>
-          <p>
-            Designed &amp; developed by{' '}
-            <a href="https://reagansoftinnovation.com" target="_blank" rel="noopener noreferrer">ReaganSoft Innovation Limited</a>
-          </p>
         </Container>
       </div>
     </footer>

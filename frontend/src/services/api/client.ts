@@ -48,14 +48,23 @@ function toQueryRoute(url: string): string | null {
   }
 }
 
+export const AUTH_EXPIRED_EVENT = 'isnm:auth-expired';
+
+function notifyAuthExpired(status: number) {
+  if (status !== 401 || typeof window === 'undefined') return;
+  window.dispatchEvent(new CustomEvent(AUTH_EXPIRED_EVENT));
+}
+
 async function request<T>(path: string, init: RequestInit = {}): Promise<T> {
   const clean = '/' + path.replace(/^\//, '');
   const candidates = apiCandidates(clean);
   const expanded: string[] = [];
   for (const c of candidates) {
-    expanded.push(c);
+    // Try the canonical router (/api/index.php?route=...) first so we never
+    // emit a 404 for a pretty URL that is not backed by a physical file.
     const q = toQueryRoute(c);
     if (q) expanded.push(q);
+    expanded.push(c);
   }
   const uniq = Array.from(new Set(expanded));
   let lastError: unknown = null;
@@ -75,6 +84,7 @@ async function request<T>(path: string, init: RequestInit = {}): Promise<T> {
       const ok = response.ok && !!body && body.success !== false;
       if (ok) return (body!.data ?? (body as unknown)) as T;
       if (i < uniq.length - 1 && shouldRetry(response, raw, body)) continue;
+      notifyAuthExpired(response.status);
       if (body?.message) throw new ApiError(body.message, response.status);
       if (!response.ok) throw new ApiError('Request failed (' + response.status + ')', response.status);
       throw new ApiError('The server returned an unexpected response.', response.status);

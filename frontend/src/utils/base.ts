@@ -84,15 +84,30 @@ export function mediaUrl(path: string): string {
 
 export function apiCandidates(path: string): string[] {
   const clean = path.replace(/^\/+/, '');
-  const withPhp = /\.php$/i.test(clean) ? clean : `${clean}.php`;
-  // Prefer the canonical router (/api/auth/me) over per-action .php shims, so a
-  // stale shim on the host cannot shadow the current API module. The client
-  // automatically falls back to the .php form if the router 404s.
+
+  // Split the path from its query string / fragment BEFORE appending ".php".
+  // Appending ".php" to a value like "dashboard/module?key=analytics" used to
+  // produce "dashboard/module?key=analytics.php", which made the PHP router
+  // receive a bogus module key and return 400/404 for every dashboard module.
+  const hashIndex = clean.indexOf('#');
+  const hash = hashIndex >= 0 ? clean.slice(hashIndex) : '';
+  const withoutHash = hashIndex >= 0 ? clean.slice(0, hashIndex) : clean;
+  const queryIndex = withoutHash.indexOf('?');
+  const pathname = queryIndex >= 0 ? withoutHash.slice(0, queryIndex) : withoutHash;
+  const query = queryIndex >= 0 ? withoutHash.slice(queryIndex) : '';
+
+  const withPhpPath = /\.php$/i.test(pathname) ? pathname : `${pathname}.php`;
+  const canonical = `${pathname}${query}${hash}`;
+  const phpVariant = `${withPhpPath}${query}${hash}`;
+
+  // Order matters: the canonical router (/api/index.php?route=...) is tried
+  // first by the client, then the per-action .php shims, then the pretty URL.
+  // This keeps the browser console free of avoidable 404s.
   const list = [
-    joinUrl(API_BASE, clean),
-    joinUrl(API_BASE, withPhp),
-    `/api/${clean}`,
-    `/api/${withPhp}`,
+    joinUrl(API_BASE, phpVariant),
+    joinUrl(API_BASE, canonical),
+    `/api/${phpVariant}`,
+    `/api/${canonical}`,
   ];
   return Array.from(new Set(list.map((s) => s.replace(/\/{2,}/g, '/'))));
 }

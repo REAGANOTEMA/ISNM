@@ -877,9 +877,16 @@ ol {
 
 .site-footer__grid {
   display: grid;
-  grid-template-columns: 1.5fr 1fr 1fr 1.25fr;
-  gap: 48px;
+  grid-template-columns: 1.6fr 1fr 1fr 1fr;
+  gap: 40px;
   padding-block: 68px 46px;
+}
+
+.site-footer__developer {
+  grid-column: 1 / -1;
+  margin-top: 8px;
+  padding-top: 30px;
+  border-top: 1px solid rgba(255, 255, 255, 0.12);
 }
 
 .site-footer__logo {
@@ -1183,6 +1190,32 @@ button, .btn, .nav-link, .dash-nav__link, .dash-module, a.btn { min-height: 44px
   font-family: var(--font-display);
   font-style: italic;
   color: var(--gold-300);
+}
+
+.site-footer__legal {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px 18px;
+  font-size: 12.5px;
+}
+
+.site-footer__legal a {
+  color: rgba(255, 255, 255, 0.72);
+  text-decoration: none;
+  transition: color 0.2s ease;
+}
+
+.site-footer__legal a:hover {
+  color: var(--gold-400, #f3c46a);
+}
+
+@media (max-width: 680px) {
+  .site-footer__legal {
+    justify-content: center;
+    gap: 8px 14px;
+    order: 3;
+  }
 }
 
 @media (max-width: 1100px) {

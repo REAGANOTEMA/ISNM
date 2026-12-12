@@ -8,6 +8,7 @@ import {
   type ReactNode,
 } from 'react';
 import { authApi } from '@/services/api/auth';
+import { AUTH_EXPIRED_EVENT } from '@/services/api/client';
 
 import type { AuthUser } from '@/types/dashboard';
 
@@ -63,6 +64,17 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       }
     })();
     return () => { active = false; };
+  }, []);
+
+  // When any API call reports an expired/invalid session, drop to anonymous so
+  // RequireAuth can redirect to the login screen instead of firing more 401s.
+  useEffect(() => {
+    const onExpired = () => {
+      setUser(null);
+      setStatus('anonymous');
+    };
+    window.addEventListener(AUTH_EXPIRED_EVENT, onExpired);
+    return () => window.removeEventListener(AUTH_EXPIRED_EVENT, onExpired);
   }, []);
 
   const login = useCallback(

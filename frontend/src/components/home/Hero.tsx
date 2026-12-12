@@ -32,29 +32,6 @@ const SLIDES = [
   { kicker: 'A Disciplined Mind for Health Action', title: 'Prepared for Practice.', accent: 'Ready to Serve.', copy: 'Real training for real community health impact.', to: '/clinical-training', linkLabel: 'Clinical Training' },
 ];
 
-const QUICK_LINKS = [
-  { label: 'Apply', to: '/admissions' },
-  { label: 'Home', to: '/' },
-  { label: 'About', to: '/about' },
-  { label: 'History', to: '/history' },
-  { label: 'Programs', to: '/programs' },
-  { label: 'Admissions', to: '/admissions' },
-  { label: 'News', to: '/news' },
-  { label: 'Events', to: '/events' },
-  { label: 'Gallery', to: '/gallery' },
-  { label: 'Student Life', to: '/student-life' },
-  { label: 'Facilities', to: '/facilities' },
-  { label: 'Clinical Training', to: '/clinical-training' },
-  { label: 'Partnerships', to: '/partnerships' },
-  { label: 'Resources', to: '/resources' },
-  { label: 'Donate', to: '/donate' },
-  { label: 'Volunteer', to: '/volunteer' },
-  { label: 'Organogram', to: '/organogram' },
-  { label: 'Portal', to: '/portal' },
-  { label: 'Systems', to: '/systems' },
-  { label: 'Contact', to: '/contact' },
-];
-
 export function Hero() {
   const [index, setIndex] = useState(0);
   const [paused, setPaused] = useState(false);
@@ -97,11 +74,6 @@ export function Hero() {
           <Button to="/admissions" variant="gold" size="lg" icon={<ArrowRight size={18} />}>Apply Now</Button>
           <Button to="/programs" variant="glass" size="lg" icon={<GraduationCap size={18} />}>Explore Programs</Button>
         </div>
-        <nav className="hero__quicklinks" aria-label="Quick page links">
-          {QUICK_LINKS.map((item) => (
-            <Link key={item.to} to={item.to} className="hero__quicklink">{item.label}</Link>
-          ))}
-        </nav>
       </Container>
 
       <a className="hero__scroll" href="#stats" aria-label="Scroll to statistics"><span>Explore</span><i aria-hidden="true" /></a>

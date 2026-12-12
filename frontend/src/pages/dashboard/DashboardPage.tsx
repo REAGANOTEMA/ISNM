@@ -262,11 +262,17 @@ function OverviewBody({ data }: { data: DashboardOverview }) {
 }
 
 export default function DashboardPage() {
-  const { user } = useAuth();
+  const { user, status } = useAuth();
   const { data, isLoading, isError, error, refetch, isFetching } = useQuery({
     queryKey: ['dashboard-overview'],
     queryFn: ({ signal }) => dashboardApi.getOverview(signal),
     staleTime: 60 * 1000,
+    enabled: status === 'authenticated',
+    retry: (count, err) => {
+      const s = err instanceof Error && 'status' in err ? Number((err as { status?: number }).status) : 0;
+      if (s === 401 || s === 403) return false;
+      return count < 2;
+    },
   });
 
   if (isLoading && user) return <OverviewLoading />;

@@ -1,0 +1,1 @@
+import{f as o}from"./index-DHvyRYDh.js";const s={getOverview:e=>o("/dashboard/overview",e),getModules:e=>o("/dashboard/modules",e),getModule:(e,r)=>{const a=new URLSearchParams({key:e});return o(`/dashboard/module?${a.toString()}`,r).then(d=>d.module)}};export{s as d};
