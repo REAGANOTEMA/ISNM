@@ -1,5 +1,6 @@
 ﻿import { useEffect, useMemo, useState } from 'react';
-import { ArrowRight, GraduationCap, Pause, Play, UserRound } from 'lucide-react';
+import { ArrowRight, GraduationCap, Pause, Play } from 'lucide-react';
+import { Link } from 'react-router-dom';
 import { Container } from '@/components/common/Container';
 import { Button } from '@/components/common/Button';
 import { media } from '@/utils/media';
@@ -26,9 +27,32 @@ const HERO_IMAGES = (() => {
 })();
 
 const SLIDES = [
-  { kicker: 'A disciplined mind for health action', title: 'Training Healers.', accent: 'Saving Lives.', copy: 'A premier nursing and midwifery institution in Iganga, Uganda, shaping compassionate, competent healthcare professionals through rigorous academics, clinical excellence and disciplined practice.' },
-  { kicker: 'Learning that becomes service', title: 'Knowledge in class.', accent: 'Confidence in care.', copy: 'Students build strong foundations in the classroom and skills laboratory, guided by dedicated educators and a culture of professionalism.' },
-  { kicker: 'From campus to community', title: 'Prepared for practice.', accent: 'Chosen to serve.', copy: 'Clinical training and real healthcare environments prepare graduates to serve communities with competence, compassion and integrity.' },
+  { kicker: 'Chosen to Serve', title: 'Training Healers.', accent: 'Saving Lives.', copy: 'Compassionate nursing and midwifery education in Iganga, Uganda.', to: '/admissions', linkLabel: 'Apply Now' },
+  { kicker: 'Academic Excellence', title: 'Learn with Purpose.', accent: 'Serve with Skill.', copy: 'Strong teaching, clinical practice, and professional discipline.', to: '/programs', linkLabel: 'Explore Programs' },
+  { kicker: 'A Disciplined Mind for Health Action', title: 'Prepared for Practice.', accent: 'Ready to Serve.', copy: 'Real training for real community health impact.', to: '/clinical-training', linkLabel: 'Clinical Training' },
+];
+
+const QUICK_LINKS = [
+  { label: 'Apply', to: '/admissions' },
+  { label: 'Home', to: '/' },
+  { label: 'About', to: '/about' },
+  { label: 'History', to: '/history' },
+  { label: 'Programs', to: '/programs' },
+  { label: 'Admissions', to: '/admissions' },
+  { label: 'News', to: '/news' },
+  { label: 'Events', to: '/events' },
+  { label: 'Gallery', to: '/gallery' },
+  { label: 'Student Life', to: '/student-life' },
+  { label: 'Facilities', to: '/facilities' },
+  { label: 'Clinical Training', to: '/clinical-training' },
+  { label: 'Partnerships', to: '/partnerships' },
+  { label: 'Resources', to: '/resources' },
+  { label: 'Donate', to: '/donate' },
+  { label: 'Volunteer', to: '/volunteer' },
+  { label: 'Organogram', to: '/organogram' },
+  { label: 'Portal', to: '/portal' },
+  { label: 'Systems', to: '/systems' },
+  { label: 'Contact', to: '/contact' },
 ];
 
 export function Hero() {
@@ -60,28 +84,24 @@ export function Hero() {
       <div className="hero__ambient" aria-hidden="true"><span className="hero__orb hero__orb--a" /><span className="hero__orb hero__orb--b" /><span className="hero__gridlines" /></div>
 
       <Container className="hero__content">
-        <p className="hero__eyebrow"><span className="hero__eyebrow-dot" aria-hidden="true" />Registered with the Ministry of Education &amp; Sports and Uganda Nurses and Midwives Council</p>
+        <p className="hero__eyebrow"><span className="hero__eyebrow-dot" aria-hidden="true" />Ministry of Education &amp; Sports | Uganda Nurses and Midwives Council</p>
         <div className={`hero__story${reducedMotion ? '' : ' is-animated'}`} key={index}>
           <p className="hero__kicker">{slide.kicker}</p>
           <h1 className="hero__title">{slide.title}<span>{slide.accent}</span></h1>
-          <p className="hero__motto">&ldquo;Chosen to Serve&rdquo; &mdash; based on a disciplined mind for health action.</p>
           <p className="hero__copy">{slide.copy}</p>
+          <Link to={slide.to} className="hero__slide-link">
+            {slide.linkLabel} <ArrowRight size={16} aria-hidden="true" />
+          </Link>
         </div>
         <div className="hero__actions">
-          <Button href="/admissions" variant="gold" size="lg" icon={<ArrowRight size={18} />}>Apply Now</Button>
-          <Button href="/programs" variant="glass" size="lg" icon={<GraduationCap size={18} />}>Explore Programs</Button>
-          <Button href="/login?type=student" variant="ghost" size="lg" icon={<UserRound size={18} />}>Student Portal</Button>
+          <Button to="/admissions" variant="gold" size="lg" icon={<ArrowRight size={18} />}>Apply Now</Button>
+          <Button to="/programs" variant="glass" size="lg" icon={<GraduationCap size={18} />}>Explore Programs</Button>
         </div>
-        <dl className="hero__stats">
-          <div><dt>Years of excellence</dt><dd>15+</dd></div>
-          <div><dt>Graduates</dt><dd>3000+</dd></div>
-          <div><dt>Midwifery pass rate</dt><dd>100%</dd></div>
-        </dl>
-        <div className="hero__ticker" aria-label="Highlights">
-          <div className="hero__ticker-track">
-            {['Admissions Open','UNMEB Licensed','Clinical Excellence','Modern Skills Labs','Compassionate Care','Real Clinical Practice','Admissions Open','UNMEB Licensed','Clinical Excellence','Modern Skills Labs','Compassionate Care','Real Clinical Practice'].map((t, i) => <span key={i}>{t}</span>)}
-          </div>
-        </div>
+        <nav className="hero__quicklinks" aria-label="Quick page links">
+          {QUICK_LINKS.map((item) => (
+            <Link key={item.to} to={item.to} className="hero__quicklink">{item.label}</Link>
+          ))}
+        </nav>
       </Container>
 
       <div className="hero__controls">
