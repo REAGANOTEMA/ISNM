@@ -1515,3 +1515,33 @@ button, .btn, .nav-link, .dash-nav__link, .dash-module, a.btn { min-height: 44px
 .mobile-drawer__panel { background: linear-gradient(180deg,#fffaf0 0%, #f6f8fc 100%); }
 .mobile-drawer__brand-name { color:#10235a; }
 .mainnav { backdrop-filter: none; }
+
+/* Footer premium/mobile accordion (2026 pass) */
+.site-footer__eyebrow{margin:0 0 8px;font-family:var(--font-heading);font-size:11px;font-weight:700;letter-spacing:.18em;text-transform:uppercase;color:#D8C8B8}
+.site-footer__mission{margin:0 0 18px;max-width:34ch;font-size:14px;line-height:1.75;color:rgba(255,255,255,.72)}
+.site-footer__sep{color:rgba(255,255,255,.35);margin-inline:6px}
+.site-footer__col-title{display:block}
+.site-footer__col-toggle{display:none}
+.site-footer__col-body ul{margin:0}
+@media (max-width: 760px){
+  .site-footer__grid{grid-template-columns:1fr;gap:18px;padding-block:42px 30px}
+  .site-footer__brand{padding-bottom:18px;border-bottom:1px solid rgba(255,255,255,.12)}
+  .site-footer__mission{max-width:none}
+  .site-footer__col--accordion{border-bottom:1px solid rgba(255,255,255,.12);padding-bottom:4px}
+  .site-footer__col-title{display:none}
+  .site-footer__col-toggle{width:100%;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 0;background:transparent;border:0;color:#D8C8B8;font-family:var(--font-heading);font-size:12px;font-weight:700;letter-spacing:.16em;text-transform:uppercase;cursor:pointer}
+  .site-footer__col-toggle svg{transition:transform .25s ease;flex:0 0 auto}
+  .site-footer__col--accordion .site-footer__col-body{display:grid;grid-template-rows:0fr;transition:grid-template-rows .28s ease}
+  .site-footer__col--accordion .site-footer__col-body > *{overflow:hidden}
+  .site-footer__col--accordion.is-open .site-footer__col-body{grid-template-rows:1fr;padding-bottom:14px}
+  .site-footer__col--accordion.is-open .site-footer__col-toggle svg{transform:rotate(180deg)}
+  .site-footer__contact li{align-items:flex-start}
+  .site-footer__contact span,.site-footer__contact a{line-height:1.7}
+  .site-footer__devactions{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .site-footer__devpill{width:100%}
+  .site-footer__bottom-inner{align-items:flex-start;text-align:left}
+}
+@media (max-width: 420px){
+  .site-footer__devactions{grid-template-columns:1fr}
+  .site-footer__logo{width:72px;height:72px}
+}

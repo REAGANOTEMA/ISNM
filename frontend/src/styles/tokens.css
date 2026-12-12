@@ -1,120 +1,116 @@
 :root {
   /* ============================================================
-     ISNM OFFICIAL PALETTE
-     Cream · Chocolate · Nursing Blue · Elegant Green
+     ISNM PREMIUM INSTITUTIONAL SYSTEM
+     Midnight blue / warm ivory / restrained burgundy / natural green
      ============================================================ */
 
-  /* ---- Cream foundation ---- */
-  --cream: #F7F1E8;
-  --cream-warm: #F3E9DA;
-  --cream-deep: #EADCC9;
-  --cream-50: #FFFDF8;
-  --cream-100: #FBF4EA;
-  --ivory: #F7F1E8;
+  /* ---- Foundation ---- */
+  --cream: #F5F1E9;
+  --cream-warm: #EFE8DC;
+  --cream-deep: #E4DACC;
+  --cream-50: #FCFBF8;
+  --cream-100: #F7F3EC;
+  --ivory: #FCFBF8;
 
-  /* ---- Chocolate (headings, navigation, premium accents) ---- */
-  --chocolate: #493027;
-  --chocolate-800: #2D211D;
-  --chocolate-700: #3A2820;
-  --chocolate-600: #493027;
-  --chocolate-500: #5C4638;
-  --chocolate-300: #8C6A57;
-  --chocolate-soft: rgba(73, 48, 39, 0.09);
-  --chocolate-mist: rgba(73, 48, 39, 0.16);
+  /* ---- Institutional blue (primary) ---- */
+  --nurse-blue: #315F7D;
+  --nurse-blue-700: #173F5B;
+  --nurse-blue-600: #234F6D;
+  --nurse-blue-300: #8FAFC3;
+  --nurse-blue-soft: #EAF1F5;
+  --nurse-blue-mist: rgba(49, 95, 125, 0.12);
 
-  /* ---- Nursing blue (trust, clinical excellence) ---- */
-  --nurse-blue: #236B91;
-  --nurse-blue-700: #16445F;
-  --nurse-blue-600: #1E5C7E;
-  --nurse-blue-300: #8FB9CF;
-  --nurse-blue-soft: #E3EFF5;
-  --nurse-blue-mist: rgba(35, 107, 145, 0.12);
+  /* ---- Burgundy/chocolate accent (restrained) ---- */
+  --chocolate: #663B42;
+  --chocolate-800: #2A2326;
+  --chocolate-700: #3B2E31;
+  --chocolate-600: #5A3A40;
+  --chocolate-500: #6E4A50;
+  --chocolate-300: #A9898E;
+  --chocolate-soft: rgba(102, 59, 66, 0.08);
+  --chocolate-mist: rgba(102, 59, 66, 0.14);
 
-  /* ---- Elegant green (success, growth, health) ---- */
-  --green-500: #39734F;
-  --green-600: #245139;
-  --green-300: #8FC0A3;
-  --green-soft: #E7F1EB;
+  /* ---- Natural green (secondary) ---- */
+  --green-500: #55745C;
+  --green-600: #425D49;
+  --green-300: #A8BBAE;
+  --green-soft: #EDF3EF;
 
-  /* Map legacy brand names onto the official palette so every
-     existing component inherits the new identity automatically. */
-  --navy-950: #2D211D;
-  --navy-900: #2D211D;
-  --navy-800: #3A2820;
-  --navy-700: #493027;
-  --navy-600: #5C4638;
-  --navy-500: #6E5A4E;
-  --navy-100: #F3E9DA;
+  /* ---- Legacy mappings for existing components ---- */
+  --navy-950: #102C43;
+  --navy-900: #102C43;
+  --navy-800: #173F5B;
+  --navy-700: #1E4A67;
+  --navy-600: #315F7D;
+  --navy-500: #4B7088;
+  --navy-100: #EDF2F6;
 
-  --gold-500: #236B91;
-  --gold-600: #1E5C7E;
-  --gold-700: #16445F;
-  --gold-400: #6BA3BF;
-  --gold-300: #A6C9DA;
-  --gold-soft: rgba(35, 107, 145, 0.12);
+  --gold-500: #8A6A4F; /* restrained warm accent, not bright gold */
+  --gold-600: #71553F;
+  --gold-700: #5A4333;
+  --gold-400: #B79B82;
+  --gold-300: #D8C8B8;
+  --gold-soft: rgba(138, 106, 79, 0.12);
 
-  --accent: #236B91;
-  --muted: #8C7A6D;
+  --accent: #315F7D;
+  --muted: #68747C;
 
-  /* ---- Warm neutrals / ink ---- */
-  --ink-900: #2A1A13;
-  --ink: #2A1A13;
-  --ink-800: #37251C;
-  --ink-700: #4A3328;
-  --ink-600: #5C4638;
-  --ink-500: #6E5A4E;
-  --ink-400: #8C7A6D;
-  --line: #EBDFD2;
-  --line-strong: #DECCB9;
+  /* ---- Neutrals / ink ---- */
+  --ink-900: #1F2529;
+  --ink: #252B30;
+  --ink-800: #2E353A;
+  --ink-700: #3E474D;
+  --ink-600: #556067;
+  --ink-500: #68747C;
+  --ink-400: #859097;
+  --line: #E3DDD3;
+  --line-strong: #D2C9BC;
 
-  --paper: #FBF4EA;
-  --paper-2: #F4EADB;
+  --paper: #F7F3EC;
+  --paper-2: #F0EAE1;
   --white: #ffffff;
 
-  /* ---- Semantic states (kept within palette family) ---- */
-  --danger: #B14A34;
-  --danger-soft: #FBE9E3;
-  --warning: #A8791F;
-  --warning-soft: #FBF0D8;
+  --danger: #A44A42;
+  --danger-soft: #F9ECEA;
+  --warning: #9A7428;
+  --warning-soft: #FBF4DE;
 
-  /* ---- Candy 3D buttons ---- */
   --candy-radius: 999px;
-  --candy-highlight: rgba(255, 255, 255, 0.62);
-  --candy-rim: rgba(255, 255, 255, 0.55);
+  --candy-highlight: rgba(255, 255, 255, 0.55);
+  --candy-rim: rgba(255, 255, 255, 0.45);
 
   /* Typography */
-  --font-display: 'Playfair Display', Georgia, 'Times New Roman', serif;
-  --font-heading: 'Poppins', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
-  --font-body: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  --font-display: 'Source Serif 4', Georgia, 'Times New Roman', serif;
+  --font-heading: 'Manrope', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  --font-body: 'DM Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
 
   /* Layout */
-  --container: 1200px;
-  --container-wide: 1360px;
+  --container: 1240px;
+  --container-wide: 1400px;
   --gutter: 24px;
 
   /* Radii */
-  --radius-xs: 8px;
-  --radius-sm: 12px;
-  --radius-md: 16px;
-  --radius-lg: 22px;
-  --radius-xl: 30px;
+  --radius-xs: 6px;
+  --radius-sm: 10px;
+  --radius-md: 14px;
+  --radius-lg: 20px;
+  --radius-xl: 28px;
   --radius-full: 999px;
 
-  /* Elevation (warm, premium) */
-  --shadow-xs: 0 1px 2px rgba(56, 35, 29, 0.05);
-  --shadow-sm: 0 2px 10px rgba(56, 35, 29, 0.06);
-  --shadow-md: 0 14px 32px -14px rgba(56, 35, 29, 0.20);
-  --shadow-lg: 0 28px 64px -26px rgba(56, 35, 29, 0.34);
-  --shadow-gold: 0 14px 30px -12px rgba(22, 78, 115, 0.55);
+  /* Elevation */
+  --shadow-xs: 0 1px 2px rgba(16, 44, 67, 0.05);
+  --shadow-sm: 0 4px 14px rgba(16, 44, 67, 0.06);
+  --shadow-md: 0 18px 40px -18px rgba(16, 44, 67, 0.18);
+  --shadow-lg: 0 30px 70px -28px rgba(16, 44, 67, 0.28);
+  --shadow-gold: 0 14px 30px -14px rgba(49, 95, 125, 0.35);
 
   /* Motion */
   --ease: cubic-bezier(0.4, 0, 0.2, 1);
   --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
-  --dur-fast: 160ms;
-  --dur: 280ms;
-  --dur-slow: 700ms;
+  --dur-fast: 180ms;
+  --dur: 320ms;
+  --dur-slow: 800ms;
 
-  /* Z-index */
   --z-nav: 100;
   --z-drawer: 200;
 }

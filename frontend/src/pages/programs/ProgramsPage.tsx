@@ -67,7 +67,7 @@ const DETAILED = [
   {
     code: 'CNN',
     title: 'Certificate in Nursing',
-    duration: '2½ Years',
+    duration: '2.5 Years',
     overview:
       'Our Certificate in Nursing programme provides comprehensive nursing education, combining theoretical knowledge with practical clinical experience. Students are trained to provide quality nursing care in a range of healthcare settings.',
     entry: [
@@ -92,7 +92,7 @@ const DETAILED = [
   {
     code: 'CNM',
     title: 'Certificate in Midwifery',
-    duration: '2½ Years',
+    duration: '2.5 Years',
     overview:
       'Our Certificate in Midwifery programme specialises in maternal and child health, preparing students to provide comprehensive midwifery care including antenatal, intrapartum and postnatal services.',
     entry: [
@@ -116,7 +116,7 @@ const DETAILED = [
   },
   {
     code: 'DNM-EXT',
-    title: 'Diploma in Nursing — Extension',
+    title: 'Diploma in Nursing - Extension',
     duration: '1½ Years',
     overview:
       'This extension programme is designed for enrolled nurses who wish to upgrade to diploma level, providing advanced nursing knowledge and leadership skills.',
@@ -140,7 +140,7 @@ const DETAILED = [
   },
   {
     code: 'DMM-EXT',
-    title: 'Diploma in Midwifery — Extension',
+    title: 'Diploma in Midwifery - Extension',
     duration: '1½ Years',
     overview:
       'This extension programme is designed for enrolled midwives who wish to upgrade to diploma level, providing advanced midwifery skills and specialised knowledge in maternal health.',

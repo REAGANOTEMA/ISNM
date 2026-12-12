@@ -1,4 +1,5 @@
-﻿import { Link } from 'react-router-dom';
+﻿import { useState, type ReactNode } from 'react';
+import { Link } from 'react-router-dom';
 import {
   MapPin,
   Phone,
@@ -10,6 +11,7 @@ import {
   Linkedin,
   Twitter,
   ArrowRight,
+  ChevronDown,
 } from 'lucide-react';
 import { Container } from '@/components/common/Container';
 import { media, phpUrl } from '@/utils/media';
@@ -37,6 +39,20 @@ const PORTALS = [
   { label: 'Organogram', href: '/organogram' },
 ];
 
+function FooterCol({ title, children, defaultOpen = false }: { title: string; children: ReactNode; defaultOpen?: boolean }) {
+  const [open, setOpen] = useState(defaultOpen);
+  return (
+    <div className={`site-footer__col site-footer__col--accordion${open ? ' is-open' : ''}`}>
+      <button type="button" className="site-footer__col-toggle" aria-expanded={open} onClick={() => setOpen((v) => !v)}>
+        <span>{title}</span>
+        <ChevronDown size={16} aria-hidden="true" />
+      </button>
+      <h3 className="site-footer__col-title">{title}</h3>
+      <div className="site-footer__col-body">{children}</div>
+    </div>
+  );
+}
+
 export function Footer() {
   const year = new Date().getFullYear();
 
@@ -45,25 +61,19 @@ export function Footer() {
       <div className="site-footer__stripe" aria-hidden="true" />
       <Container className="site-footer__grid">
         <div className="site-footer__brand">
-          <img src={media('images/school-logo-clean.png')} alt="ISNM logo" width={72} height={72} className="site-footer__logo" loading="lazy" decoding="async" onError={(e)=>{(e.currentTarget as HTMLImageElement).style.display="none";}} />
+          <img src={media('images/school-logo-clean.png')} alt="ISNM official logo" width={84} height={84} className="site-footer__logo" loading="lazy" decoding="async" onError={(e)=>{(e.currentTarget as HTMLImageElement).style.display='none';}} />
+          <p className="site-footer__eyebrow">Iganga, Uganda</p>
           <h2>Iganga School of Nursing &amp; Midwifery</h2>
-          <p className="site-footer__motto">&ldquo;Chosen to Serve&rdquo; &mdash; a disciplined mind for health action.</p>
+          <p className="site-footer__motto">&ldquo;Chosen to Serve&rdquo;</p>
+          <p className="site-footer__mission">Based on a disciplined mind for health action. Registered with the Ministry of Education &amp; Sports and the Uganda Nurses and Midwives Council.</p>
           <ul className="site-footer__contact">
-            <li><MapPin size={16} aria-hidden="true" /> P.O. Box 418, Iganga, Uganda</li>
-            <li><Phone size={16} aria-hidden="true" /> 0782 990 403 &bull; 0782 633 253 &bull; 0753 393 340</li>
-            <li>
-              <MessageCircle size={16} aria-hidden="true" />{' '}
-              <a href="https://wa.me/256784341555" target="_blank" rel="noopener noreferrer">+256 784 341 555 (WhatsApp)</a>
-            </li>
-            <li><Mail size={16} aria-hidden="true" /> <a href="mailto:iganganursingschool@gmail.com">iganganursingschool@gmail.com</a></li>
-            <li>
-              <Globe size={16} aria-hidden="true" />{' '}
-              <a href="https://igangaschoolofnursingandmidwifery.ac.ug" target="_blank" rel="noopener noreferrer">
-                igangaschoolofnursingandmidwifery.ac.ug
-              </a>
-            </li>
+            <li><MapPin size={16} aria-hidden="true" /><span>P.O. Box 418, Iganga, Uganda</span></li>
+            <li><Phone size={16} aria-hidden="true" /><span><a href="tel:+256782990403">0782 990 403</a> <span className="site-footer__sep">|</span> <a href="tel:+256782633253">0782 633 253</a> <span className="site-footer__sep">|</span> <a href="tel:+256753393340">0753 393 340</a></span></li>
+            <li><MessageCircle size={16} aria-hidden="true" /><a href="https://wa.me/256784341555" target="_blank" rel="noopener noreferrer">+256 784 341 555 (WhatsApp)</a></li>
+            <li><Mail size={16} aria-hidden="true" /><a href="mailto:iganganursingschool@gmail.com">iganganursingschool@gmail.com</a></li>
+            <li><Globe size={16} aria-hidden="true" /><a href="https://igangaschoolofnursingandmidwifery.ac.ug" target="_blank" rel="noopener noreferrer">igangaschoolofnursingandmidwifery.ac.ug</a></li>
           </ul>
-          <div className="site-footer__social">
+          <div className="site-footer__social" aria-label="Social media">
             <a href="https://www.facebook.com/igangaschoolofnursing" target="_blank" rel="noopener noreferrer" aria-label="Facebook"><Facebook size={18} /></a>
             <a href="https://twitter.com/iganganursing" target="_blank" rel="noopener noreferrer" aria-label="Twitter"><Twitter size={18} /></a>
             <a href="https://www.instagram.com/igangaschoolofnursing" target="_blank" rel="noopener noreferrer" aria-label="Instagram"><Instagram size={18} /></a>
@@ -71,30 +81,28 @@ export function Footer() {
           </div>
         </div>
 
-        <nav className="site-footer__col" aria-label="Explore ISNM">
-          <h3>Explore ISNM</h3>
+        <FooterCol title="Explore ISNM">
           <ul>
             {EXPLORE.map((item) => (
-              <li key={item.href}>{item.href.startsWith('/') ? <Link to={item.href}>{item.label}</Link> : <a href={item.href}>{item.label}</a>}</li>
+              <li key={item.href}><Link to={item.href}>{item.label}</Link></li>
             ))}
           </ul>
-        </nav>
+        </FooterCol>
 
-        <nav className="site-footer__col" aria-label="Quick access">
-          <h3>Quick Access</h3>
+        <FooterCol title="Quick Access">
           <ul>
             {PORTALS.map((item) => (
               <li key={item.href}>{item.href.startsWith('/') ? <Link to={item.href}>{item.label}</Link> : <a href={item.href}>{item.label}</a>}</li>
             ))}
           </ul>
-          <Link to="/" className="site-footer__home"><ArrowRight size={15} /> Homepage</Link>
-        </nav>
+          <Link to="/" className="site-footer__home"><ArrowRight size={15} aria-hidden="true" /> Homepage</Link>
+        </FooterCol>
 
         <div className="site-footer__col site-footer__developer">
           <p className="site-footer__devkicker">Designed &amp; Developed by</p>
           <a href="https://reagansoftinnovation.com" target="_blank" rel="noopener noreferrer" className="site-footer__devbrand" aria-label="ReaganSoft Innovation Limited">
             <span className="site-footer__devlogo-wrap">
-              <img src={media('images/reagansoft-innovation-logo.png')} alt="ReaganSoft Innovation logo" className="site-footer__devlogo" loading="lazy" decoding="async" onError={(e)=>{(e.currentTarget as HTMLImageElement).style.display="none";}} />
+              <img src={media('images/reagansoft-innovation-logo.png')} alt="ReaganSoft Innovation logo" className="site-footer__devlogo" loading="lazy" decoding="async" onError={(e)=>{(e.currentTarget as HTMLImageElement).style.display='none';}} />
             </span>
             <span className="site-footer__devwordmark">
               <strong>ReaganSoft Innovation Limited</strong>
@@ -106,9 +114,9 @@ export function Footer() {
             <a href="https://wa.me/256772514889" target="_blank" rel="noopener noreferrer" className="site-footer__devpill site-footer__devpill--gold">WhatsApp</a>
           </div>
           <ul className="site-footer__devlinks">
-            <li><a href="https://reagansoftinnovation.com" target="_blank" rel="noopener noreferrer"><Globe size={14} /> reagansoftinnovation.com</a></li>
-            <li><a href="https://wa.me/256772514889" target="_blank" rel="noopener noreferrer"><Phone size={14} /> +256 772 514 889 <small>(MTN)</small></a></li>
-            <li><a href="https://wa.me/256730314979" target="_blank" rel="noopener noreferrer"><Phone size={14} /> +256 730 314 979 <small>(Airtel)</small></a></li>
+            <li><a href="https://reagansoftinnovation.com" target="_blank" rel="noopener noreferrer"><Globe size={14} aria-hidden="true" /> reagansoftinnovation.com</a></li>
+            <li><a href="https://wa.me/256772514889" target="_blank" rel="noopener noreferrer"><Phone size={14} aria-hidden="true" /> +256 772 514 889 <small>(MTN)</small></a></li>
+            <li><a href="https://wa.me/256730314979" target="_blank" rel="noopener noreferrer"><Phone size={14} aria-hidden="true" /> +256 730 314 979 <small>(Airtel)</small></a></li>
           </ul>
         </div>
       </Container>
@@ -116,6 +124,7 @@ export function Footer() {
       <div className="site-footer__bottom">
         <Container className="site-footer__bottom-inner">
           <p>&copy; {year} Iganga School of Nursing and Midwifery. All rights reserved.</p>
+          <p className="site-footer__bottom-motto">Chosen to Serve.</p>
           <p>
             Designed &amp; developed by{' '}
             <a href="https://reagansoftinnovation.com" target="_blank" rel="noopener noreferrer">ReaganSoft Innovation Limited</a>

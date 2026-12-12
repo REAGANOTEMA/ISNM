@@ -1,5 +1,5 @@
 ﻿import { useEffect, useMemo, useState } from 'react';
-import { ArrowRight, GraduationCap, UserRound } from 'lucide-react';
+import { ArrowRight, GraduationCap, Pause, Play, UserRound } from 'lucide-react';
 import { Container } from '@/components/common/Container';
 import { Button } from '@/components/common/Button';
 import { media } from '@/utils/media';
@@ -25,6 +25,12 @@ const HERO_IMAGES = (() => {
   return list.map((img) => ({ src: media(img.src), alt: img.alt }));
 })();
 
+const SLIDES = [
+  { kicker: 'A disciplined mind for health action', title: 'Training Healers.', accent: 'Saving Lives.', copy: 'A premier nursing and midwifery institution in Iganga, Uganda, shaping compassionate, competent healthcare professionals through rigorous academics, clinical excellence and disciplined practice.' },
+  { kicker: 'Learning that becomes service', title: 'Knowledge in class.', accent: 'Confidence in care.', copy: 'Students build strong foundations in the classroom and skills laboratory, guided by dedicated educators and a culture of professionalism.' },
+  { kicker: 'From campus to community', title: 'Prepared for practice.', accent: 'Chosen to serve.', copy: 'Clinical training and real healthcare environments prepare graduates to serve communities with competence, compassion and integrity.' },
+];
+
 export function Hero() {
   const [index, setIndex] = useState(0);
   const [paused, setPaused] = useState(false);
@@ -37,15 +43,17 @@ export function Hero() {
     if (reducedMotion || paused) return;
     const timer = window.setInterval(() => {
       setIndex((current) => (current + 1) % HERO_IMAGES.length);
-    }, 4800);
+    }, 5200);
     return () => window.clearInterval(timer);
   }, [reducedMotion, paused]);
+
+  const slide = SLIDES[index % SLIDES.length];
 
   return (
     <section className="hero" aria-label="Welcome to Iganga School of Nursing and Midwifery" onMouseEnter={() => setPaused(true)} onMouseLeave={() => setPaused(false)}>
       <div className="hero__media" aria-hidden="true">
         {HERO_IMAGES.map((img, position) => (
-          <img key={img.src} src={img.src} alt="" className={`hero__img${position === index ? ' is-active' : ''}`} loading={position === 0 ? 'eager' : 'lazy'} decoding="async" fetchPriority={position === 0 ? 'high' : 'auto'}  onError={(e)=>{(e.currentTarget as HTMLImageElement).style.display="none";}} />
+          <img key={img.src} src={img.src} alt="" className={`hero__img${position === index ? ' is-active' : ''}`} loading={position === 0 ? 'eager' : 'lazy'} decoding="async" fetchPriority={position === 0 ? 'high' : 'auto'} onError={(e)=>{(e.currentTarget as HTMLImageElement).style.display='none';}} />
         ))}
         <div className="hero__veil" />
       </div>
@@ -53,9 +61,12 @@ export function Hero() {
 
       <Container className="hero__content">
         <p className="hero__eyebrow"><span className="hero__eyebrow-dot" aria-hidden="true" />Registered with the Ministry of Education &amp; Sports and Uganda Nurses and Midwives Council</p>
-        <h1 className="hero__title">Training Healers.<span>Saving Lives.</span></h1>
-        <p className="hero__motto">&ldquo;Chosen to Serve&rdquo; &mdash; based on a disciplined mind for health action.</p>
-        <p className="hero__copy">A premier nursing and midwifery institution in Iganga, Uganda, shaping compassionate, competent healthcare professionals through rigorous academics, clinical excellence and disciplined practice.</p>
+        <div className={`hero__story${reducedMotion ? '' : ' is-animated'}`} key={index}>
+          <p className="hero__kicker">{slide.kicker}</p>
+          <h1 className="hero__title">{slide.title}<span>{slide.accent}</span></h1>
+          <p className="hero__motto">&ldquo;Chosen to Serve&rdquo; &mdash; based on a disciplined mind for health action.</p>
+          <p className="hero__copy">{slide.copy}</p>
+        </div>
         <div className="hero__actions">
           <Button href="/admissions" variant="gold" size="lg" icon={<ArrowRight size={18} />}>Apply Now</Button>
           <Button href="/programs" variant="glass" size="lg" icon={<GraduationCap size={18} />}>Explore Programs</Button>
@@ -73,10 +84,15 @@ export function Hero() {
         </div>
       </Container>
 
-      <div className="hero__dots" role="tablist" aria-label="Campus highlights">
-        {HERO_IMAGES.map((img, position) => (
-          <button key={img.src} type="button" role="tab" aria-selected={position === index} aria-label={`Show highlight ${position + 1}`} className={`hero__dot${position === index ? ' is-active' : ''}`} onClick={() => setIndex(position)} />
-        ))}
+      <div className="hero__controls">
+        <button type="button" className="hero__control" aria-label={paused ? 'Play slideshow' : 'Pause slideshow'} aria-pressed={paused} onClick={() => setPaused((v) => !v)}>
+          {paused ? <Play size={16} /> : <Pause size={16} />}
+        </button>
+        <div className="hero__dots" role="tablist" aria-label="Campus highlights">
+          {HERO_IMAGES.map((img, position) => (
+            <button key={img.src} type="button" role="tab" aria-selected={position === index} aria-label={`Show highlight ${position + 1}`} className={`hero__dot${position === index ? ' is-active' : ''}`} onClick={() => setIndex(position)} />
+          ))}
+        </div>
       </div>
       <a className="hero__scroll" href="#stats" aria-label="Scroll to statistics"><span>Explore</span><i aria-hidden="true" /></a>
     </section>

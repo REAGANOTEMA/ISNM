@@ -1,0 +1,120 @@
+:root {
+  /* ============================================================
+     ISNM OFFICIAL PALETTE
+     Cream · Chocolate · Nursing Blue · Elegant Green
+     ============================================================ */
+
+  /* ---- Cream foundation ---- */
+  --cream: #F7F1E8;
+  --cream-warm: #F3E9DA;
+  --cream-deep: #EADCC9;
+  --cream-50: #FFFDF8;
+  --cream-100: #FBF4EA;
+  --ivory: #F7F1E8;
+
+  /* ---- Chocolate (headings, navigation, premium accents) ---- */
+  --chocolate: #493027;
+  --chocolate-800: #2D211D;
+  --chocolate-700: #3A2820;
+  --chocolate-600: #493027;
+  --chocolate-500: #5C4638;
+  --chocolate-300: #8C6A57;
+  --chocolate-soft: rgba(73, 48, 39, 0.09);
+  --chocolate-mist: rgba(73, 48, 39, 0.16);
+
+  /* ---- Nursing blue (trust, clinical excellence) ---- */
+  --nurse-blue: #236B91;
+  --nurse-blue-700: #16445F;
+  --nurse-blue-600: #1E5C7E;
+  --nurse-blue-300: #8FB9CF;
+  --nurse-blue-soft: #E3EFF5;
+  --nurse-blue-mist: rgba(35, 107, 145, 0.12);
+
+  /* ---- Elegant green (success, growth, health) ---- */
+  --green-500: #39734F;
+  --green-600: #245139;
+  --green-300: #8FC0A3;
+  --green-soft: #E7F1EB;
+
+  /* Map legacy brand names onto the official palette so every
+     existing component inherits the new identity automatically. */
+  --navy-950: #2D211D;
+  --navy-900: #2D211D;
+  --navy-800: #3A2820;
+  --navy-700: #493027;
+  --navy-600: #5C4638;
+  --navy-500: #6E5A4E;
+  --navy-100: #F3E9DA;
+
+  --gold-500: #236B91;
+  --gold-600: #1E5C7E;
+  --gold-700: #16445F;
+  --gold-400: #6BA3BF;
+  --gold-300: #A6C9DA;
+  --gold-soft: rgba(35, 107, 145, 0.12);
+
+  --accent: #236B91;
+  --muted: #8C7A6D;
+
+  /* ---- Warm neutrals / ink ---- */
+  --ink-900: #2A1A13;
+  --ink: #2A1A13;
+  --ink-800: #37251C;
+  --ink-700: #4A3328;
+  --ink-600: #5C4638;
+  --ink-500: #6E5A4E;
+  --ink-400: #8C7A6D;
+  --line: #EBDFD2;
+  --line-strong: #DECCB9;
+
+  --paper: #FBF4EA;
+  --paper-2: #F4EADB;
+  --white: #ffffff;
+
+  /* ---- Semantic states (kept within palette family) ---- */
+  --danger: #B14A34;
+  --danger-soft: #FBE9E3;
+  --warning: #A8791F;
+  --warning-soft: #FBF0D8;
+
+  /* ---- Candy 3D buttons ---- */
+  --candy-radius: 999px;
+  --candy-highlight: rgba(255, 255, 255, 0.62);
+  --candy-rim: rgba(255, 255, 255, 0.55);
+
+  /* Typography */
+  --font-display: 'Playfair Display', Georgia, 'Times New Roman', serif;
+  --font-heading: 'Poppins', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  --font-body: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+
+  /* Layout */
+  --container: 1200px;
+  --container-wide: 1360px;
+  --gutter: 24px;
+
+  /* Radii */
+  --radius-xs: 8px;
+  --radius-sm: 12px;
+  --radius-md: 16px;
+  --radius-lg: 22px;
+  --radius-xl: 30px;
+  --radius-full: 999px;
+
+  /* Elevation (warm, premium) */
+  --shadow-xs: 0 1px 2px rgba(56, 35, 29, 0.05);
+  --shadow-sm: 0 2px 10px rgba(56, 35, 29, 0.06);
+  --shadow-md: 0 14px 32px -14px rgba(56, 35, 29, 0.20);
+  --shadow-lg: 0 28px 64px -26px rgba(56, 35, 29, 0.34);
+  --shadow-gold: 0 14px 30px -12px rgba(22, 78, 115, 0.55);
+
+  /* Motion */
+  --ease: cubic-bezier(0.4, 0, 0.2, 1);
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --dur-fast: 160ms;
+  --dur: 280ms;
+  --dur-slow: 700ms;
+
+  /* Z-index */
+  --z-nav: 100;
+  --z-drawer: 200;
+}

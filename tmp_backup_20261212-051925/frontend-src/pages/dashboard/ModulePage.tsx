@@ -1,0 +1,175 @@
+import { useQuery } from '@tanstack/react-query';
+import { Link, useLocation, useParams } from 'react-router-dom';
+import { AlertCircle, ArrowLeft, ExternalLink, RefreshCw } from 'lucide-react';
+import { dashboardApi } from '@/services/api/dashboard';
+import type { DashboardModule, ModuleDetail } from '@/types/dashboard';
+import { phpUrl } from '@/utils/media';
+
+interface ModuleLocationState {
+  module?: DashboardModule;
+  group?: string;
+}
+
+function formatCell(value: string | number | null | undefined): string {
+  if (value === null || value === undefined || value === '') return '—';
+  return String(value);
+}
+
+function DetailTable({ detail }: { detail: ModuleDetail }) {
+  if (detail.rows.length === 0) {
+    return <p className="dash-empty">No records are available for this module yet.</p>;
+  }
+  return (
+    <div className="dash-table-wrap">
+      <table className="dash-table">
+        <thead>
+          <tr>
+            {detail.columns.map((col) => (
+              <th key={col.key}>{col.label}</th>
+            ))}
+          </tr>
+        </thead>
+        <tbody>
+          {detail.rows.map((row, index) => (
+            <tr key={index}>
+              {detail.columns.map((col, colIndex) => (
+                <td key={col.key} data-label={col.label} className={colIndex === 0 ? 'dash-table__primary' : ''}>
+                  {formatCell(row[col.key])}
+                </td>
+              ))}
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  );
+}
+
+function DetailList({ detail }: { detail: ModuleDetail }) {
+  if (detail.rows.length === 0) {
+    return <p className="dash-empty">Nothing to show here yet.</p>;
+  }
+  return (
+    <ul className="dash-detail-list">
+      {detail.rows.map((row, index) => {
+        const title = String(row.title ?? row.label ?? 'Item');
+        const body = String(row.body ?? row.message ?? row.excerpt ?? '');
+        const date = String(row.date ?? row.publishedAt ?? row.created_at ?? '');
+        return (
+          <li key={index}>
+            <strong>{title}</strong>
+            {body && <p>{body}</p>}
+            {date && <span>{date}</span>}
+          </li>
+        );
+      })}
+    </ul>
+  );
+}
+
+function DetailSummary({ detail }: { detail: ModuleDetail }) {
+  return (
+    <div className="dash-summary-grid">
+      {detail.summary.map((item) => (
+        <div className="dash-summary" key={item.label}>
+          <span className="dash-summary__value">{item.value}</span>
+          <span className="dash-summary__label">{item.label}</span>
+        </div>
+      ))}
+    </div>
+  );
+}
+
+export default function ModulePage() {
+  const { key = '' } = useParams();
+  const location = useLocation();
+  const state = (location.state as ModuleLocationState | null) ?? null;
+
+  const { data: modulesData } = useQuery({
+    queryKey: ['dashboard-modules'],
+    queryFn: ({ signal }) => dashboardApi.getModules(signal),
+    staleTime: 5 * 60 * 1000,
+  });
+
+  const fallback = modulesData?.groups
+    .flatMap((group) => group.children.map((child) => ({ module: child, group: group.title })))
+    .find((entry) => entry.module.key === key);
+
+  const module = state?.module ?? fallback?.module;
+  const groupTitle = state?.group ?? fallback?.group ?? 'Module';
+
+  const detailQuery = useQuery({
+    queryKey: ['dashboard-module', key, module?.title, module?.route],
+    queryFn: ({ signal }) =>
+      dashboardApi.getModule(
+        { key, title: module?.title ?? key, route: module?.route ?? '' },
+        signal,
+      ),
+    enabled: Boolean(module),
+    staleTime: 60 * 1000,
+  });
+
+  const detail = detailQuery.data;
+
+  return (
+    <div className="dash-module-page">
+      <div className="dash-module-page__head">
+        <div>
+          <Link to="/dashboard" className="dash-back">
+            <ArrowLeft size={16} /> Dashboard
+          </Link>
+          <p className="dash-module-page__group">{groupTitle}</p>
+          <h1>{module?.title ?? 'Module'}</h1>
+        </div>
+        {module?.href && (
+          <a
+            className="dash-btn dash-btn--gold"
+            href={phpUrl(module.href)}
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            Open full module <ExternalLink size={15} />
+          </a>
+        )}
+      </div>
+
+      {detailQuery.isError && (
+        <div className="dash-state dash-state--inline">
+          <AlertCircle size={30} />
+          <h2>Module data unavailable</h2>
+          <p>{detailQuery.error instanceof Error ? detailQuery.error.message : 'Please try again.'}</p>
+          <button type="button" className="dash-btn" onClick={() => detailQuery.refetch()}>
+            <RefreshCw size={15} /> Retry
+          </button>
+        </div>
+      )}
+
+      {!detailQuery.isError && (
+        <div className="dash-panel">
+          {detailQuery.isLoading || !detail ? (
+            <div className="dash-skeleton dash-skeleton--panel" />
+          ) : (
+            <>
+              {detail.note && <p className="dash-module-page__note">{detail.note}</p>}
+              {detail.kind === 'summary' && <DetailSummary detail={detail} />}
+              {detail.kind === 'table' && <DetailTable detail={detail} />}
+              {detail.kind === 'list' && <DetailList detail={detail} />}
+              {detail.kind === 'info' && (
+                <div className="dash-module-page__info">
+                  <p>
+                    This module is available in your role workspace. Live preview data appears here when available, and the full management actions remain available in the original module (permissions preserved).
+                  </p>
+                  {module?.href && (
+                    <a className="dash-btn" href={phpUrl(module.href)} target="_blank" rel="noopener noreferrer">
+                      Launch {module.title} <ExternalLink size={15} />
+                    </a>
+                  )}
+                </div>
+              )}
+            </>
+          )}
+        </div>
+      )}
+    </div>
+  );
+}

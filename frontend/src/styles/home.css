@@ -1806,3 +1806,24 @@
 @media (max-width: 1200px) { .gallery-preview__category-grid { grid-template-columns: repeat(3, minmax(0,1fr)); } }
 @media (max-width: 700px) { .gallery-preview__category-grid { grid-template-columns: repeat(2, minmax(0,1fr)); } }
 @media (max-width: 480px) { .gallery-preview__category-grid { grid-template-columns: 1fr; } .gallery-preview__category-card{ min-height: 160px; } }
+
+/* Cinematic hero story pass */
+.hero__story{max-width:860px}
+.hero__kicker{display:inline-flex;align-items:center;gap:10px;margin:0 0 14px;font-family:var(--font-heading);font-size:12px;font-weight:700;letter-spacing:.2em;text-transform:uppercase;color:#D8C8B8}
+.hero__kicker::before{content:'';width:28px;height:1px;background:#A8BBAE}
+.hero__story.is-animated .hero__kicker,.hero__story.is-animated .hero__title,.hero__story.is-animated .hero__motto,.hero__story.is-animated .hero__copy{animation:heroTextReveal .9s cubic-bezier(.16,1,.3,1) both}
+.hero__story.is-animated .hero__title{animation-delay:.08s}
+.hero__story.is-animated .hero__motto{animation-delay:.16s}
+.hero__story.is-animated .hero__copy{animation-delay:.24s}
+@keyframes heroTextReveal{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:translateY(0)}}
+.hero__controls{position:absolute;right:clamp(18px,4vw,54px);bottom:clamp(30px,5vw,54px);z-index:3;display:flex;align-items:center;gap:14px}
+.hero__control{width:42px;height:42px;border-radius:999px;border:1px solid rgba(255,255,255,.35);background:rgba(16,44,67,.28);color:#fff;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;transition:background .25s ease,border-color .25s ease,transform .25s ease}
+.hero__control:hover{background:rgba(255,255,255,.14);border-color:#D8C8B8;transform:translateY(-2px)}
+.hero__controls .hero__dots{position:static}
+@media (max-width: 720px){
+  .hero__controls{right:50%;transform:translateX(-50%);bottom:24px;flex-direction:column;gap:10px}
+  .hero__kicker{font-size:10px;letter-spacing:.16em}
+}
+@media (prefers-reduced-motion: reduce){
+  .hero__story.is-animated .hero__kicker,.hero__story.is-animated .hero__title,.hero__story.is-animated .hero__motto,.hero__story.is-animated .hero__copy{animation:none}
+}
