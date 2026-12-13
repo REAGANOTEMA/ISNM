@@ -5,7 +5,7 @@
  *  - Authenticated and financial data always go straight to the network.
  *  - Only the public app shell, compiled assets and icons are cached.
  */
-const VERSION = 'isnm-v5';
+const VERSION = 'isnm-v6';
 const SHELL_CACHE = `${VERSION}-shell`;
 const RUNTIME_CACHE = `${VERSION}-runtime`;
 
@@ -18,6 +18,8 @@ const shellUrls = [
   new URL('icons/icon-192.png', scope).toString(),
   new URL('icons/icon-512.png', scope).toString(),
   new URL('icons/apple-touch-icon.png', scope).toString(),
+  new URL('icons/splash/splash-1170x2532.png', scope).toString(),
+  new URL('icons/splash/splash-750x1334.png', scope).toString(),
 ];
 
 const PRIVATE_PATH = /(\/api\/|\/dashboards\/|\/admin_panel\/|\/student_panel\/|\/teacher_panel\/|\/owner_panel\/|\/cms\/|\/payment_gateway\/|\/workflow\/|\/private\/|\/logs\/|\.php($|\?))/i;
