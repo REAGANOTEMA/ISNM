@@ -1,0 +1,1 @@
+import{j as r}from"./index-B-SkuBIM.js";import{L as o}from"./LegalPage-CVkgI8rV.js";import{d as i}from"./legalContent-B73K-QWC.js";import"./PageHero-D8Xs0zNN.js";import"./SmartImage-p9z8kSKd.js";import"./badge-check-CpCZrSwN.js";import"./CtaBand-CAl7Vqlf.js";import"./shield-check-ywLLKgPb.js";function d(){return r.jsx(o,{doc:i})}export{d as default};

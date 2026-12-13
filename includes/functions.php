@@ -628,4 +628,3 @@ if (!function_exists('verifyCSRFToken')) {
         return hash_equals($_SESSION['csrf_token'] ?? '', $token);
     }
 }
-?>

@@ -116,7 +116,7 @@ export default function PortalPage() {
             <Button href="/admissions" variant="gold" icon={<ArrowRight size={16} />}>
               Admissions
             </Button>
-            <Button href={phpUrl('application.php')} variant="glass">Apply now</Button>
+            <Button to="/apply" variant="glass">Apply now</Button>
           </>
         }
       />

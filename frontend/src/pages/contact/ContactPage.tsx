@@ -7,7 +7,7 @@ import { Button } from '@/components/common/Button';
 import { PageHero } from '@/components/pages/PageHero';
 import { CtaBand } from '@/components/pages/CtaBand';
 import { publicApi } from '@/services/api/public';
-import { media, phpUrl } from '@/utils/media';
+import { media } from '@/utils/media';
 
 const PHONES = [
   { label: 'Principal', value: '+256 782 990 403' },
@@ -234,7 +234,7 @@ export default function ContactPage() {
         image={media('images/graduation-celebrations5.jpg')}
         actions={
           <>
-            <Button href={phpUrl('application.php')} variant="gold" icon={<ArrowRight size={16} />}>
+            <Button to="/apply" variant="gold" icon={<ArrowRight size={16} />}>
               Apply Now
             </Button>
             <Button href="/donate" variant="glass">Support ISNM</Button>

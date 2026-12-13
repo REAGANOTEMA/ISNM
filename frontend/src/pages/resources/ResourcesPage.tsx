@@ -1,10 +1,12 @@
-﻿import { ArrowRight, CalendarDays, ClipboardList, FileText, GraduationCap, Library, Monitor, Stethoscope } from 'lucide-react';
+﻿import { Link } from 'react-router-dom';
+import { ArrowRight, CalendarDays, ClipboardList, FileText, GraduationCap, Library, Monitor, Stethoscope } from 'lucide-react';
 import { Container } from '@/components/common/Container';
 import { Reveal } from '@/components/common/Reveal';
 import { SectionHeading } from '@/components/common/SectionHeading';
 import { Button } from '@/components/common/Button';
 import { PageHero } from '@/components/pages/PageHero';
 import { CtaBand } from '@/components/pages/CtaBand';
+import { SmartImage } from '@/components/common/SmartImage';
 import { asset, phpUrl } from '@/utils/media';
 
 const APPLICATION = [
@@ -12,7 +14,7 @@ const APPLICATION = [
     icon: FileText,
     title: 'Application form',
     text: 'Complete the online application for your chosen nursing or midwifery programme.',
-    href: phpUrl('application.php'),
+    href: '/apply',
     label: 'Open the form',
   },
   {
@@ -69,9 +71,9 @@ export default function ResourcesPage() {
                     </span>
                     <h3 className="feature-card__title">{item.title}</h3>
                     <p className="feature-card__body">{item.text}</p>
-                    <a className="editorial-card__more" href={item.href}>
+                    <Link className="editorial-card__more" to={item.href}>
                       {item.label} <ArrowRight size={14} />
-                    </a>
+                    </Link>
                   </article>
                 </Reveal>
               );
@@ -109,7 +111,7 @@ export default function ResourcesPage() {
         <Container>
           <div className="split">
             <Reveal className="split__media">
-              <img src={asset('facilities-library.jpg')} alt="ISNM library" loading="lazy"  onError={(e)=>{(e.currentTarget as HTMLImageElement).style.display="none";}} />
+              <SmartImage src={asset('facilities-library.jpg')} alt="ISNM library" />
             </Reveal>
             <Reveal delay={120}>
               <p className="eyebrow">From the school library</p>
@@ -124,7 +126,7 @@ export default function ResourcesPage() {
                   <Button href="/contact" variant="navy" icon={<ArrowRight size={16} />}>
                     Contact the school
                   </Button>
-                  <Button href={phpUrl('application.php')} variant="outline">
+                  <Button to="/apply" variant="outline">
                     Apply now
                   </Button>
                 </div>

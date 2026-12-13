@@ -11,6 +11,24 @@ interface ModuleLocationState {
   group?: string;
 }
 
+/**
+ * Legacy dashboards linked modules by route strings such as
+ * "timetable.php", "director-academics.php#reports" or "../programs.php".
+ * Normalise any of those back to the clean slug the API expects.
+ */
+function normalizeModuleKey(raw: string): string {
+  let key = (raw || '').trim().toLowerCase();
+  if (!key) return '';
+  key = key.split(/[?#]/)[0];
+  key = key.replace(/\\/g, '/');
+  key = key.replace(/^[./]+/, '');
+  key = key.replace(/^.*\//, '');
+  key = key.replace(/\.(php|html?)$/, '');
+  key = key.replace(/[\s_]+/g, '-');
+  key = key.replace(/[^a-z0-9-]/g, '');
+  return key.replace(/-+/g, '-').replace(/^-|-$/g, '');
+}
+
 function formatCell(value: string | number | null | undefined): string {
   if (value === null || value === undefined || value === '') return '—';
   return String(value);
@@ -86,6 +104,7 @@ export default function ModulePage() {
   const location = useLocation();
   const state = (location.state as ModuleLocationState | null) ?? null;
   const { status } = useAuth();
+  const normalizedKey = normalizeModuleKey(key);
 
   const { data: modulesData } = useQuery({
     queryKey: ['dashboard-modules'],
@@ -101,14 +120,14 @@ export default function ModulePage() {
 
   const fallback = modulesData?.groups
     .flatMap((group) => group.children.map((child) => ({ module: child, group: group.title })))
-    .find((entry) => entry.module.key === key);
+    .find((entry) => normalizeModuleKey(entry.module.key) === normalizedKey);
 
   const module = state?.module ?? fallback?.module;
   const groupTitle = state?.group ?? fallback?.group ?? 'Module';
 
   const detailQuery = useQuery({
-    queryKey: ['dashboard-module', key],
-    queryFn: ({ signal }) => dashboardApi.getModule(key, signal),
+    queryKey: ['dashboard-module', normalizedKey],
+    queryFn: ({ signal }) => dashboardApi.getModule(normalizedKey, signal),
     enabled: Boolean(module) && status === 'authenticated',
     staleTime: 60 * 1000,
     retry: (count, err) => {

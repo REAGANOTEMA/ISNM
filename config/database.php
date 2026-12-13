@@ -694,19 +694,19 @@ if (!function_exists('executePrepared')) {
 if (!function_exists('isnm_student_creation_allowed')) {
     /**
      * Canonical policy: which staff roles may create student portal accounts.
-     * Admin, secretary, academic registrar and ICT roles are explicitly allowed.
+     * Restricted to Admissions/Registrar, Secretary, Directors and System/Computer administrators.
      */
     function isnm_student_creation_allowed($role) {
         $normalized = trim(preg_replace('/\s+/', ' ', strtolower(preg_replace('/[^a-z0-9]+/i', ' ', trim((string) $role)))));
         if ($normalized === '') return false;
         $allowed = [
-            'director general', 'chief executive officer', 'ceo',
-            'system administrator', 'system admin', 'admin', 'administrator',
-            'school secretary', 'secretary', 'academic registrar', 'registrar',
+            'director general',
             'director admissions', 'admissions officer', 'admissions clerk', 'admissions',
-            'director ict', 'ict officer', 'computer department', 'computer lab manager',
-            'school principal', 'principal', 'deputy principal',
-            'director academics', 'hr manager', 'school bursar', 'bursar',
+            'academic registrar', 'registrar',
+            'school secretary', 'secretary',
+            'director academics',
+            'director ict', 'computer department', 'computer lab manager',
+            'system administrator', 'system admin', 'administrator', 'admin',
         ];
         foreach ($allowed as $item) {
             if ($normalized === $item || strpos($normalized, $item) !== false) return true;
@@ -841,5 +841,5 @@ if (!function_exists('isnm_fetch_all')) {
         return $rows;
     }
 }
-?>
+
 

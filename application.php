@@ -44,18 +44,6 @@ if (empty($_SESSION['csrf_token'])) {
                   </ol>
                 </div>
 
-                <div class="requirement-section">
-                  <div class="section-header">
-                    <i class="fas fa-user-graduate"></i>
-                    <h5>DEGREE PROGRAM (BACHELOR OF SCIENCE IN NURSING)</h5>
-                  </div>
-                  <ol class="requirements-list">
-                    <li>UACE (A' Level) with at least two principal passes, including Biology or Chemistry</li>
-                    <li>Or a Diploma in Nursing or Midwifery from a recognised institution, registered with the Uganda Nurses and Midwives Council (UNMC)</li>
-                    <li>Must have passed "O" Level in English, Mathematics, Biology, Chemistry and Physics</li>
-                    <li>Attach copies of all academic results/certificates and a valid identity document</li>
-                  </ol>
-                </div>
               </div>
             </div>
             
@@ -351,7 +339,6 @@ if (empty($_SESSION['csrf_token'])) {
                           <option value="">Select Level</option>
                           <option value="Certificate">Certificate Program</option>
                           <option value="Diploma Extension">Diploma Extension Program</option>
-                          <option value="Degree">Degree Program (Bachelor of Science in Nursing)</option>
                         </select>
                       </div>
                       <div class="col-lg-4 col-md-6 col-sm-12">
@@ -360,7 +347,6 @@ if (empty($_SESSION['csrf_token'])) {
                           <option value="">Select Course</option>
                           <option value="Nursing">Nursing</option>
                           <option value="Midwifery">Midwifery</option>
-                          <option value="Bachelor of Science in Nursing">Bachelor of Science in Nursing</option>
                         </select>
                       </div>
                       <div class="col-lg-4 col-md-6 col-sm-12">
@@ -867,7 +853,6 @@ if (empty($_SESSION['csrf_token'])) {
       const courseOptions = {
         'Certificate': ['Nursing', 'Midwifery'],
         'Diploma Extension': ['Nursing', 'Midwifery'],
-        'Degree': ['Bachelor of Science in Nursing'],
       };
       if (courseSelect) {
         const allowed = courseOptions[level] || [];
@@ -892,11 +877,6 @@ if (empty($_SESSION['csrf_token'])) {
         diplomaSection.style.display = 'block';
         if (certDocuments) certDocuments.style.display = 'none';
         if (diplomaDocuments) diplomaDocuments.style.display = 'block';
-      } else if (level === 'Degree') {
-        uceSection.style.display = 'block';
-        diplomaSection.style.display = 'none';
-        if (certDocuments) certDocuments.style.display = 'block';
-        if (diplomaDocuments) diplomaDocuments.style.display = 'none';
       } else {
         uceSection.style.display = 'none';
         diplomaSection.style.display = 'none';

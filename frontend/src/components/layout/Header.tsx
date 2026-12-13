@@ -17,7 +17,7 @@ import {
 } from 'lucide-react';
 import { Container } from '@/components/common/Container';
 import { Button } from '@/components/common/Button';
-import { media, phpUrl } from '@/utils/media';
+import { media } from '@/utils/media';
 
 type NavChild = { label: string; href: string };
 type NavItem = { label: string; href?: string; children?: NavChild[] };
@@ -194,7 +194,7 @@ export function Header() {
           </Link>
 
           <div className="masthead__actions">
-            <Button href={phpUrl('application.php')} variant="gold" icon={<ArrowRight size={16} />} className="hide-sm">
+            <Button to="/apply" variant="gold" icon={<ArrowRight size={16} />} className="hide-sm">
               Apply Now
             </Button>
             <button
@@ -284,7 +284,7 @@ export function Header() {
           </nav>
 
           <div className="mobile-drawer__cta">
-            <Button href={phpUrl('application.php')} variant="gold" icon={<ArrowRight size={16} />} onClick={close}>
+            <Button to="/apply" variant="gold" icon={<ArrowRight size={16} />} onClick={close}>
               Apply Now
             </Button>
             <Button to="/login?type=staff" variant="outline" icon={<LogIn size={16} />} onClick={close}>

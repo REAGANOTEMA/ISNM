@@ -2,6 +2,7 @@
 import { Container } from '@/components/common/Container';
 import { Reveal } from '@/components/common/Reveal';
 import { Button } from '@/components/common/Button';
+import { SmartImage } from '@/components/common/SmartImage';
 import { asset, media } from '@/utils/media';
 
 export function AboutSection() {
@@ -10,13 +11,13 @@ export function AboutSection() {
       <Container className="about__grid">
         <Reveal className="about__media">
           <div className="about__media-main">
-            <img src={asset('about-campus.jpg')} alt="ISNM graduation and certificate presentation" loading="lazy" decoding="async" onError={(e)=>{(e.currentTarget as HTMLImageElement).style.display="none";}} />
+            <SmartImage src={asset('about-campus.jpg')} alt="ISNM graduation and certificate presentation" />
           </div>
           <div className="about__media-secondary">
-            <img src={media('images/students-in-class.jpg')} alt="Nursing students learning in class at ISNM" loading="lazy" decoding="async" onError={(e)=>{(e.currentTarget as HTMLImageElement).style.display="none";}} />
+            <SmartImage src={media('images/students-in-class.jpg')} alt="Nursing students learning in class at ISNM" />
           </div>
           <figure className="about__media-badge">
-            <img src={media('images/current-school-principal-sister-edith-mwebaza.JPG')} alt="Sister Edith Mwebaza, Principal of Iganga School of Nursing and Midwifery" loading="lazy" decoding="async" onError={(e)=>{(e.currentTarget as HTMLImageElement).style.display="none";}} />
+            <SmartImage src={media('images/current-school-principal-sister-edith-mwebaza.JPG')} alt="Sister Edith Mwebaza, Principal of Iganga School of Nursing and Midwifery" />
             <figcaption>
               <strong>Sr. Edith Mwebaza</strong>
               <span>Principal, ISNM</span>

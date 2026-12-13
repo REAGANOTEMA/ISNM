@@ -20,6 +20,8 @@
   position: absolute;
   inset: 0;
   z-index: 0;
+  /* Branded backdrop so the hero is never empty if an image fails to load */
+  background: linear-gradient(135deg, #38231d 0%, #4a2e22 52%, #164e73 100%);
 }
 
 .hero__img {

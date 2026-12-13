@@ -14,7 +14,7 @@ import {
   ChevronDown,
 } from 'lucide-react';
 import { Container } from '@/components/common/Container';
-import { media, phpUrl } from '@/utils/media';
+import { media } from '@/utils/media';
 
 const EXPLORE = [
   { label: 'About ISNM', href: '/about' },
@@ -30,7 +30,7 @@ const EXPLORE = [
 ];
 
 const PORTALS = [
-  { label: 'Apply Now', href: phpUrl('application.php') },
+  { label: 'Apply Now', href: '/apply' },
   { label: 'Staff Login', href: '/login?type=staff' },
   { label: 'Student Login', href: '/login?type=student' },
   { label: 'Donate', href: '/donate' },

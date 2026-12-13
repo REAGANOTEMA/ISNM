@@ -10,6 +10,7 @@ const AboutPage = lazy(() => import('@/pages/about/AboutPage'));
 const HistoryPage = lazy(() => import('@/pages/history/HistoryPage'));
 const ProgramsPage = lazy(() => import('@/pages/programs/ProgramsPage'));
 const AdmissionsPage = lazy(() => import('@/pages/admissions/AdmissionsPage'));
+const ApplyPage = lazy(() => import('@/pages/apply/ApplyPage'));
 const NewsPage = lazy(() => import('@/pages/news/NewsPage'));
 const EventsPage = lazy(() => import('@/pages/events/EventsPage'));
 const GalleryPage = lazy(() => import('@/pages/gallery/GalleryPage'));
@@ -60,6 +61,7 @@ export default function App() {
             <Route path="history" element={<HistoryPage />} />
             <Route path="programs" element={<ProgramsPage />} />
             <Route path="admissions" element={<AdmissionsPage />} />
+            <Route path="apply" element={<ApplyPage />} />
             <Route path="news" element={<NewsPage />} />
             <Route path="events" element={<EventsPage />} />
             <Route path="gallery" element={<GalleryPage />} />

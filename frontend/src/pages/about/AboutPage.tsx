@@ -22,7 +22,7 @@ import { SmartImage } from '@/components/common/SmartImage';
 import { PageHero } from '@/components/pages/PageHero';
 import { FeatureCard } from '@/components/pages/FeatureCard';
 import { CtaBand } from '@/components/pages/CtaBand';
-import { asset, media, phpUrl } from '@/utils/media';
+import { asset, media } from '@/utils/media';
 
 const DIRECTORS = [
   { name: 'Mr. Baliddawa David Byawaka', role: 'Chairman', image: media('images/mr.david-baliddawa-founder-and-executive-director.JPG') },
@@ -86,7 +86,7 @@ export default function AboutPage() {
         crumbs={[{ label: 'Home', to: '/' }, { label: 'About ISNM' }]}
         actions={
           <>
-            <Button href={phpUrl('application.php')} variant="gold" icon={<ArrowRight size={16} />}>
+            <Button to="/apply" variant="gold" icon={<ArrowRight size={16} />}>
               Apply Now
             </Button>
             <Button href="#governance" variant="glass">School Governance</Button>
@@ -324,7 +324,7 @@ export default function AboutPage() {
         image={asset('cta-graduates.jpg')}
         actions={
           <>
-            <Button href={phpUrl('application.php')} variant="gold" icon={<ArrowRight size={16} />}>
+            <Button to="/apply" variant="gold" icon={<ArrowRight size={16} />}>
               Begin your application
             </Button>
             <Button href="/contact" variant="glass">Talk to admissions</Button>

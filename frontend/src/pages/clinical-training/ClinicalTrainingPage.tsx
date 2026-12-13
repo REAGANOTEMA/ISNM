@@ -7,7 +7,7 @@ import { SmartImage } from '@/components/common/SmartImage';
 import { PageHero } from '@/components/pages/PageHero';
 import { FeatureCard } from '@/components/pages/FeatureCard';
 import { CtaBand } from '@/components/pages/CtaBand';
-import { asset, media, phpUrl } from '@/utils/media';
+import { asset, media } from '@/utils/media';
 
 const COMMITMENTS = [
   {
@@ -118,7 +118,7 @@ export default function ClinicalTrainingPage() {
         image={asset('cta-graduates.jpg')}
         actions={
           <>
-            <Button href={phpUrl('application.php')} variant="gold" icon={<ArrowRight size={16} />}>
+            <Button to="/apply" variant="gold" icon={<ArrowRight size={16} />}>
               Apply Now
             </Button>
             <Button href="/facilities" variant="glass">Explore facilities</Button>

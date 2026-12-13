@@ -7,7 +7,7 @@ import { PageHero } from '@/components/pages/PageHero';
 import { FeatureCard } from '@/components/pages/FeatureCard';
 import { Accordion } from '@/components/pages/Accordion';
 import { CtaBand } from '@/components/pages/CtaBand';
-import { media, phpUrl } from '@/utils/media';
+import { media } from '@/utils/media';
 
 const REQUIREMENTS = [
   {
@@ -93,7 +93,7 @@ export default function AdmissionsPage() {
         crumbs={[{ label: 'Home', to: '/' }, { label: 'Admissions' }]}
         actions={
           <>
-            <Button href={phpUrl('application.php')} variant="gold" icon={<ArrowRight size={16} />}>
+            <Button to="/apply" variant="gold" icon={<ArrowRight size={16} />}>
               Begin your application
             </Button>
             <Button href="/programs" variant="glass">Explore programmes</Button>
@@ -173,7 +173,7 @@ export default function AdmissionsPage() {
         image={media('images/graduation-celebrations4.jpg')}
         actions={
           <>
-            <Button href={phpUrl('application.php')} variant="gold" icon={<ArrowRight size={16} />}>
+            <Button to="/apply" variant="gold" icon={<ArrowRight size={16} />}>
               Start application
             </Button>
             <Button href="/resources" variant="glass">Document checklist</Button>

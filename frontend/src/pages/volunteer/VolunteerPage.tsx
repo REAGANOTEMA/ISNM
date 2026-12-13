@@ -6,6 +6,7 @@ import { Button } from '@/components/common/Button';
 import { PageHero } from '@/components/pages/PageHero';
 import { FeatureCard } from '@/components/pages/FeatureCard';
 import { CtaBand } from '@/components/pages/CtaBand';
+import { SmartImage } from '@/components/common/SmartImage';
 import { asset, phpUrl } from '@/utils/media';
 
 const OPPORTUNITIES = [
@@ -44,7 +45,7 @@ export default function VolunteerPage() {
         <Container>
           <div className="split">
             <Reveal className="split__media">
-              <img src={asset('student-life.jpg')} alt="Students and volunteers at ISNM" loading="lazy"  onError={(e)=>{(e.currentTarget as HTMLImageElement).style.display="none";}} />
+              <SmartImage src={asset('student-life.jpg')} alt="Students and volunteers at ISNM" />
             </Reveal>
             <Reveal delay={120}>
               <p className="eyebrow">Why Volunteer?</p>

@@ -707,8 +707,9 @@ ol {
 .mobile-drawer__scrim {
   position: absolute;
   inset: 0;
+  z-index: 1;
   border: none;
-  background: rgba(6, 11, 38, 0.62);
+  background: rgba(6, 11, 38, 0.66);
   opacity: 0;
   transition: opacity var(--dur) var(--ease);
   cursor: pointer;
@@ -718,14 +719,22 @@ ol {
   position: absolute;
   top: 0;
   right: 0;
+  z-index: 2;
   display: flex;
   flex-direction: column;
   gap: 6px;
   width: min(410px, 92vw);
   height: 100%;
+  height: 100dvh;
+  max-height: 100dvh;
   padding: 22px 24px 32px;
   background: var(--cream-50);
   overflow-y: auto;
+  overflow-x: hidden;
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
   transform: translateX(100%);
   transition: transform var(--dur-slow) var(--ease-out);
   box-shadow: var(--shadow-lg);
@@ -740,7 +749,7 @@ ol {
 }
 
 .mobile-drawer.is-open .mobile-drawer__panel {
-  transform: translateX(0);
+  transform: none;
 }
 
 .mobile-drawer__head {
@@ -1547,7 +1556,25 @@ button, .btn, .nav-link, .dash-nav__link, .dash-module, a.btn { min-height: 44px
 }
 .mobile-drawer__panel { background: linear-gradient(180deg,#fffaf0 0%, #f6f8fc 100%); }
 .mobile-drawer__brand-name { color:#10235a; }
-.mainnav { backdrop-filter: none; }
+@media (max-width: 1080px) {
+  /* Guarantee crisp, unblurred mobile menu: no filters on header/drawer layers */
+  .site-header,
+  .topbar,
+  .masthead,
+  .mainnav,
+  .mobile-drawer,
+  .mobile-drawer__panel,
+  .mobile-drawer__scrim {
+    -webkit-backdrop-filter: none !important;
+    backdrop-filter: none !important;
+    filter: none !important;
+  }
+  .mobile-drawer { isolation: isolate; }
+  .mobile-drawer__panel { background: #fdfaf3; }
+}
+@supports not (height: 100dvh) {
+  .mobile-drawer__panel { height: 100vh; max-height: 100vh; }
+}
 
 /* Footer premium/mobile accordion (2026 pass) */
 .site-footer__eyebrow{margin:0 0 8px;font-family:var(--font-heading);font-size:11px;font-weight:700;letter-spacing:.18em;text-transform:uppercase;color:#D8C8B8}

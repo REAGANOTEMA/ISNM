@@ -1,7 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import {
   ArrowRight,
-  Award,
   BadgeCheck,
   BookOpen,
   CalendarClock,
@@ -26,7 +25,7 @@ import { FeatureCard } from '@/components/pages/FeatureCard';
 import { CtaBand } from '@/components/pages/CtaBand';
 import { usePrograms } from '@/hooks/useSiteData';
 import { FALLBACK_PROGRAMS, PROGRAM_BLURBS, PROGRAM_FEATURES } from '@/data/programs';
-import { media, phpUrl } from '@/utils/media';
+import { media } from '@/utils/media';
 import type { Program } from '@/types/content';
 
 const HERO_SLIDES = [
@@ -43,7 +42,6 @@ const IMAGE_BY_CODE: Record<string, string> = {
   DNM: media('images/skills-lab-nurses.jpeg'),
   DMM: media('images/diploma-2students.jpeg'),
   DNE: media('images/classes.JPG'),
-  BNM: media('images/graduation-celebrations1.jpg'),
 };
 
 const DEFAULT_CARD_IMAGE = media('images/general-overview.jpeg');
@@ -51,7 +49,6 @@ const DEFAULT_CARD_IMAGE = media('images/general-overview.jpeg');
 const TYPE_ICON: Record<string, typeof GraduationCap> = {
   Certificate: BadgeCheck,
   Diploma: BookOpen,
-  Degree: Award,
 };
 
 const SITES = [
@@ -162,31 +159,6 @@ const DETAILED = [
     note: 'Graduates can work as senior midwives, maternity ward managers and reproductive health specialists, and pursue roles in healthcare policy and administration.',
     image: media('images/diploma-2students.jpeg'),
   },
-  {
-    code: 'BNM',
-    title: 'Bachelor of Science in Nursing (Degree)',
-    duration: '4 Years',
-    overview:
-      'Our Bachelor of Science in Nursing is a four-year degree that develops advanced clinical judgement, leadership and evidence-based practice. It blends rigorous science with supervised practice across partner hospitals and the skills laboratories.',
-    entry: [
-      'UACE (A\' Level) with at least two principal passes, including Biology or Chemistry',
-      'Or a Diploma in Nursing or Midwifery from a recognised institution, registered with the Uganda Nurses and Midwives Council (UNMC)',
-      'Must have passed "O" Level in English, Mathematics, Biology, Chemistry and Physics',
-      'Attach copies of all academic results/certificates and a valid identity document',
-    ],
-    content: [
-      'Advanced Anatomy and Physiology',
-      'Pathophysiology',
-      'Advanced Medical Surgical Nursing',
-      'Critical Care Nursing',
-      'Nursing Research and Biostatistics',
-      'Health Systems Management',
-      'Community Health and Epidemiology',
-      'Supervised Clinical Practicum',
-    ],
-    note: 'The degree pathway prepares registered nurses for advanced practice, leadership and specialist roles, and provides a strong foundation for postgraduate study.',
-    image: media('images/graduation-celebrations1.jpg'),
-  },
 ];
 
 const TRAINING = [
@@ -264,11 +236,11 @@ function ProgrammeHero() {
         </h1>
         <p className="program-hero__subtitle">
           Rigorous classroom learning, modern skills laboratories and supervised practice in partner
-          hospitals — six accredited pathways into a healthcare career that changes lives.
+          hospitals — accredited pathways into a healthcare career that changes lives.
         </p>
 
         <div className="program-hero__actions">
-          <Button href={phpUrl('application.php')} variant="gold" size="lg" icon={<ArrowRight size={18} />}>
+          <Button to="/apply" variant="gold" size="lg" icon={<ArrowRight size={18} />}>
             Apply now
           </Button>
           <Button href="#catalogue" variant="glass" size="lg" icon={<GraduationCap size={18} />}>
@@ -382,7 +354,7 @@ export default function ProgramsPage() {
                             <span><Wallet size={14} aria-hidden="true" />{ugx(programme.totalFee)}</span>
                           </p>
                           <div className="program-card__actions">
-                            <Button href={phpUrl('application.php')} variant="navy" size="sm" icon={<ArrowRight size={14} />}>
+                            <Button to="/apply" variant="navy" size="sm" icon={<ArrowRight size={14} />}>
                               Apply
                             </Button>
                             <Button to="/admissions" variant="outline" size="sm">
@@ -441,7 +413,7 @@ export default function ProgramsPage() {
                     </div>
                     <p className="program-pathway__note">{programme.note}</p>
                     <div className="program-pathway__actions">
-                      <Button href={phpUrl('application.php')} variant="navy" size="sm" icon={<ArrowRight size={14} />}>
+                      <Button to="/apply" variant="navy" size="sm" icon={<ArrowRight size={14} />}>
                         Apply now
                       </Button>
                       <Button to="/contact" variant="outline" size="sm">
@@ -516,7 +488,7 @@ export default function ProgramsPage() {
         image={media('images/graduation-celebrations1.jpg')}
         actions={
           <>
-            <Button href={phpUrl('application.php')} variant="gold" icon={<ArrowRight size={16} />}>
+            <Button to="/apply" variant="gold" icon={<ArrowRight size={16} />}>
               Begin your application
             </Button>
             <Button to="/contact" variant="glass">Talk to admissions</Button>

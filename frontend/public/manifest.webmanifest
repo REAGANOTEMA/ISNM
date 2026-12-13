@@ -6,7 +6,8 @@
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
-  "display_override": ["standalone", "minimal-ui", "browser"],
+  "display_override": ["window-controls-overlay", "standalone", "minimal-ui", "browser"],
+  "handle_links": "preferred",
   "orientation": "any",
   "background_color": "#F5F1E9",
   "theme_color": "#102C43",
@@ -57,9 +58,15 @@
       "icons": [{ "src": "icons/icon-192.png", "sizes": "192x192" }]
     },
     {
-      "name": "Apply / Admissions",
-      "short_name": "Admissions",
-      "url": "admissions",
+      "name": "Apply online",
+      "short_name": "Apply",
+      "url": "apply",
+      "icons": [{ "src": "icons/icon-192.png", "sizes": "192x192" }]
+    },
+    {
+      "name": "Student Portal",
+      "short_name": "Portal",
+      "url": "portal",
       "icons": [{ "src": "icons/icon-192.png", "sizes": "192x192" }]
     },
     {

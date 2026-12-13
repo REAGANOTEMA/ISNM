@@ -3,6 +3,7 @@ import { Container } from '@/components/common/Container';
 import { SectionHeading } from '@/components/common/SectionHeading';
 import { Reveal } from '@/components/common/Reveal';
 import { Skeleton } from '@/components/common/Skeleton';
+import { SmartImage } from '@/components/common/SmartImage';
 import type { HomeEventItem, HomeNewsItem } from '@/types/content';
 import { phpUrl } from '@/utils/media';
 
@@ -123,7 +124,7 @@ export function UpdatesSection({ events, news, loading }: UpdatesSectionProps) {
                   >
                     <span className="news-card__media">
                       {item.featuredImage ? (
-                        <img src={item.featuredImage} alt={item.title} loading="lazy" decoding="async" onError={(e)=>{(e.currentTarget as HTMLImageElement).style.display="none";}} />
+                        <SmartImage src={item.featuredImage} alt={item.title} />
                       ) : (
                         <span className="news-card__glyph" aria-hidden="true"><Newspaper size={26} /></span>
                       )}

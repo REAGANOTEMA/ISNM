@@ -100,7 +100,8 @@ class Api_Dashboard
 
         $roleRaw   = (string) ($_SESSION['role'] ?? '');
         $isStudent = ($_SESSION['type'] ?? '') === 'student';
-        $key       = isset($_GET['key']) ? preg_replace('/[^a-z0-9_-]/i', '', (string) $_GET['key']) : '';
+        $rawKey    = isset($_GET['key']) ? (string) $_GET['key'] : '';
+        $key       = $this->normalizeKey($rawKey);
 
         // The client may only open modules that the server has already decided
         // this role is allowed to see. Never trust a client-supplied route.
@@ -114,7 +115,11 @@ class Api_Dashboard
         }
 
         if ($key === '' || !isset($allowed[$key])) {
-            Response::forbidden('This module is not available for your role.');
+            $matched = $this->matchAllowedKey($rawKey, $allowed);
+            if ($matched === null) {
+                Response::forbidden('This module is not available for your role.');
+            }
+            $key = $matched;
         }
 
         $module = $allowed[$key];
@@ -759,6 +764,51 @@ class Api_Dashboard
         $value = strtolower(trim($value));
         $value = preg_replace('/[^a-z0-9]+/', '-', $value);
         return trim((string) $value, '-');
+    }
+
+    /**
+     * Coerce a legacy module identifier (route string such as "timetable.php",
+     * "director-academics.php#reports" or "../programs.php") into the clean
+     * canonical slug the API serves.
+     */
+    private function normalizeKey(string $raw): string
+    {
+        $key = strtolower(trim($raw));
+        if ($key === '') return '';
+        $key = preg_split('/[?#]/', $key)[0] ?? '';
+        $key = str_replace('\\', '/', $key);
+        $key = preg_replace('#^[./]+#', '', $key);
+        $key = preg_replace('#^.*/#', '', $key);
+        $key = preg_replace('/\.(php|html?)$/', '', $key);
+        $key = preg_replace('/[\s_]+/', '-', $key);
+        $key = preg_replace('/[^a-z0-9-]/', '', $key);
+        return trim((string) preg_replace('/-+/', '-', $key), '-');
+    }
+
+    /** Resolve a legacy/loose client key to one this role is actually allowed. */
+    private function matchAllowedKey(string $raw, array $allowed): ?string
+    {
+        $normalized = $this->normalizeKey($raw);
+        $squashRaw  = preg_replace('/[^a-z0-9]/', '', strtolower($raw));
+
+        foreach (array_keys($allowed) as $candidate) {
+            $candidate = (string) $candidate;
+            if ($this->normalizeKey($candidate) === $normalized) return $candidate;
+            if ($squashRaw !== '' && preg_replace('/[^a-z0-9]/', '', strtolower($candidate)) === $squashRaw) {
+                return $candidate;
+            }
+        }
+
+        foreach ($allowed as $candidateKey => $child) {
+            $base = $this->normalizeKey((string) ($child['route'] ?? ''));
+            if ($base === '') continue;
+            if ($base === $normalized) return (string) $candidateKey;
+            if ($squashRaw !== '' && preg_replace('/[^a-z0-9]/', '', $base) === $squashRaw) {
+                return (string) $candidateKey;
+            }
+        }
+
+        return null;
     }
 
     private function contains(string $haystack, array $needles): bool
