@@ -93,7 +93,7 @@ function GroupNav({
 }
 
 export function DashboardLayout() {
-  const { user, logout } = useAuth();
+  const { user, logout, status } = useAuth();
   const navigate = useNavigate();
   const [mobileOpen, setMobileOpen] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
@@ -103,6 +103,7 @@ export function DashboardLayout() {
     queryKey: ['dashboard-modules'],
     queryFn: ({ signal }) => dashboardApi.getModules(signal),
     staleTime: 5 * 60 * 1000,
+    enabled: status === 'authenticated',
   });
 
   const groups = useMemo(() => data?.groups ?? [], [data]);

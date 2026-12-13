@@ -161,7 +161,7 @@ export const termsDoc: LegalDoc = {
   summary:
     'The terms that govern the use of the Iganga School of Nursing and Midwifery website and digital services.',
   updated: 'Draft for institutional approval',
-  image: 'images/facilities-library.jpg',
+  image: 'images/revision-library.jpg',
   sections: [
     {
       id: 'acceptance',

@@ -117,7 +117,7 @@ const DETAILED = [
   {
     code: 'DNM-EXT',
     title: 'Diploma in Nursing - Extension',
-    duration: '1½ Years',
+    duration: '1.5 Years',
     overview:
       'This extension programme is designed for enrolled nurses who wish to upgrade to diploma level, providing advanced nursing knowledge and leadership skills.',
     entry: [
@@ -141,7 +141,7 @@ const DETAILED = [
   {
     code: 'DMM-EXT',
     title: 'Diploma in Midwifery - Extension',
-    duration: '1½ Years',
+    duration: '1.5 Years',
     overview:
       'This extension programme is designed for enrolled midwives who wish to upgrade to diploma level, providing advanced midwifery skills and specialised knowledge in maternal health.',
     entry: [
@@ -161,6 +161,31 @@ const DETAILED = [
     ],
     note: 'Graduates can work as senior midwives, maternity ward managers and reproductive health specialists, and pursue roles in healthcare policy and administration.',
     image: media('images/diploma-2students.jpeg'),
+  },
+  {
+    code: 'BNM',
+    title: 'Bachelor of Science in Nursing (Degree)',
+    duration: '4 Years',
+    overview:
+      'Our Bachelor of Science in Nursing is a four-year degree that develops advanced clinical judgement, leadership and evidence-based practice. It blends rigorous science with supervised practice across partner hospitals and the skills laboratories.',
+    entry: [
+      'UACE (A\' Level) with at least two principal passes, including Biology or Chemistry',
+      'Or a Diploma in Nursing or Midwifery from a recognised institution, registered with the Uganda Nurses and Midwives Council (UNMC)',
+      'Must have passed "O" Level in English, Mathematics, Biology, Chemistry and Physics',
+      'Attach copies of all academic results/certificates and a valid identity document',
+    ],
+    content: [
+      'Advanced Anatomy and Physiology',
+      'Pathophysiology',
+      'Advanced Medical Surgical Nursing',
+      'Critical Care Nursing',
+      'Nursing Research and Biostatistics',
+      'Health Systems Management',
+      'Community Health and Epidemiology',
+      'Supervised Clinical Practicum',
+    ],
+    note: 'The degree pathway prepares registered nurses for advanced practice, leadership and specialist roles, and provides a strong foundation for postgraduate study.',
+    image: media('images/graduation-celebrations1.jpg'),
   },
 ];
 
@@ -258,19 +283,7 @@ function ProgrammeHero() {
         </ul>
       </Container>
 
-      <div className="program-hero__dots" role="tablist" aria-label="Campus highlights">
-        {HERO_SLIDES.map((slide, position) => (
-          <button
-            key={slide.src}
-            type="button"
-            role="tab"
-            aria-selected={position === index}
-            aria-label={`Show programme highlight ${position + 1}`}
-            className={`program-hero__dot${position === index ? ' is-active' : ''}`}
-            onClick={() => setIndex(position)}
-          />
-        ))}
-      </div>
+
     </section>
   );
 }

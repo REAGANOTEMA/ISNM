@@ -135,7 +135,7 @@ export default function OrganogramPage() {
             <p>For official access, use the role portal links above. Staff and student dashboards remain available through the main login page.</p>
           </div>
           <div className="org-visual-strip" aria-label="Institutional moments">
-            {[ 'images/guets-official.jpg','images/staffs-meeting4.jpg','images/students/cover.jpg','images/general-overview.jpeg' ].map((src) => (
+            {[ 'images/guets-official.jpg','images/staffs-meeting4.jpg','images/students.jpg','images/general-overview.jpeg' ].map((src) => (
               <figure className="org-visual-strip__item" key={src}>
                 <img src={media(src)} alt="ISNM institutional activity" loading="lazy" />
               </figure>

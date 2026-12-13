@@ -15,7 +15,7 @@ export default function FaqPage() {
         eyebrow="Support"
         title="Frequently Asked Questions"
         subtitle="Quick answers to common questions about applying, studying and working at Iganga School of Nursing and Midwifery."
-        image={asset('general-overview.jpeg')}
+        image={asset('campus.jpg')}
         crumbs={[{ label: 'Home', to: '/' }, { label: 'FAQ' }]}
       />
 
