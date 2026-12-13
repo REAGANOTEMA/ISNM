@@ -9,6 +9,7 @@ import './styles/global.css';
 import './styles/home.css';
 import './styles/pages.css';
 import './styles/dashboard.css';
+import './styles/bursar.css';
 import './styles/install.css';
 import './styles/theme.css';
 

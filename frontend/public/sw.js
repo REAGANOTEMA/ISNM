@@ -5,7 +5,7 @@
  *  - Authenticated and financial data always go straight to the network.
  *  - Only the public app shell, compiled assets and icons are cached.
  */
-const VERSION = 'isnm-v6';
+const VERSION = 'isnm-v7';
 const SHELL_CACHE = `${VERSION}-shell`;
 const RUNTIME_CACHE = `${VERSION}-runtime`;
 

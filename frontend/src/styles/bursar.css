@@ -1,0 +1,622 @@
+/* ==========================================================================
+   ISNM Finance & Bursary workspace — native React module
+   ========================================================================== */
+
+.bursar {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.bursar-content {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.bursar-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+/* ---------- Section navigation ---------- */
+.bursar-nav {
+  display: flex;
+  gap: 8px;
+  overflow-x: auto;
+  padding: 8px;
+  background: var(--white);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-xs);
+  scrollbar-width: thin;
+}
+
+.bursar-tab {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 16px;
+  border: 1px solid transparent;
+  border-radius: var(--radius-full);
+  background: transparent;
+  color: var(--ink-600);
+  font-family: var(--font-heading);
+  font-size: 0.84rem;
+  font-weight: 600;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background var(--dur-fast) var(--ease), color var(--dur-fast) var(--ease);
+}
+
+.bursar-tab:hover {
+  background: var(--nurse-blue-soft);
+  color: var(--navy-800);
+}
+
+.bursar-tab.is-active {
+  background: linear-gradient(135deg, var(--navy-800), var(--nurse-blue-700));
+  color: #fff;
+  box-shadow: var(--shadow-gold);
+}
+
+/* ---------- KPI cards ---------- */
+.bursar-stats {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 14px;
+}
+
+.bursar-stats--compact {
+  grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+}
+
+.bursar-stat {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 20px 20px 18px;
+  background: var(--white);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-sm);
+  overflow: hidden;
+}
+
+.bursar-stat::before {
+  content: '';
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 4px;
+  background: var(--navy-700);
+}
+
+.bursar-stat--green::before { background: var(--green-500); }
+.bursar-stat--gold::before { background: var(--gold-500); }
+.bursar-stat--red::before { background: var(--danger); }
+.bursar-stat--blue::before { background: var(--nurse-blue); }
+
+.bursar-stat__value {
+  font-family: var(--font-heading);
+  font-size: 1.35rem;
+  font-weight: 800;
+  color: var(--navy-900);
+  letter-spacing: -0.01em;
+}
+
+.bursar-stat__label {
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--ink-600);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+.bursar-stat__hint {
+  font-size: 0.78rem;
+  color: var(--ink-400);
+}
+
+/* ---------- Split panels ---------- */
+.bursar-split {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+
+/* ---------- Bar charts ---------- */
+.bursar-bars {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 4px 0;
+}
+
+.bursar-bar {
+  display: grid;
+  grid-template-columns: 90px minmax(0, 1fr) 64px;
+  align-items: center;
+  gap: 12px;
+}
+
+.bursar-bar__label {
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: var(--ink-600);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.bursar-bar__track {
+  height: 9px;
+  border-radius: var(--radius-full);
+  background: var(--nurse-blue-soft);
+  overflow: hidden;
+}
+
+.bursar-bar__fill {
+  display: block;
+  height: 100%;
+  border-radius: var(--radius-full);
+  background: linear-gradient(90deg, var(--nurse-blue-600), var(--green-500));
+  transition: width var(--dur-slow) var(--ease-out);
+}
+
+.bursar-bar__value {
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: var(--navy-800);
+  text-align: right;
+}
+
+/* ---------- Payment methods ---------- */
+.bursar-methods {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.bursar-methods li {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.bursar-methods__head {
+  display: flex;
+  justify-content: space-between;
+  font-size: 0.85rem;
+  color: var(--ink-700);
+}
+
+.bursar-methods__head strong {
+  font-family: var(--font-heading);
+  color: var(--navy-900);
+}
+
+.bursar-methods__count {
+  font-size: 0.74rem;
+  color: var(--ink-400);
+}
+
+/* ---------- Feeds ---------- */
+.bursar-feed {
+  display: flex;
+  flex-direction: column;
+}
+
+.bursar-feed__row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 0;
+  border-bottom: 1px solid var(--line);
+}
+
+.bursar-feed__row:last-child { border-bottom: none; }
+
+.bursar-feed__body {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+  flex: 1;
+}
+
+.bursar-feed__body strong {
+  font-size: 0.9rem;
+  color: var(--navy-900);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.bursar-feed__body span {
+  font-size: 0.78rem;
+  color: var(--ink-400);
+}
+
+.bursar-feed__amount {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 3px;
+  text-align: right;
+}
+
+.bursar-feed__amount strong {
+  font-family: var(--font-heading);
+  font-size: 0.9rem;
+  color: var(--navy-900);
+}
+
+.bursar-feed__amount span {
+  font-size: 0.74rem;
+  color: var(--ink-400);
+}
+
+.bursar-avatar {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 38px;
+  height: 38px;
+  flex: 0 0 38px;
+  border-radius: 50%;
+  background: var(--nurse-blue-soft);
+  color: var(--navy-800);
+  font-family: var(--font-heading);
+  font-size: 0.78rem;
+  font-weight: 800;
+}
+
+.bursar-avatar--red {
+  background: var(--danger-soft);
+  color: var(--danger);
+}
+
+/* ---------- Status badges ---------- */
+.bursar-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 3px 10px;
+  border-radius: var(--radius-full);
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  text-transform: capitalize;
+  white-space: nowrap;
+}
+
+.bursar-badge--green { background: var(--green-soft); color: var(--green-600); }
+.bursar-badge--gold { background: var(--warning-soft); color: var(--warning); }
+.bursar-badge--red { background: var(--danger-soft); color: var(--danger); }
+.bursar-badge--navy { background: var(--nurse-blue-soft); color: var(--navy-800); }
+
+/* ---------- Toolbar ---------- */
+.bursar-toolbar {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.bursar-search {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex: 1 1 240px;
+  padding: 10px 14px;
+  background: var(--white);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-full);
+  color: var(--ink-400);
+}
+
+.bursar-search input {
+  flex: 1;
+  border: none;
+  background: transparent;
+  outline: none;
+  font-family: var(--font-body);
+  font-size: 0.86rem;
+  color: var(--ink-800);
+}
+
+.bursar-select {
+  padding: 10px 14px;
+  background: var(--white);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-full);
+  font-family: var(--font-body);
+  font-size: 0.86rem;
+  color: var(--ink-800);
+  cursor: pointer;
+}
+
+/* ---------- Tables extras ---------- */
+.bursar-sub {
+  display: block;
+  font-size: 0.72rem;
+  color: var(--ink-400);
+}
+
+.bursar-muted {
+  color: var(--ink-400);
+  font-style: italic;
+}
+
+.bursar-link {
+  border: none;
+  background: transparent;
+  color: var(--nurse-blue-700);
+  font-family: var(--font-heading);
+  font-size: 0.8rem;
+  font-weight: 700;
+  cursor: pointer;
+  padding: 4px 6px;
+  border-radius: var(--radius-xs);
+}
+
+.bursar-link:hover { background: var(--nurse-blue-soft); }
+
+/* ---------- Pager ---------- */
+.bursar-pager {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  padding: 14px 2px 2px;
+  font-size: 0.8rem;
+  color: var(--ink-500);
+}
+
+.bursar-pager__buttons {
+  display: flex;
+  gap: 8px;
+}
+
+.bursar-pager .dash-btn {
+  padding: 7px 12px;
+  font-size: 0.8rem;
+}
+
+.bursar-pager .dash-btn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+/* ---------- Forms ---------- */
+.bursar-form {
+  background: var(--white);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+  padding: 18px 20px;
+  box-shadow: var(--shadow-sm);
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.bursar-form__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.bursar-form__head h3 {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  font-family: var(--font-heading);
+  font-size: 1rem;
+  color: var(--navy-900);
+}
+
+.bursar-form__grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.bursar-form__grid label {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: var(--ink-600);
+}
+
+.bursar-form__grid input,
+.bursar-form__grid select {
+  padding: 9px 12px;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-sm);
+  font-family: var(--font-body);
+  font-size: 0.86rem;
+  color: var(--ink-900);
+  background: var(--cream-50);
+  outline: none;
+}
+
+.bursar-form__grid input:focus,
+.bursar-form__grid select:focus {
+  border-color: var(--nurse-blue-600);
+  box-shadow: 0 0 0 3px var(--nurse-blue-mist);
+}
+
+.bursar-form__wide { grid-column: 1 / -1; }
+
+.bursar-check {
+  flex-direction: row !important;
+  align-items: center;
+  gap: 8px !important;
+}
+
+.bursar-form__actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+}
+
+.bursar-form__error {
+  margin: 0;
+  color: var(--danger);
+  font-size: 0.82rem;
+  font-weight: 600;
+}
+
+.bursar-icon-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  border: 1px solid var(--line);
+  background: var(--white);
+  color: var(--ink-500);
+  cursor: pointer;
+}
+
+.bursar-icon-btn:hover { background: var(--danger-soft); color: var(--danger); }
+
+/* ---------- Statement drawer ---------- */
+.bursar-drawer {
+  position: fixed;
+  inset: 0;
+  z-index: 120;
+  display: flex;
+  justify-content: flex-end;
+}
+
+.bursar-drawer__backdrop {
+  position: absolute;
+  inset: 0;
+  background: rgba(16, 44, 67, 0.42);
+  backdrop-filter: blur(2px);
+}
+
+.bursar-drawer__panel {
+  position: relative;
+  width: min(560px, 100%);
+  height: 100%;
+  background: var(--paper);
+  border-left: 1px solid var(--line);
+  box-shadow: var(--shadow-lg);
+  padding: 22px;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  animation: bursar-slide var(--dur) var(--ease-out);
+}
+
+@keyframes bursar-slide {
+  from { transform: translateX(40px); opacity: 0; }
+  to { transform: translateX(0); opacity: 1; }
+}
+
+.bursar-detail-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.bursar-detail-grid div {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  padding: 12px 14px;
+  background: var(--white);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+}
+
+.bursar-detail-grid span {
+  font-size: 0.72rem;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--ink-400);
+}
+
+.bursar-detail-grid strong {
+  font-family: var(--font-heading);
+  font-size: 0.94rem;
+  color: var(--navy-900);
+}
+
+/* ---------- Providers grid ---------- */
+.bursar-providers {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: 12px;
+}
+
+.bursar-provider {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 14px;
+  background: var(--cream-50);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+}
+
+.bursar-provider__icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 12px;
+  background: var(--nurse-blue-soft);
+  color: var(--navy-800);
+  flex: 0 0 40px;
+}
+
+.bursar-provider__body {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+  flex: 1;
+}
+
+.bursar-provider__body strong {
+  font-size: 0.88rem;
+  color: var(--navy-900);
+}
+
+.bursar-provider__body span {
+  font-size: 0.74rem;
+  color: var(--ink-400);
+  text-transform: capitalize;
+}
+
+/* ---------- Loading ---------- */
+.bursar-loading {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+/* ---------- Responsive ---------- */
+@media (max-width: 960px) {
+  .bursar-split { grid-template-columns: 1fr; }
+}
+
+@media (max-width: 640px) {
+  .bursar-form__grid { grid-template-columns: 1fr; }
+  .bursar-bar { grid-template-columns: 70px minmax(0, 1fr) 54px; }
+  .bursar-detail-grid { grid-template-columns: 1fr; }
+}

@@ -5,6 +5,7 @@ import { dashboardApi } from '@/services/api/dashboard';
 import { useAuth } from '@/context/AuthContext';
 import type { DashboardModule, ModuleDetail } from '@/types/dashboard';
 import { phpUrl } from '@/utils/media';
+import BursarWorkspace, { isBursarModule } from './bursar/BursarWorkspace';
 
 interface ModuleLocationState {
   module?: DashboardModule;
@@ -128,7 +129,7 @@ export default function ModulePage() {
   const detailQuery = useQuery({
     queryKey: ['dashboard-module', normalizedKey],
     queryFn: ({ signal }) => dashboardApi.getModule(normalizedKey, signal),
-    enabled: Boolean(module) && status === 'authenticated',
+    enabled: Boolean(module) && !(module && isBursarModule(module)) && status === 'authenticated',
     staleTime: 60 * 1000,
     retry: (count, err) => {
       const s = err instanceof Error && 'status' in err ? Number((err as { status?: number }).status) : 0;
@@ -140,6 +141,10 @@ export default function ModulePage() {
   const detail = detailQuery.data;
   const title = detail?.title ?? module?.title ?? 'Module';
   const href = detail?.href ?? module?.href ?? '';
+
+  if (module && isBursarModule(module)) {
+    return <BursarWorkspace module={module} groupTitle={groupTitle} />;
+  }
 
   return (
     <div className="dash-module-page">
