@@ -1,10 +1,10 @@
 import { Award, GraduationCap, Stethoscope, Users } from 'lucide-react';
+import { Link } from 'react-router-dom';
 import { Container } from '@/components/common/Container';
 import { Reveal } from '@/components/common/Reveal';
 import { Counter } from '@/components/common/Counter';
 import { Skeleton } from '@/components/common/Skeleton';
 import type { HomeStats } from '@/types/content';
-import { phpUrl } from '@/utils/media';
 
 interface StatsSectionProps {
   stats?: HomeStats;
@@ -49,13 +49,13 @@ export function StatsSection({ stats, loading }: StatsSectionProps) {
         <div className="stats-band__grid">
           {cards.map((card, position) => (
             <Reveal key={card.label} delay={position * 70}>
-              <a className={`stat-card stat-card--${card.tone}`} href={phpUrl('about.php')}>
+              <Link className={`stat-card stat-card--${card.tone}`} to="/about">
                 <span className="stat-card__icon" aria-hidden="true">{card.icon}</span>
                 <span className="stat-card__value">
                   {loading ? <Skeleton className="skeleton--stat" /> : <Counter value={card.value} suffix={card.suffix} />}
                 </span>
                 <span className="stat-card__label">{card.label}</span>
-              </a>
+              </Link>
             </Reveal>
           ))}
         </div>

@@ -6,6 +6,9 @@ import { useAuth } from '@/context/AuthContext';
 import type { DashboardModule, ModuleDetail } from '@/types/dashboard';
 import { phpUrl } from '@/utils/media';
 import BursarWorkspace, { isBursarModule } from './bursar/BursarWorkspace';
+import RegistrarWorkspace, { isRegistrarModule } from './registrar/RegistrarWorkspace';
+import HrWorkspace, { isHrModule } from './hr/HrWorkspace';
+import ExamsWorkspace, { isExamsModule } from './exams/ExamsWorkspace';
 
 interface ModuleLocationState {
   module?: DashboardModule;
@@ -129,7 +132,7 @@ export default function ModulePage() {
   const detailQuery = useQuery({
     queryKey: ['dashboard-module', normalizedKey],
     queryFn: ({ signal }) => dashboardApi.getModule(normalizedKey, signal),
-    enabled: Boolean(module) && !(module && isBursarModule(module)) && status === 'authenticated',
+    enabled: Boolean(module) && !(module && isBursarModule(module)) && !(module && isRegistrarModule(module)) && !(module && isHrModule(module)) && !(module && isExamsModule(module)) && status === 'authenticated',
     staleTime: 60 * 1000,
     retry: (count, err) => {
       const s = err instanceof Error && 'status' in err ? Number((err as { status?: number }).status) : 0;
@@ -144,6 +147,18 @@ export default function ModulePage() {
 
   if (module && isBursarModule(module)) {
     return <BursarWorkspace module={module} groupTitle={groupTitle} />;
+  }
+
+  if (module && isRegistrarModule(module)) {
+    return <RegistrarWorkspace module={module} groupTitle={groupTitle} />;
+  }
+
+  if (module && isHrModule(module)) {
+    return <HrWorkspace module={module} groupTitle={groupTitle} />;
+  }
+
+  if (module && isExamsModule(module)) {
+    return <ExamsWorkspace module={module} groupTitle={groupTitle} />;
   }
 
   return (

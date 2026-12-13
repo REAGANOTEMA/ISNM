@@ -10,6 +10,9 @@ import './styles/home.css';
 import './styles/pages.css';
 import './styles/dashboard.css';
 import './styles/bursar.css';
+import './styles/registrar.css';
+import './styles/hr.css';
+import './styles/exams.css';
 import './styles/install.css';
 import './styles/theme.css';
 

@@ -1,11 +1,11 @@
 ﻿import { CalendarDays, Clock, MapPin, Newspaper } from 'lucide-react';
+import { Link } from 'react-router-dom';
 import { Container } from '@/components/common/Container';
 import { SectionHeading } from '@/components/common/SectionHeading';
 import { Reveal } from '@/components/common/Reveal';
 import { Skeleton } from '@/components/common/Skeleton';
 import { SmartImage } from '@/components/common/SmartImage';
 import type { HomeEventItem, HomeNewsItem } from '@/types/content';
-import { phpUrl } from '@/utils/media';
 
 interface UpdatesSectionProps {
   events?: HomeEventItem[];
@@ -43,7 +43,7 @@ export function UpdatesSection({ events, news, loading }: UpdatesSectionProps) {
         <div className="updates__block">
           <div className="updates__block-head">
             <h3>School calendar</h3>
-            <a href={phpUrl('events.php')}>All events <span aria-hidden="true">→</span></a>
+            <Link to="/events">All events <span aria-hidden="true">→</span></Link>
           </div>
 
           {loading ? (
@@ -61,7 +61,7 @@ export function UpdatesSection({ events, news, loading }: UpdatesSectionProps) {
                 const date = parseDate(event.eventDate);
                 return (
                   <Reveal key={event.id} delay={position * 80}>
-                    <a className="event-card" href={phpUrl('events.php')}>
+                    <Link className="event-card" to="/events">
                       <span className="event-card__date" aria-hidden="true">
                         <strong>{date ? date.getDate() : ''}</strong>
                         <em>{date ? new Intl.DateTimeFormat('en-GB', { month: 'short' }).format(date) : ''}</em>
@@ -81,7 +81,7 @@ export function UpdatesSection({ events, news, loading }: UpdatesSectionProps) {
                           ) : null}
                         </span>
                       </span>
-                    </a>
+                    </Link>
                   </Reveal>
                 );
               })}
@@ -97,7 +97,7 @@ export function UpdatesSection({ events, news, loading }: UpdatesSectionProps) {
         <div className="updates__block updates__block--news">
           <div className="updates__block-head">
             <h3>From the newsroom</h3>
-            <a href={phpUrl('news.php')}>All news <span aria-hidden="true">→</span></a>
+            <Link to="/news">All news <span aria-hidden="true">→</span></Link>
           </div>
 
           {loading ? (
@@ -114,13 +114,9 @@ export function UpdatesSection({ events, news, loading }: UpdatesSectionProps) {
             <div className="news__grid">
               {newsList.map((item, position) => (
                 <Reveal key={`${item.source}-${item.id}`} delay={position * 80}>
-                  <a
+                  <Link
                     className="news-card"
-                    href={phpUrl(
-                      item.slug
-                        ? `news.php?view=single&slug=${encodeURIComponent(item.slug)}`
-                        : 'news.php',
-                    )}
+                    to="/news"
                   >
                     <span className="news-card__media">
                       {item.featuredImage ? (
@@ -134,7 +130,7 @@ export function UpdatesSection({ events, news, loading }: UpdatesSectionProps) {
                       <h4>{item.title}</h4>
                       {item.excerpt ? <p>{item.excerpt}</p> : null}
                     </span>
-                  </a>
+                  </Link>
                 </Reveal>
               ))}
             </div>
@@ -142,7 +138,7 @@ export function UpdatesSection({ events, news, loading }: UpdatesSectionProps) {
             <div className="empty-panel">
               <Newspaper size={24} aria-hidden="true" />
               <p>Newsroom highlights and official announcements are published here throughout the term.</p>
-              <a href={phpUrl('news.php')}>Visit the newsroom</a>
+              <Link to="/news">Visit the newsroom</Link>
             </div>
           )}
         </div>

@@ -1,0 +1,9 @@
+.hr-drawer .bursar-drawer__panel {
+  width: min(760px, 100%);
+}
+
+@media (max-width: 640px) {
+  .hr-drawer .bursar-drawer__panel {
+    width: 100%;
+  }
+}

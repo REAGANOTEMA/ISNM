@@ -1,6 +1,5 @@
 ﻿import { useEffect, useMemo, useState } from 'react';
 import { ArrowRight, GraduationCap } from 'lucide-react';
-import { Link } from 'react-router-dom';
 import { Container } from '@/components/common/Container';
 import { Button } from '@/components/common/Button';
 import { media } from '@/utils/media';
@@ -27,9 +26,9 @@ const HERO_IMAGES = (() => {
 })();
 
 const SLIDES = [
-  { kicker: 'Chosen to Serve', title: 'Training Healers.', accent: 'Saving Lives.', copy: 'Compassionate nursing and midwifery education in Iganga, Uganda.', to: '/admissions', linkLabel: 'Apply Now' },
-  { kicker: 'Academic Excellence', title: 'Learn with Purpose.', accent: 'Serve with Skill.', copy: 'Strong teaching, clinical practice, and professional discipline.', to: '/programs', linkLabel: 'Explore Programs' },
-  { kicker: 'A Disciplined Mind for Health Action', title: 'Prepared for Practice.', accent: 'Ready to Serve.', copy: 'Real training for real community health impact.', to: '/clinical-training', linkLabel: 'Clinical Training' },
+  { kicker: 'Chosen to Serve', title: 'Training Healers.', accent: 'Saving Lives.', copy: 'Compassionate nursing and midwifery education in Iganga, Uganda.' },
+  { kicker: 'Academic Excellence', title: 'Learn with Purpose.', accent: 'Serve with Skill.', copy: 'Strong teaching, clinical practice, and professional discipline.' },
+  { kicker: 'A Disciplined Mind for Health Action', title: 'Prepared for Practice.', accent: 'Ready to Serve.', copy: 'Real training for real community health impact.' },
 ];
 
 export function Hero() {
@@ -66,17 +65,12 @@ export function Hero() {
           <p className="hero__kicker">{slide.kicker}</p>
           <h1 className="hero__title">{slide.title}<span>{slide.accent}</span></h1>
           <p className="hero__copy">{slide.copy}</p>
-          <Link to={slide.to} className="hero__slide-link">
-            {slide.linkLabel} <ArrowRight size={16} aria-hidden="true" />
-          </Link>
         </div>
         <div className="hero__actions">
           <Button to="/admissions" variant="gold" size="lg" icon={<ArrowRight size={18} />}>Apply Now</Button>
           <Button to="/programs" variant="glass" size="lg" icon={<GraduationCap size={18} />}>Explore Programs</Button>
         </div>
       </Container>
-
-      <a className="hero__scroll" href="#stats" aria-label="Scroll to statistics"><span>Explore</span><i aria-hidden="true" /></a>
     </section>
   );
 }

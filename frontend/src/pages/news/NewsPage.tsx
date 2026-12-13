@@ -129,7 +129,7 @@ export default function NewsPage() {
                       <p className="editorial-card__date">
                         <CalendarDays size={14} aria-hidden="true" />
                         {formatDate(event.eventDate)}
-                        {event.eventTime ? ` ? ${event.eventTime}` : ''}
+                        {event.eventTime ? ` \u00b7 ${event.eventTime}` : ''}
                       </p>
                       <h3 className="editorial-card__title">{event.title}</h3>
                       {event.shortDescription || event.description ? (
@@ -162,10 +162,10 @@ export default function NewsPage() {
         image={media('images/students.jpg')}
         actions={
           <>
-            <Button href="/contact" variant="gold" icon={<ArrowRight size={16} />}>
+            <Button to="/contact" variant="gold" icon={<ArrowRight size={16} />}>
               Contact the school
             </Button>
-            <Button href="/events" variant="glass">View events</Button>
+            <Button to="/events" variant="glass">View events</Button>
           </>
         }
       />

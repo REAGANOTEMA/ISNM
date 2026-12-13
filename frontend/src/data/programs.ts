@@ -46,15 +46,21 @@ export const FALLBACK_PROGRAMS: Program[] = [
     durationYears: 3,
     totalFee: 1485000,
   },
-  {
-    id: 6,
-    code: 'BNM',
-    name: 'Bachelor of Science in Nursing',
-    type: 'Degree',
-    durationYears: 4,
-    totalFee: 3100000,
-  },
 ];
+
+/**
+ * ISNM currently offers certificate and diploma programmes only. Any degree or
+ * bachelor record that may linger in the legacy database is filtered out so the
+ * public catalogue always reflects the institution's real offering.
+ */
+export function isDegreeProgramme(programme: Pick<Program, 'code' | 'name' | 'type'>): boolean {
+  const haystack = `${programme.code ?? ''} ${programme.name ?? ''} ${programme.type ?? ''}`.toLowerCase();
+  return /bachelor|degree|b\.?\s?sc|bnm/.test(haystack);
+}
+
+export function filterPublicProgrammes(programmes: Program[]): Program[] {
+  return programmes.filter((programme) => !isDegreeProgramme(programme));
+}
 
 export const PROGRAM_BLURBS: Record<string, string> = {
   CNN: 'Build the clinical foundations of professional nursing practice through rigorous theory, simulation and supervised ward experience.',
@@ -62,7 +68,6 @@ export const PROGRAM_BLURBS: Record<string, string> = {
   DNM: 'An advanced nursing pathway combining advanced clinical practice, leadership and research for enrolled nurses.',
   DMM: 'An advanced midwifery pathway to strengthen practice and progress to diploma-level qualification.',
   DNE: 'Prepare to teach and mentor the next generation of nurses through a diploma in nursing education.',
-  BNM: 'A degree-level nursing programme combining advanced clinical practice, research and professional leadership.',
 };
 
 export const PROGRAM_FEATURES: Record<string, string[]> = {
@@ -71,5 +76,4 @@ export const PROGRAM_FEATURES: Record<string, string[]> = {
   DNM: ['Advanced nursing concepts', 'Leadership training', 'Research methodology'],
   DMM: ['Advanced midwifery skills', 'High-risk pregnancy management', 'Neonatal care specialisation'],
   DNE: ['Teaching and assessment methods', 'Curriculum development', 'Clinical mentorship'],
-  BNM: ['Advanced clinical practice', 'Evidence-based research', 'Professional leadership'],
 };

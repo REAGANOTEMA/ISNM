@@ -1,0 +1,98 @@
+/* ==========================================================================
+   ISNM Registrar & Academic workspace — native React module
+   Reuses the shared workspace widgets from bursar.css and adds registrar
+   specific refinements (wider record drawer, compact metadata rows).
+   ========================================================================== */
+
+.registrar {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.registrar-drawer .bursar-drawer__panel {
+  width: min(760px, 100%);
+}
+
+.registrar-mini {
+  font-size: 0.74rem;
+  color: var(--ink-400);
+}
+
+.registrar-profile-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 10px;
+}
+
+.registrar-profile-grid > div {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 10px 12px;
+  background: var(--white);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+}
+
+.registrar-profile-grid span {
+  font-size: 0.68rem;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--ink-400);
+}
+
+.registrar-profile-grid strong {
+  font-family: var(--font-heading);
+  font-size: 0.9rem;
+  color: var(--navy-900);
+  word-break: break-word;
+}
+
+.registrar-pill-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  align-items: center;
+}
+
+.registrar-section {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.registrar-section > h3 {
+  margin: 0;
+  font-family: var(--font-heading);
+  font-size: 0.82rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--ink-500);
+}
+
+.registrar-rate {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 140px;
+}
+
+.registrar-rate .bursar-bar__track {
+  flex: 1;
+}
+
+.registrar-rate__value {
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: var(--navy-800);
+  min-width: 40px;
+  text-align: right;
+}
+
+@media (max-width: 640px) {
+  .registrar-drawer .bursar-drawer__panel {
+    width: 100%;
+  }
+}

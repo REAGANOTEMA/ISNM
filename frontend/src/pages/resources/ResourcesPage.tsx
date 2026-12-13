@@ -7,7 +7,7 @@ import { Button } from '@/components/common/Button';
 import { PageHero } from '@/components/pages/PageHero';
 import { CtaBand } from '@/components/pages/CtaBand';
 import { SmartImage } from '@/components/common/SmartImage';
-import { asset, phpUrl } from '@/utils/media';
+import { asset } from '@/utils/media';
 
 const APPLICATION = [
   {
@@ -41,7 +41,7 @@ const APPLICATION = [
 ];
 
 const PAGES = [
-  { icon: Monitor, title: 'Student portal', text: 'Access your student account, records and school communications.', href: phpUrl('student-login.php') },
+  { icon: Monitor, title: 'Student portal', text: 'Access your student account, records and school communications.', href: '/login?type=student' },
   { icon: Library, title: 'Facilities', text: 'See the classrooms, skills lab, library and clinical settings that support your studies.', href: '/facilities' },
   { icon: CalendarDays, title: 'Events', text: 'Check the calendar for workshops, ceremonies and community activities.', href: '/events' },
 ];
@@ -90,7 +90,7 @@ export default function ResourcesPage() {
               const Icon = page.icon;
               return (
                 <Reveal key={page.title} delay={index * 60}>
-                  <a className="feature-card" href={page.href}>
+                  <Link className="feature-card" to={page.href}>
                     <span className="feature-card__icon">
                       <Icon size={22} />
                     </span>
@@ -99,7 +99,7 @@ export default function ResourcesPage() {
                     <span className="editorial-card__more">
                       Open <ArrowRight size={14} />
                     </span>
-                  </a>
+                  </Link>
                 </Reveal>
               );
             })}

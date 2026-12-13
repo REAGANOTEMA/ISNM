@@ -1,7 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import {
   ArrowRight,
-  Award,
   BadgeCheck,
   BookOpen,
   CalendarClock,
@@ -24,7 +23,7 @@ import { SmartImage } from '@/components/common/SmartImage';
 import { FeatureCard } from '@/components/pages/FeatureCard';
 import { CtaBand } from '@/components/pages/CtaBand';
 import { usePrograms } from '@/hooks/useSiteData';
-import { FALLBACK_PROGRAMS, PROGRAM_BLURBS, PROGRAM_FEATURES } from '@/data/programs';
+import { FALLBACK_PROGRAMS, PROGRAM_BLURBS, PROGRAM_FEATURES, filterPublicProgrammes } from '@/data/programs';
 import { media } from '@/utils/media';
 import type { Program } from '@/types/content';
 
@@ -42,7 +41,6 @@ const IMAGE_BY_CODE: Record<string, string> = {
   DNM: media('images/skills-lab-nurses.jpeg'),
   DMM: media('images/diploma-2students.jpeg'),
   DNE: media('images/classes.JPG'),
-  BNM: media('images/diploma-graduates-on-gown-use-it-for-hero.jpg'),
 };
 
 const DEFAULT_CARD_IMAGE = media('images/general-overview.jpeg');
@@ -50,7 +48,6 @@ const DEFAULT_CARD_IMAGE = media('images/general-overview.jpeg');
 const TYPE_ICON: Record<string, typeof GraduationCap> = {
   Certificate: BadgeCheck,
   Diploma: BookOpen,
-  Degree: Award,
 };
 
 const SITES = [
@@ -182,34 +179,8 @@ const DETAILED = [
       'Educational Leadership',
       'Supervised Teaching Practicum',
     ],
-    note: 'Graduates become nurse educators, clinical instructors and tutors in nursing schools and hospital training departments, and can progress to degree-level education studies.',
+    note: 'Graduates become nurse educators, clinical instructors and tutors in nursing schools and hospital training departments.',
     image: media('images/classes.JPG'),
-  },
-  {
-    code: 'BNM',
-    title: 'Bachelor of Science in Nursing',
-    duration: '4 Years',
-    overview:
-      'Our Bachelor of Science in Nursing is a degree-level programme that develops advanced clinical practitioners, researchers and professional leaders. It builds on a strong nursing foundation with advanced practice, evidence-based research and healthcare leadership, preparing graduates for senior clinical, academic and management roles.',
-    entry: [
-      'Direct entry: Uganda Advanced Certificate of Education (UACE) with at least two principal passes in Biology and Chemistry, plus credit passes in English and Mathematics at O’ Level',
-      'Upgrading entry: a Diploma in Nursing or Diploma in Midwifery from a recognised institution, with valid registration and a practising licence from UNMC',
-      'All applicants must present original academic documents and certificates for verification',
-      'A pass in the institutional selection interview and medical fitness may be required',
-    ],
-    content: [
-      'Advanced Medical Surgical Nursing',
-      'Advanced Maternal and Child Health',
-      'Critical Care and Emergency Nursing',
-      'Community and Public Health Nursing',
-      'Pharmacology and Therapeutics',
-      'Research Methodology and Evidence-Based Practice',
-      'Nursing Leadership and Management',
-      'Professional Ethics and Health Law',
-      'Supervised Clinical Practicum',
-    ],
-    note: 'Graduates qualify for senior nursing officer, nurse manager, nurse educator and clinical specialist roles, and are prepared for postgraduate study, research and health-sector leadership.',
-    image: media('images/diploma-graduates-on-gown-use-it-for-hero.jpg'),
   },
 ];
 
@@ -306,7 +277,7 @@ function ProgrammeHero() {
 
 export default function ProgramsPage() {
   const { data, isLoading } = usePrograms();
-  const programmes = data && data.length > 0 ? data : isLoading ? [] : FALLBACK_PROGRAMS;
+  const programmes = filterPublicProgrammes(data && data.length > 0 ? data : isLoading ? [] : FALLBACK_PROGRAMS);
   const [typeFilter, setTypeFilter] = useState('All');
 
   const typeOptions = useMemo(() => {
