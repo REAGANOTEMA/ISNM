@@ -49,30 +49,42 @@ const REGISTRAR_ROUTE_HINTS = [
   'academic-registrar.php',
   'director-academics.php',
   'director-admissions.php',
-  'registrar.php',
   'student-registration.php',
   'student-records.php',
   'pending-students.php',
-  'admissions.php',
   'academic-calendar.php',
   'course-registration.php',
+  'curriculum-management.php',
+  'timetable.php',
+  'exams-results.php',
+  'grade-scales.php',
+  'graduation-management.php',
+  'research-projects.php',
+  'accreditation.php',
+  'quality-assurance.php',
+  'partnerships.php',
+  'lecturers.php',
+  'senior-lecturers.php',
+  'admission-letters.php',
+  'intake-planning.php',
 ];
 
 export function isRegistrarModule(module: Pick<DashboardModule, 'route' | 'href'>): boolean {
-  const haystack = `${module.route || ''} ${module.href || ''}`.toLowerCase();
-  return REGISTRAR_ROUTE_HINTS.some((hint) => haystack.includes(hint));
+  const route = `${module.route || module.href || ''}`.toLowerCase();
+  if (!route) return false;
+  return REGISTRAR_ROUTE_HINTS.some((hint) => route.includes(hint));
 }
 
 export function sectionForModule(module: Pick<DashboardModule, 'title' | 'key'>): RegistrarSection {
   const t = `${module.title} ${module.key}`.toLowerCase();
-  if (/(admission|applicant|pending student)/.test(t)) return 'admissions';
-  if (/(program|catalogue|curriculum)/.test(t)) return 'programs';
-  if (/(course|catalog|module outline|syllab)/.test(t)) return 'courses';
-  if (/(result|exam|grade|marks|transcript|gpa)/.test(t)) return 'results';
+  if (/(admission|applicant|pending student|intake planning|requirement|clearance)/.test(t)) return 'admissions';
+  if (/(program|catalogue|curriculum|graduation|accreditation|quality assurance|partnership|linkage|research)/.test(t)) return 'programs';
+  if (/(course|catalog|module outline|syllab|timetable|schedule|lecturer)/.test(t)) return 'courses';
+  if (/(result|exam|grade|marks|transcript|gpa|grading)/.test(t)) return 'results';
   if (/(attendance|present|absent)/.test(t)) return 'attendance';
   if (/(discipline|conduct|misconduct|case)/.test(t)) return 'discipline';
   if (/(calendar|intake|semester|session|academic year)/.test(t)) return 'calendar';
-  if (/(setting|config)/.test(t)) return 'settings';
+  if (/(setting|config|notification)/.test(t)) return 'settings';
   if (/(student|register|record|enrol)/.test(t)) return 'students';
   return 'overview';
 }

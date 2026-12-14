@@ -46,14 +46,18 @@ export type BursarSection =
 const FINANCE_ROUTE_HINTS = [
   'school-bursar.php',
   'director-finance.php',
-  'payroll.php',
   'payment-subscriptions.php',
   'penalty-configurations.php',
+  '/payroll.php',
+  'payroll.php',
 ];
 
 export function isBursarModule(module: Pick<DashboardModule, 'route' | 'href'>): boolean {
-  const haystack = `${module.route || ''} ${module.href || ''}`.toLowerCase();
-  return FINANCE_ROUTE_HINTS.some((hint) => haystack.includes(hint));
+  const route = `${module.route || module.href || ''}`.toLowerCase();
+  if (!route) return false;
+  // HR workspace exposes ../payroll.php as "Salary View/Payslips"; keep that in HR workspace.
+  if (route.includes('../payroll.php')) return false;
+  return FINANCE_ROUTE_HINTS.some((hint) => route.includes(hint));
 }
 
 export function sectionForModule(module: Pick<DashboardModule, 'title' | 'key'>): BursarSection {

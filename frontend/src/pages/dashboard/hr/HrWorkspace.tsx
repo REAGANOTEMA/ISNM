@@ -52,23 +52,37 @@ const HR_ROUTE_HINTS = [
   'director-hr.php',
   'staff-management.php',
   'staff-directory.php',
+  'staff_profile_management.php',
   'staff-records.php',
   'staff-attendance.php',
   'leave-management.php',
   'leave-requests.php',
   'recruitment.php',
   'staff-recruitment.php',
+  'training-cpd.php',
   'training.php',
   'staff-training.php',
+  'performance-appraisal.php',
   'performance-review.php',
   'staff-appraisal.php',
   'payroll-management.php',
   'departments.php',
+  'onboarding.php',
+  'resignations.php',
+  'professional-licenses.php',
+  'clinical-placement.php',
+  'duty-rosters.php',
+  'staff-disciplinary.php',
 ];
 
 export function isHrModule(module: Pick<DashboardModule, 'route' | 'href'>): boolean {
-  const haystack = `${module.route || ''} ${module.href || ''}`.toLowerCase();
-  return HR_ROUTE_HINTS.some((hint) => haystack.includes(hint));
+  const route = `${module.route || module.href || ''}`.toLowerCase();
+  if (!route) return false;
+  // Do not capture the finance office payroll dashboard.
+  if (route.includes('school-bursar.php') || route.includes('director-finance.php')) return false;
+  // HR "Salary View/Payslips" points to ../payroll.php; treat as HR workspace.
+  if (route.includes('../payroll.php')) return true;
+  return HR_ROUTE_HINTS.some((hint) => route.includes(hint));
 }
 
 export function sectionForModule(module: Pick<DashboardModule, 'title' | 'key'>): HrSection {

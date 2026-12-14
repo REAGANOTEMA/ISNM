@@ -34,6 +34,7 @@ const EXAMS_ROUTE_HINTS = [
   'examinations.php',
   'examination.php',
   'exam-management.php',
+  'exams-results.php',
   'exam-results.php',
   'exam-results-management.php',
   'exam-schedule.php',
@@ -50,8 +51,9 @@ const EXAMS_ROUTE_HINTS = [
 ];
 
 export function isExamsModule(module: Pick<DashboardModule, 'route' | 'href'>): boolean {
-  const haystack = `${module.route || ''} ${module.href || ''}`.toLowerCase();
-  return EXAMS_ROUTE_HINTS.some((hint) => haystack.includes(hint));
+  const route = `${module.route || module.href || ''}`.toLowerCase();
+  if (!route) return false;
+  return EXAMS_ROUTE_HINTS.some((hint) => route.includes(hint));
 }
 
 export function sectionForModule(module: Pick<DashboardModule, 'title' | 'key'>): ExamsSection {

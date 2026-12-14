@@ -172,19 +172,21 @@ export default function ModulePage() {
     );
   }
 
-  if (module && isBursarModule(module)) {
+  const group = (groupTitle || '').toLowerCase();
+
+  if (module && isBursarModule(module) && /(finance|bursar|accounts|payment|revenue|budget|expenditure|payroll oversight|fees|debt)/.test(group + ' ' + module.title.toLowerCase())) {
     return <BursarWorkspace module={module} groupTitle={groupTitle} />;
   }
 
-  if (module && isRegistrarModule(module)) {
+  if (module && isRegistrarModule(module) && /(academic|registrar|admission|student|curriculum|program|course|exam|result|grade|timetable|calendar|quality|research|accreditation|partnership|lecturer)/.test(group + ' ' + module.title.toLowerCase())) {
     return <RegistrarWorkspace module={module} groupTitle={groupTitle} />;
   }
 
-  if (module && isHrModule(module)) {
+  if (module && isHrModule(module) && /(human resource|hr|staff|recruit|leave|attendance|performance|training|disciplinary|licensing|deployment|payroll \(hr|payroll hr|salary view|payslips)/.test(group + ' ' + module.title.toLowerCase())) {
     return <HrWorkspace module={module} groupTitle={groupTitle} />;
   }
 
-  if (module && isExamsModule(module)) {
+  if (module && isExamsModule(module) && /(exam|result|grade|assessment|mark)/.test(group + ' ' + module.title.toLowerCase())) {
     return <ExamsWorkspace module={module} groupTitle={groupTitle} />;
   }
 
