@@ -108,6 +108,13 @@ export function DashboardLayout() {
 
   const groups = useMemo(() => data?.groups ?? [], [data]);
 
+  const notificationsKey = useMemo(() => {
+    const keys = groups.flatMap((group) => group.children.map((child) => child.key));
+    if (keys.includes('notifications')) return 'notifications';
+    if (keys.includes('my-messages')) return 'my-messages';
+    return '';
+  }, [groups]);
+
   const trimmedQuery = query.trim().toLowerCase();
 
   const filteredGroups = useMemo(() => {
@@ -247,7 +254,11 @@ export function DashboardLayout() {
           </div>
 
           <div className="dash-topbar__actions">
-            <Link to="/dashboard/modules/notifications" className="dash-icon-btn" aria-label="Notifications">
+            <Link
+              to={notificationsKey ? `/dashboard/modules/${notificationsKey}` : '/dashboard'}
+              className="dash-icon-btn"
+              aria-label="Notifications"
+            >
               <Bell size={19} />
             </Link>
 

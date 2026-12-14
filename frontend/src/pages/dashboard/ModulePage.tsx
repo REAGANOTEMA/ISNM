@@ -110,7 +110,7 @@ export default function ModulePage() {
   const { status } = useAuth();
   const normalizedKey = normalizeModuleKey(key);
 
-  const { data: modulesData } = useQuery({
+  const { data: modulesData, isLoading: modulesLoading } = useQuery({
     queryKey: ['dashboard-modules'],
     queryFn: ({ signal }) => dashboardApi.getModules(signal),
     staleTime: 5 * 60 * 1000,
@@ -144,6 +144,33 @@ export default function ModulePage() {
   const detail = detailQuery.data;
   const title = detail?.title ?? module?.title ?? 'Module';
   const href = detail?.href ?? module?.href ?? '';
+
+  if (!module && !modulesLoading) {
+    return (
+      <div className="dash-module-page">
+        <div className="dash-module-page__head">
+          <div>
+            <Link to="/dashboard" className="dash-back">
+              <ArrowLeft size={16} /> Dashboard
+            </Link>
+            <p className="dash-module-page__group">{groupTitle}</p>
+            <h1>Module unavailable</h1>
+          </div>
+        </div>
+        <div className="dash-state dash-state--inline">
+          <AlertCircle size={30} />
+          <h2>This module is not available for your role</h2>
+          <p>
+            It may have been renamed, or it is not part of your office&apos;s workspace. Use the
+            dashboard menu to open a module you are permitted to access.
+          </p>
+          <Link to="/dashboard" className="dash-btn">
+            <ArrowLeft size={15} /> Back to dashboard
+          </Link>
+        </div>
+      </div>
+    );
+  }
 
   if (module && isBursarModule(module)) {
     return <BursarWorkspace module={module} groupTitle={groupTitle} />;

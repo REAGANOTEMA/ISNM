@@ -23,7 +23,7 @@ import { SmartImage } from '@/components/common/SmartImage';
 import { FeatureCard } from '@/components/pages/FeatureCard';
 import { CtaBand } from '@/components/pages/CtaBand';
 import { usePrograms } from '@/hooks/useSiteData';
-import { FALLBACK_PROGRAMS, PROGRAM_BLURBS, PROGRAM_FEATURES, filterPublicProgrammes } from '@/data/programs';
+import { FALLBACK_PROGRAMS, PROGRAM_BLURBS, PROGRAM_FEATURES, dedupeProgrammes } from '@/data/programs';
 import { media } from '@/utils/media';
 import type { Program } from '@/types/content';
 
@@ -41,6 +41,7 @@ const IMAGE_BY_CODE: Record<string, string> = {
   DNM: media('images/skills-lab-nurses.jpeg'),
   DMM: media('images/diploma-2students.jpeg'),
   DNE: media('images/classes.JPG'),
+  BNM: media('images/diploma-graduates-on-gown-use-it-for-hero.jpg'),
 };
 
 const DEFAULT_CARD_IMAGE = media('images/general-overview.jpeg');
@@ -48,6 +49,7 @@ const DEFAULT_CARD_IMAGE = media('images/general-overview.jpeg');
 const TYPE_ICON: Record<string, typeof GraduationCap> = {
   Certificate: BadgeCheck,
   Diploma: BookOpen,
+  Degree: GraduationCap,
 };
 
 const SITES = [
@@ -60,6 +62,33 @@ const SITES = [
 ];
 
 const DETAILED = [
+  {
+    code: 'BNM',
+    title: 'Bachelor of Science in Nursing',
+    duration: '4 Years',
+    overview:
+      'The Bachelor of Science in Nursing is a four-year professional degree that prepares nurses for advanced clinical practice, leadership and research. It combines rigorous science, supervised hospital practice and community health experience, and is designed for school leavers as well as serving nurses who wish to upgrade their qualification.',
+    entry: [
+      'UACE (A Level) with at least two principal passes including Biology and Chemistry',
+      'UCE (O Level) with credits in English, Mathematics, Biology, Chemistry and Physics, or the equivalent under the Lower Secondary curriculum',
+      'Serving enrolled nurses and midwives may apply through the upgrading pathway with a recognised Diploma in Nursing or Midwifery and valid UNMC registration',
+      'Attach certified copies of academic documents, professional licence where applicable and national identification',
+      'Final grade thresholds and intake-specific requirements are confirmed by the admissions office',
+    ],
+    content: [
+      'Advanced Anatomy and Physiology',
+      'Pharmacology and Therapeutics',
+      'Medical-Surgical Nursing',
+      'Maternal and Child Health',
+      'Community Health Nursing',
+      'Mental Health Nursing',
+      'Nursing Leadership and Management',
+      'Research Methods and Evidence-Based Practice',
+      'Supervised Clinical Practicum',
+    ],
+    note: 'Graduates are prepared for registered nurse licensure through the Uganda Nurses and Midwives Council (UNMC), subject to the council\'s current registration requirements, and for roles in clinical leadership, education and public health.',
+    image: media('images/diploma-graduates-on-gown-use-it-for-hero.jpg'),
+  },
   {
     code: 'CNN',
     title: 'Certificate in Nursing',
@@ -277,7 +306,7 @@ function ProgrammeHero() {
 
 export default function ProgramsPage() {
   const { data, isLoading } = usePrograms();
-  const programmes = filterPublicProgrammes(data && data.length > 0 ? data : isLoading ? [] : FALLBACK_PROGRAMS);
+  const programmes = dedupeProgrammes(data && data.length > 0 ? data : isLoading ? [] : FALLBACK_PROGRAMS);
   const [typeFilter, setTypeFilter] = useState('All');
 
   const typeOptions = useMemo(() => {

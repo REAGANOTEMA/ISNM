@@ -5,7 +5,7 @@ import { Container } from '@/components/common/Container';
 import { SectionHeading } from '@/components/common/SectionHeading';
 import { Reveal } from '@/components/common/Reveal';
 import { usePrograms } from '@/hooks/useSiteData';
-import { FALLBACK_PROGRAMS, PROGRAM_BLURBS, PROGRAM_FEATURES, filterPublicProgrammes } from '@/data/programs';
+import { FALLBACK_PROGRAMS, PROGRAM_BLURBS, PROGRAM_FEATURES, dedupeProgrammes } from '@/data/programs';
 
 const ICONS: Record<string, ReactNode> = {
   CNN: <HeartPulse size={24} />,
@@ -13,6 +13,7 @@ const ICONS: Record<string, ReactNode> = {
   DNM: <Stethoscope size={24} />,
   DMM: <UserRound size={24} />,
   DNE: <GraduationCap size={24} />,
+  BNM: <GraduationCap size={24} />,
 };
 
 function durationLabel(years: number | null): string {
@@ -22,7 +23,7 @@ function durationLabel(years: number | null): string {
 
 export function ProgramsSection() {
   const { data, isLoading } = usePrograms();
-  const programmes = filterPublicProgrammes(data && data.length > 0 ? data : FALLBACK_PROGRAMS);
+  const programmes = dedupeProgrammes(data && data.length > 0 ? data : FALLBACK_PROGRAMS);
   const list = isLoading ? [] : programmes;
 
   return (

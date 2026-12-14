@@ -1,6 +1,5 @@
 import type { ReactNode } from 'react';
-import { Link } from 'react-router-dom';
-import { BadgeCheck, ChevronRight } from 'lucide-react';
+import { BadgeCheck } from 'lucide-react';
 import { Container } from '@/components/common/Container';
 import { SmartImage } from '@/components/common/SmartImage';
 import { media } from '@/utils/media';
@@ -49,7 +48,6 @@ export function PageHero({
   title,
   subtitle,
   image,
-  crumbs,
   actions,
   align = 'left',
   tone,
@@ -78,16 +76,6 @@ export function PageHero({
         <span className="page-hero__frame" />
       </div>
       <Container className="page-hero__inner">
-        {crumbs && crumbs.length > 0 ? (
-          <nav className="page-hero__crumbs" aria-label="Breadcrumb">
-            {crumbs.map((crumb, index) => (
-              <span key={`${crumb.label}-${index}`} className="page-hero__crumb">
-                {crumb.to ? <Link to={crumb.to}>{crumb.label}</Link> : <span>{crumb.label}</span>}
-                <ChevronRight size={13} aria-hidden="true" />
-              </span>
-            ))}
-          </nav>
-        ) : null}
         {eyebrow ? <p className="eyebrow eyebrow--light">{eyebrow}</p> : null}
         <h1 className="page-hero__title">{title}</h1>
         {subtitle ? <p className="page-hero__subtitle">{subtitle}</p> : null}

@@ -47,9 +47,6 @@ class Api_Public {
                 "SELECT id, program_code, program_name, program_type, duration_years, total_fee
                  FROM programs
                  WHERE is_active = 1
-                   AND LOWER(COALESCE(program_type, '')) NOT LIKE '%degree%'
-                   AND LOWER(program_name) NOT LIKE '%bachelor%'
-                   AND LOWER(program_code) <> 'bnm'
                  ORDER BY FIELD(program_type,'Certificate','Diploma','Degree'), duration_years ASC, program_name ASC"
             );
             if ($result) {
@@ -369,7 +366,7 @@ class Api_Public {
 
         // The public catalogue is the authoritative list of offered programmes.
         if ($website instanceof mysqli) {
-            $programs = $this->count($website, "SELECT COUNT(DISTINCT program_code) AS c FROM programs WHERE is_active = 1 AND LOWER(COALESCE(program_type, '')) NOT LIKE '%degree%' AND LOWER(program_name) NOT LIKE '%bachelor%' AND LOWER(program_code) <> 'bnm'");
+            $programs = $this->count($website, "SELECT COUNT(DISTINCT program_code) AS c FROM programs WHERE is_active = 1");
             if ($programs > 0) {
                 $stats['programs'] = $programs;
             }

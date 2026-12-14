@@ -27,6 +27,7 @@
         window.addEventListener('appinstalled', function () {
           window.__isnmInstallPrompt = null;
           try { localStorage.removeItem('isnm.install.dismissed'); } catch (e) {}
+          try { localStorage.setItem('isnm.install.installed', '1'); } catch (e) {}
           window.dispatchEvent(new CustomEvent('isnm:appinstalled'));
         });
       })();

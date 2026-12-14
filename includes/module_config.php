@@ -1088,24 +1088,369 @@ function userCanAccessModule($moduleRoles, string $userRole): bool {
 }
 }
 
+/**
+ * Canonical role key used by the strict departmental module allocation.
+ * The live database (staff_roles.role_name) is the source of truth, so aliases
+ * are folded onto the real office names instead of relying on loose substring
+ * matches that used to give every "Director …" the same modules.
+ */
+if (!function_exists('isnm_module_role_key')) {
+function isnm_module_role_key(string $role): string {
+    $key = strtolower(trim($role));
+    $key = preg_replace('/[^a-z0-9]+/', ' ', $key);
+    $key = trim((string) preg_replace('/\s+/', ' ', (string) $key));
+
+    $aliases = [
+        'store keeper'                    => 'storekeeper',
+        'school bursar'                   => 'bursar',
+        'bursar assistant'                => 'bursar',
+        'academic registrar'              => 'registrar',
+        'school registrar'                => 'registrar',
+        'registrar'                       => 'registrar',
+        'head nursing'                    => 'head of nursing',
+        'head of nursing'                 => 'head of nursing',
+        'head midwifery'                  => 'head of midwifery',
+        'head of midwifery'               => 'head of midwifery',
+        'director admissions requirements'=> 'director admissions',
+        'director of admissions'          => 'director admissions',
+        'director admissions'             => 'director admissions',
+        'director of academics'           => 'director academics',
+        'director academics'              => 'director academics',
+        'director academic'               => 'director academics',
+        'director of finance'             => 'director finance',
+        'director finance'                => 'director finance',
+        'director of ict'                 => 'director ict',
+        'director ict'                    => 'director ict',
+        'system administrator'            => 'system administrator',
+        'system admin'                    => 'system administrator',
+        'ict administrator'               => 'system administrator',
+        'school principal'                => 'principal',
+        'deputy principal'                => 'deputy principal',
+        'school secretary'                => 'secretary',
+        'school librarian'                => 'librarian',
+        'school nurse'                    => 'sickbay nurse',
+        'sickbay'                         => 'sickbay nurse',
+        'security'                        => 'security officer',
+        'computer lab manager'            => 'computer lab manager',
+        'lab manager'                     => 'computer lab manager',
+        'skills lab manager'              => 'skills lab manager',
+        'skills lab technician'           => 'skills lab technician',
+        'guild president'                 => 'guild president',
+        'non teaching staff'              => 'non teaching staff',
+        'events coordinator'              => 'events coordinator',
+        'alumni relations officer'        => 'alumni relations officer',
+        'senior lecturer'                 => 'senior lecturer',
+        'senior lecturers'                => 'senior lecturer',
+        'lecturer'                        => 'lecturer',
+        'lecturers'                       => 'lecturer',
+        'teacher'                         => 'lecturer',
+        'teachers'                        => 'lecturer',
+        'tutor'                           => 'lecturer',
+        'staff'                           => 'staff',
+        'student'                         => 'student',
+    ];
+
+    return $aliases[$key] ?? $key;
+}
+}
+
+/**
+ * Explicit parent-group allocation per real ISNM office. Each role only sees
+ * the departments it actually works in; shared institutional modules
+ * (communication, news and store requisition) are appended separately for
+ * every role by isnm_universal_module_groups().
+ *
+ * A null return means "unknown role" and lets the legacy keyword filter run so
+ * an unforeseen account never loses access it used to have.
+ */
+if (!function_exists('isnm_role_allowed_groups')) {
+function isnm_role_allowed_groups(string $roleKey): ?array {
+    $financeOversight = [
+        'Overview', 'Student Fees', 'Payments', 'Payroll', 'Budgets & Expenditure', 'Accounts',
+        'Finance', 'Reports', 'Tools', 'Revenue Management', 'Fee Oversight', 'Payment Oversight',
+        'Budget Management', 'Expenditure Control', 'Payroll Oversight', 'Accounting & Ledger',
+        'Audit & Compliance', 'Procurement Finance', 'Assets & Investments', 'Financial Communications',
+        'Reports & Analytics', 'Approval Center', 'Store & Assets', 'Documents & Printing',
+    ];
+
+    $executive = [
+        'Executive', 'Academic Management', 'Admissions', 'Academic Registrar', 'Overview',
+        'Student Fees', 'Payments', 'Payroll', 'Budgets & Expenditure', 'Accounts', 'Finance',
+        'Human Resources', 'Nursing Department', 'Midwifery Department', 'ICT', 'Computer Department',
+        'Library', 'Skills Laboratory', 'Store & Assets', 'Security & Transport', 'Student Services',
+        'Requirement Clearance', 'Reports', 'Tools', 'Approvals & Workflow', 'Settings',
+        'Revenue Management', 'Fee Oversight', 'Payment Oversight', 'Budget Management',
+        'Expenditure Control', 'Payroll Oversight', 'Accounting & Ledger', 'Audit & Compliance',
+        'Procurement Finance', 'Assets & Investments', 'Financial Communications', 'Reports & Analytics',
+        'Approval Center', 'Academic Oversight', 'Student Affairs', 'Staff Oversight',
+        'Institutional Operations', 'Meetings & Governance', 'Principal Approvals',
+        'Principal Reports', 'Principal Communications', 'Documents & Printing',
+    ];
+
+    $map = [
+        'director general' => $executive,
+        'ceo'              => $executive,
+
+        'system administrator' => [
+            'ICT', 'Computer Department', 'Settings', 'Security & Transport', 'Store & Assets',
+            'Documents & Printing', 'Approvals & Workflow',
+        ],
+
+        'director academics' => [
+            'Academic Management', 'Academic Registrar', 'Admissions', 'Nursing Department',
+            'Midwifery Department', 'Skills Laboratory', 'Library', 'Student Services',
+            'Requirement Clearance', 'Academic Oversight', 'Student Affairs', 'Documents & Printing',
+        ],
+
+        'director finance' => $financeOversight,
+
+        'director ict' => [
+            'ICT', 'Computer Department', 'Settings', 'Security & Transport', 'Store & Assets',
+            'Documents & Printing',
+        ],
+
+        'director admissions' => [
+            'Admissions', 'Academic Registrar', 'Requirement Clearance', 'Student Services',
+            'Documents & Printing',
+        ],
+
+        'principal' => [
+            'Executive', 'Academic Management', 'Academic Registrar', 'Admissions', 'Human Resources',
+            'Nursing Department', 'Midwifery Department', 'Skills Laboratory', 'Library',
+            'Student Services', 'Requirement Clearance', 'Approvals & Workflow', 'Documents & Printing',
+            'Academic Oversight', 'Student Affairs', 'Staff Oversight', 'Institutional Operations',
+            'Meetings & Governance', 'Principal Approvals', 'Principal Reports', 'Principal Communications',
+        ],
+
+        'deputy principal' => [
+            'Academic Management', 'Academic Registrar', 'Nursing Department', 'Midwifery Department',
+            'Skills Laboratory', 'Library', 'Student Services', 'Documents & Printing',
+            'Academic Support', 'Student Support', 'Operational Monitoring', 'Deputy Approvals',
+            'Deputy Reports', 'Deputy QA', 'Deputy Communications',
+        ],
+
+        'registrar' => [
+            'Academic Registrar', 'Admissions', 'Requirement Clearance', 'Academic Management',
+            'Student Services', 'Documents & Printing',
+        ],
+
+        'bursar' => [
+            'Overview', 'Student Fees', 'Payments', 'Budgets & Expenditure', 'Reports', 'Tools',
+            'Fee Oversight', 'Payment Oversight', 'Revenue Management', 'Documents & Printing',
+        ],
+
+        'hr manager' => [
+            'Human Resources', 'Payroll', 'Staff Oversight', 'Documents & Printing', 'Approvals & Workflow',
+        ],
+
+        'librarian' => ['Library', 'Documents & Printing'],
+
+        'head of nursing' => [
+            'Nursing Department', 'Skills Laboratory', 'Academic Management', 'Student Services', 'Library',
+        ],
+
+        'head of midwifery' => [
+            'Midwifery Department', 'Skills Laboratory', 'Academic Management', 'Student Services', 'Library',
+        ],
+
+        'senior lecturer' => ['Academic Management', 'Skills Laboratory', 'Library'],
+        'lecturer'        => ['Academic Management', 'Skills Laboratory', 'Library'],
+
+        'security officer' => ['Security & Transport'],
+        'driver'           => ['Security & Transport'],
+        'storekeeper'      => ['Store & Assets'],
+
+        'matron'            => ['Student Services', 'Documents & Printing'],
+        'warden'            => ['Student Services'],
+        'guild president'   => ['Student Government'],
+        'sickbay nurse'     => ['Student Services'],
+        'computer lab manager'  => ['Computer Department', 'ICT', 'Store & Assets'],
+        'skills lab manager'    => ['Skills Laboratory', 'Nursing Department', 'Midwifery Department', 'Store & Assets'],
+        'skills lab technician' => ['Skills Laboratory'],
+        'events coordinator'    => [],
+        'alumni relations officer' => [],
+
+        'secretary' => [
+            'Secretary Dashboard', 'Sec Communications', 'Sec Correspondence', 'Sec Meetings',
+            'Sec Appointments', 'Sec Document Mgmt', 'Sec Request Mgmt', 'Sec Records', 'Sec Reports',
+            'Sec Admissions', 'Requirement Clearance', 'Documents & Printing', 'Settings',
+        ],
+
+        'student' => ['Student Self-Service', 'Student Government'],
+
+        // Generic fallbacks only used when an old account still has one of these.
+        'director'          => ['Academic Management', 'Academic Registrar', 'Admissions', 'Requirement Clearance', 'Documents & Printing'],
+        'staff'             => [],
+        'non teaching staff'=> [],
+    ];
+
+    return $map[$roleKey] ?? null;
+}
+}
+
+/** Canonical route key used to avoid showing the same page twice. */
+if (!function_exists('isnm_module_route_key')) {
+function isnm_module_route_key(string $route): string {
+    $route = strtolower(trim($route));
+    if ($route === '') return '';
+    $route = (string) preg_replace('/#.*$/', '', $route);
+    $query = '';
+    if (strpos($route, '?') !== false) {
+        [$route, $query] = explode('?', $route, 2);
+        $query = trim($query);
+    }
+    $route = str_replace('\\', '/', $route);
+    $route = (string) preg_replace('#^.*/#', '', $route);
+    $route = (string) preg_replace('/\.(php|html?)$/', '', $route);
+    $route = trim($route, './ ');
+    return $query !== '' ? $route . '?' . $query : $route;
+}
+}
+
+/**
+ * The legacy PHP pages each carry their own role gate. Only surface a shared
+ * link when the signed-in office can actually open it, so no dashboard ever
+ * advertises a page that will bounce the user to an access-denied screen.
+ */
+if (!function_exists('isnm_route_allowed_for_role')) {
+function isnm_route_allowed_for_role(string $route, string $roleKey): bool {
+    $key = str_replace('_', '-', isnm_module_route_key($route));
+    if ($key === '') return true;
+
+    $map = [
+        'communications' => [
+            'director general', 'ceo', 'principal', 'deputy principal', 'secretary',
+            'system administrator', 'director ict', 'director finance', 'director academics',
+            'hr manager', 'bursar', 'registrar', 'head of nursing', 'head of midwifery',
+            'lecturer', 'senior lecturer', 'warden', 'matron', 'librarian', 'driver',
+            'storekeeper', 'security officer', 'non teaching staff',
+        ],
+        'portal-messages' => [
+            'director general', 'ceo', 'secretary', 'system administrator', 'director ict',
+        ],
+        'student-announcements' => [
+            'director general', 'ceo', 'principal', 'secretary', 'system administrator', 'director ict',
+        ],
+        'department-requests' => [
+            'director general', 'ceo', 'principal', 'deputy principal', 'secretary',
+            'director finance', 'director academics', 'director admissions', 'bursar', 'registrar',
+            'hr manager', 'head of nursing', 'head of midwifery', 'storekeeper', 'system administrator',
+        ],
+        'website-pages' => [
+            'director general', 'ceo', 'secretary', 'system administrator', 'director ict',
+        ],
+        'volunteer-applications' => ['director general', 'ceo', 'secretary', 'hr manager'],
+        'contact-submissions' => [
+            'director general', 'ceo', 'secretary', 'system administrator', 'director ict',
+        ],
+        'institutional-alerts' => ['director general', 'ceo', 'principal', 'secretary'],
+        'messaging' => [
+            'director general', 'ceo', 'principal', 'deputy principal', 'secretary',
+            'system administrator', 'director ict', 'director finance', 'director academics',
+            'director admissions', 'hr manager', 'bursar', 'registrar', 'head of nursing',
+            'head of midwifery', 'lecturer', 'senior lecturer', 'warden', 'matron', 'librarian',
+            'driver', 'storekeeper', 'security officer', 'non teaching staff',
+            'computer lab manager', 'skills lab manager', 'skills lab technician',
+        ],
+        'student-communication-system' => ['student'],
+    ];
+
+    if (!isset($map[$key])) return true;
+    return in_array($roleKey, $map[$key], true);
+}
+}
+
+/**
+ * Institutional modules every authenticated dashboard receives regardless of
+ * office: communication, news/announcements and store requisition.
+ */
+if (!function_exists('isnm_universal_module_groups')) {
+function isnm_universal_module_groups(string $roleKey = 'staff'): array {
+    if ($roleKey === 'student') {
+        return [
+            [
+                'title'    => 'Communication & News',
+                'icon'     => 'fas fa-bullhorn',
+                'roles'    => '*',
+                'children' => [
+                    ['title' => 'My Messages',         'route' => '../student_communication_system.php', 'roles' => '*'],
+                    ['title' => 'News & Announcements','route' => '../news.php',                       'roles' => '*'],
+                ],
+            ],
+        ];
+    }
+
+    return [
+        [
+            'title'    => 'Communication & News',
+            'icon'     => 'fas fa-bullhorn',
+            'roles'    => '*',
+            'children' => [
+                ['title' => 'Communications Hub', 'route' => 'communications.php',         'roles' => '*'],
+                ['title' => 'Portal Messages',    'route' => 'portal-messages.php',        'roles' => '*'],
+                ['title' => 'Notifications',      'route' => '../notifications.php',       'roles' => '*'],
+                ['title' => 'News & Announcements','route' => '../news.php',               'roles' => '*'],
+                ['title' => 'Announcements',      'route' => 'student-announcements.php',  'roles' => '*'],
+            ],
+        ],
+        [
+            'title'    => 'Store Requisition',
+            'icon'     => 'fas fa-clipboard-list',
+            'roles'    => '*',
+            'children' => [
+                ['title' => 'All Requisitions', 'route' => '../store-requisition.php',               'roles' => '*'],
+                ['title' => 'My Requests',      'route' => '../store-requisition.php?tab=my_requests','roles' => '*'],
+            ],
+        ],
+    ];
+}
+}
+
 if (!function_exists('getFilteredModules')) {
 function getFilteredModules(string $userRole): array {
-    $all = getModuleConfig();
+    $all      = getModuleConfig();
+    $roleKey  = isnm_module_role_key($userRole);
+    $allow    = isnm_role_allowed_groups($roleKey);
     $filtered = [];
+    $usedRoutes = [];
+
     foreach ($all as $parent) {
+        // Strict allocation: only parents explicitly assigned to this office.
+        $parentAllowed = $allow === null
+            ? userCanAccessModule($parent['roles'], $userRole)
+            : in_array($parent['title'], $allow, true);
+        if (!$parentAllowed) continue;
+
         $kids = [];
         foreach ($parent['children'] as $child) {
+            $roles = $child['roles'];
             // A child with wildcard roles inherits the parent group's audience,
             // so shared pages stay inside the department they belong to.
-            $roles = $child['roles'];
             if ($roles === '*' || $roles === true) {
                 $roles = $parent['roles'];
             }
-            if (userCanAccessModule($roles, $userRole)) {
+            if (userCanAccessModule($roles, $userRole)
+                && isnm_route_allowed_for_role((string) ($child['route'] ?? ''), $roleKey)) {
                 $kids[] = $child;
             }
         }
+
+        // Offices with oversight of a department (DG, CEO, Principal, etc.)
+        // may not appear in the child keyword lists, so if a parent was
+        // explicitly granted but no child matched, grant the whole parent.
+        if (empty($kids) && $allow !== null) {
+            foreach ($parent['children'] as $child) {
+                if (isnm_route_allowed_for_role((string) ($child['route'] ?? ''), $roleKey)) {
+                    $kids[] = $child;
+                }
+            }
+        }
+
         if (!empty($kids)) {
+            foreach ($kids as $kid) {
+                $routeKey = isnm_module_route_key((string) ($kid['route'] ?? ''));
+                if ($routeKey !== '') $usedRoutes[$routeKey] = true;
+            }
             $filtered[] = [
                 'title'    => $parent['title'],
                 'icon'     => $parent['icon'],
@@ -1114,6 +1459,27 @@ function getFilteredModules(string $userRole): array {
             ];
         }
     }
+
+    // Shared institutional modules for every dashboard.
+    foreach (isnm_universal_module_groups($roleKey) as $group) {
+        $kids = [];
+        foreach ($group['children'] as $child) {
+            $routeKey = isnm_module_route_key((string) ($child['route'] ?? ''));
+            if ($routeKey !== '' && isset($usedRoutes[$routeKey])) continue;
+            if (!isnm_route_allowed_for_role((string) ($child['route'] ?? ''), $roleKey)) continue;
+            $kids[] = $child;
+            if ($routeKey !== '') $usedRoutes[$routeKey] = true;
+        }
+        if (!empty($kids)) {
+            $filtered[] = [
+                'title'    => $group['title'],
+                'icon'     => $group['icon'],
+                'roles'    => $group['roles'],
+                'children' => $kids,
+            ];
+        }
+    }
+
     return $filtered;
 }
 }

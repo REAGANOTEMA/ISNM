@@ -2,6 +2,7 @@ import { lazy, Suspense } from 'react';
 import { Route, Routes } from 'react-router-dom';
 import { SiteLayout } from '@/components/layout/SiteLayout';
 import { PageLoader } from '@/components/common/PageLoader';
+import { InstallPrompt } from '@/components/pwa/InstallPrompt';
 import { AuthProvider } from '@/context/AuthContext';
 import { RequireAuth } from '@/components/auth/RequireAuth';
 
@@ -87,6 +88,7 @@ export default function App() {
           </Route>
         </Routes>
       </Suspense>
+      <InstallPrompt />
     </AuthProvider>
   );
 }
