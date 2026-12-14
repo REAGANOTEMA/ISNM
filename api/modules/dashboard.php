@@ -33,6 +33,7 @@ class Api_Dashboard
         $roleRaw   = (string) ($_SESSION['role'] ?? '');
         $type      = (string) ($_SESSION['type'] ?? '');
         $isStudent = $type === 'student';
+        $range     = $this->resolveRange();
 
         $user = [
             'id'         => isset($_SESSION['user_id']) ? (int) $_SESSION['user_id'] : null,
@@ -48,6 +49,7 @@ class Api_Dashboard
         $stats     = $this->buildStats($roleRaw, $isStudent);
         $workspace = $this->workspaceProfile($roleRaw, $isStudent);
         $chart     = $this->enrollmentChart($isStudent);
+        $analytics = $this->buildAnalytics($roleRaw, $isStudent, $workspace, $range);
 
         if (!$isStudent) {
             $domainStats = $this->buildDomainStats((string) ($workspace['domainKey'] ?? ''), $roleRaw);
@@ -64,11 +66,33 @@ class Api_Dashboard
             'groups'        => $groups,
             'stats'         => $stats,
             'chart'         => $chart,
+            'analytics'     => $analytics,
             'announcements' => $this->announcements(5),
             'notifications' => $this->notificationCount(),
             'activity'      => $this->buildActivity($isStudent),
             'generatedAt'   => date('c'),
         ], 'Dashboard loaded');
+    }
+
+    /** GET /api/dashboard/analytics */
+    public function analytics(): void
+    {
+        $this->auth->requireAuth();
+        $this->requireGet();
+        require_once __DIR__ . '/../../includes/module_config.php';
+
+        $roleRaw   = (string) ($_SESSION['role'] ?? '');
+        $isStudent = (($_SESSION['type'] ?? '') === 'student');
+        $workspace = $this->workspaceProfile($roleRaw, $isStudent);
+        $range     = $this->resolveRange();
+        $analytics = $this->buildAnalytics($roleRaw, $isStudent, $workspace, $range);
+
+        Response::success([
+            'analytics'   => $analytics,
+            'workspace'   => $workspace,
+            'roleTitle'   => $this->roleTitle($roleRaw, $isStudent),
+            'generatedAt' => date('c'),
+        ], 'Analytics loaded');
     }
 
     /** GET /api/dashboard/modules */
@@ -561,6 +585,455 @@ class Api_Dashboard
     /* Per-module inline data (read-only)                                    */
     /* --------------------------------------------------------------------- */
 
+
+    /* --------------------------------------------------------------------- */
+    /* Analytics (role-aware, real DB, date-filtered)                        */
+    /* --------------------------------------------------------------------- */
+
+    private function resolveRange(): array
+    {
+        $key = strtolower(trim((string) ($_GET["range"] ?? "30d")));
+        $allowed = ["today","yesterday","7d","30d","90d","this_month","last_month","this_quarter","this_year","last_year","custom"];
+        if (!in_array($key, $allowed, true)) $key = "30d";
+        $now = new DateTimeImmutable("now");
+        $end = $now->setTime(23,59,59);
+        $start = $now->modify("-29 days")->setTime(0,0,0);
+        $label = "Last 30 days";
+        switch ($key) {
+            case "today": $start = $now->setTime(0,0,0); $label="Today"; break;
+            case "yesterday": $start=$now->modify("-1 day")->setTime(0,0,0); $end=$now->modify("-1 day")->setTime(23,59,59); $label="Yesterday"; break;
+            case "7d": $start=$now->modify("-6 days")->setTime(0,0,0); $label="Last 7 days"; break;
+            case "30d": $start=$now->modify("-29 days")->setTime(0,0,0); $label="Last 30 days"; break;
+            case "90d": $start=$now->modify("-89 days")->setTime(0,0,0); $label="Last 90 days"; break;
+            case "this_month": $start=$now->modify("first day of this month")->setTime(0,0,0); $label="This month"; break;
+            case "last_month": $start=$now->modify("first day of last month")->setTime(0,0,0); $end=$now->modify("last day of last month")->setTime(23,59,59); $label="Last month"; break;
+            case "this_quarter":
+                $m=(int)$now->format("n"); $qStartMonth = $m - (($m-1)%3); $start=$now->setDate((int)$now->format("Y"), $qStartMonth, 1)->setTime(0,0,0); $label="This quarter"; break;
+            case "this_year": $start=$now->setDate((int)$now->format("Y"),1,1)->setTime(0,0,0); $label="This year"; break;
+            case "last_year": $y=(int)$now->format("Y")-1; $start=$now->setDate($y,1,1)->setTime(0,0,0); $end=$now->setDate($y,12,31)->setTime(23,59,59); $label="Last year"; break;
+            case "custom":
+                $from = DateTimeImmutable::createFromFormat("Y-m-d", (string)($_GET["from"] ?? ""));
+                $to = DateTimeImmutable::createFromFormat("Y-m-d", (string)($_GET["to"] ?? ""));
+                if ($from && $to) { $start=$from->setTime(0,0,0); $end=$to->setTime(23,59,59); if ($end < $start) { [$start,$end]=[$end,$start]; } $label="Custom range"; }
+                break;
+        }
+        $days = max(1, (int)$start->diff($end)->format("%a") + 1);
+        $prevEnd = $start->modify("-1 second");
+        $prevStart = $prevEnd->modify("-".($days-1)." days")->setTime(0,0,0);
+        $granularity = $days > 120 ? "month" : ($days > 31 ? "week" : "day");
+        return [
+            "key"=>$key,"label"=>$label,"granularity"=>$granularity,"days"=>$days,
+            "start"=>$start->format("Y-m-d"),"end"=>$end->format("Y-m-d"),
+            "startDt"=>$start->format("Y-m-d H:i:s"),"endDt"=>$end->format("Y-m-d H:i:s"),
+            "prevStart"=>$prevStart->format("Y-m-d H:i:s"),"prevEnd"=>$prevEnd->format("Y-m-d H:i:s"),
+            "prevStartDate"=>$prevStart->format("Y-m-d"),"prevEndDate"=>$prevEnd->format("Y-m-d"),
+        ];
+    }
+
+    private function pctChange(float $current, float $previous): ?float
+    {
+        if (abs($previous) < 0.00001) return $current > 0 ? 100.0 : 0.0;
+        return round((($current - $previous) / abs($previous)) * 100, 1);
+    }
+
+    private function kpi(string $label, $value, string $hint="", string $tone="navy", string $icon="chart", $change=null, string $format="number"): array
+    {
+        return ["label"=>$label,"value"=>$value,"hint"=>$hint,"tone"=>$tone,"icon"=>$icon,"change"=>$change,"format"=>$format];
+    }
+
+    private function chart(string $title, string $type, array $labels, array $series, array $extra=[]): array
+    { return array_merge(["title"=>$title,"type"=>$type,"labels"=>$labels,"series"=>$series], $extra); }
+
+    private function simpleSeries(string $name, array $values, string $color=""): array
+    { $s=["name"=>$name,"values"=>array_map("floatval",$values)]; if($color) $s["color"]=$color; return $s; }
+
+    private function periodExpr(string $col, string $granularity): string
+    {
+        if ($granularity === "month") return "DATE_FORMAT($col,'%Y-%m')";
+        if ($granularity === "week") return "DATE_FORMAT($col,'%x-W%v')";
+        return "DATE($col)";
+    }
+
+    private function rangeWhereDate(string $col, array $range, string $startKey="start", string $endKey="end"): string
+    {
+        $s = $this->esc($range[$startKey]); $e = $this->esc($range[$endKey]);
+        return "DATE($col) BETWEEN '$s' AND '$e'";
+    }
+
+    private function esc(string $v): string
+    {
+        $system = getSystemConnection();
+        if ($system instanceof mysqli) return $system->real_escape_string($v);
+        return addslashes($v);
+    }
+
+    private function countBetween(mysqli $db, string $table, string $dateCol, array $range, string $extra="1=1"): int
+    {
+        $table = preg_replace('/[^a-z0-9_]/i','',$table);
+        $dateCol = preg_replace('/[^a-z0-9_]/i','',$dateCol);
+        if ($table===''||$dateCol==='') return 0;
+        $where = $this->rangeWhereDate($dateCol,$range) . " AND ($extra)";
+        return $this->count($db, "SELECT COUNT(*) c FROM `$table` WHERE $where");
+    }
+
+    private function sumBetween(mysqli $db, string $table, string $valCol, string $dateCol, array $range, string $extra="1=1"): float
+    {
+        $table = preg_replace('/[^a-z0-9_]/i','',$table); $valCol=preg_replace('/[^a-z0-9_]/i','',$valCol); $dateCol=preg_replace('/[^a-z0-9_]/i','',$dateCol);
+        if ($table===''||$valCol===''||$dateCol==='') return 0.0;
+        $where = $this->rangeWhereDate($dateCol,$range) . " AND ($extra)";
+        $row = $this->safeFirstRow($db, "SELECT COALESCE(SUM(`$valCol`),0) total FROM `$table` WHERE $where");
+        return (float)($row['total'] ?? 0);
+    }
+
+
+    private function buildAnalytics(string $roleRaw, bool $isStudent, array $workspace, array $range): array
+    {
+        $domain = (string)($workspace["domainKey"] ?? "general");
+        $system = getSystemConnection();
+        $website = getWebsiteConnection();
+        $analytics = [
+            "range" => ["key"=>$range["key"],"label"=>$range["label"],"start"=>$range["start"],"end"=>$range["end"],"granularity"=>$range["granularity"],"days"=>$range["days"]],
+            "kpis" => [], "mainChart" => ["title"=>"Activity trend","type"=>"area","labels"=>[],"series"=>[]],
+            "charts" => [], "breakdown" => ["title"=>"Breakdown","columns"=>[],"rows"=>[]],
+            "highlights" => [], "notes" => [],
+        ];
+        if (!$system instanceof mysqli) { $analytics["notes"][] = "Database connection unavailable; showing no live analytics."; return $analytics; }
+        try {
+            switch ($domain) {
+                case "finance": $analytics = $this->analyticsFinance($system, $range, $analytics, $roleRaw); break;
+                case "registry": $analytics = $this->analyticsRegistry($system, $range, $analytics); break;
+                case "hr": $analytics = $this->analyticsHr($system, $range, $analytics); break;
+                case "academics":
+                case "academic_leadership": $analytics = $this->analyticsAcademics($system, $range, $analytics); break;
+                case "ict": $analytics = $this->analyticsIct($system, $range, $analytics); break;
+                case "library": $analytics = $this->analyticsLibrary($system, $range, $analytics); break;
+                case "stores": $analytics = $this->analyticsStores($system, $range, $analytics); break;
+                case "welfare": $analytics = $this->analyticsWelfare($system, $range, $analytics); break;
+                case "security": $analytics = $this->analyticsSecurity($system, $range, $analytics); break;
+                case "administration": $analytics = $this->analyticsAdministration($system, $range, $analytics, $website); break;
+                case "executive": $analytics = $this->analyticsExecutive($system, $range, $analytics, $website); break;
+                case "student": $analytics = $this->analyticsStudent($system, $range, $analytics); break;
+                default: $analytics = $this->analyticsGeneral($system, $range, $analytics, $roleRaw, $website); break;
+            }
+        } catch (Throwable $e) {
+            error_log("[Dashboard analytics] " . $e->getMessage());
+            $analytics["notes"][] = "Some analytics could not be calculated from available data sources.";
+        }
+        return $analytics;
+    }
+
+    private function analyticsFinance(mysqli $db, array $range, array $a, string $roleRaw): array
+    {
+        $expr = $this->periodExpr("payment_date", $range["granularity"]);
+        $payWhere = $this->rangeWhereDate("payment_date", $range) . " AND status='Completed'";
+        $payPrev = "DATE(payment_date) BETWEEN '{$this->esc($range['prevStartDate'])}' AND '{$this->esc($range['prevEndDate'])}' AND status='Completed'";
+        $collected = (float)($this->safeFirstRow($db, "SELECT COALESCE(SUM(amount_received),0) t FROM payments WHERE $payWhere")["t"] ?? 0);
+        $prevCollected = (float)($this->safeFirstRow($db, "SELECT COALESCE(SUM(amount_received),0) t FROM payments WHERE $payPrev")["t"] ?? 0);
+        $paymentsCount = $this->count($db, "SELECT COUNT(*) c FROM payments WHERE $payWhere");
+        $invIssued = $this->count($db, "SELECT COUNT(*) c FROM student_invoices WHERE ".$this->rangeWhereDate("issue_date",$range));
+        $billed = (float)($this->safeFirstRow($db, "SELECT COALESCE(SUM(net_amount),0) t FROM student_invoices WHERE ".$this->rangeWhereDate("issue_date",$range))["t"] ?? 0);
+        $outstanding = (float)($this->safeFirstRow($db, "SELECT COALESCE(SUM(balance),0) t FROM student_invoices WHERE balance > 0")["t"] ?? 0);
+        $pending = $this->count($db, "SELECT COUNT(*) c FROM payments WHERE status='Pending'");
+        $expenseWhere = $this->rangeWhereDate("expense_date",$range) . " AND status IN ('approved','paid')";
+        $expensePrev = "DATE(expense_date) BETWEEN '{$this->esc($range['prevStartDate'])}' AND '{$this->esc($range['prevEndDate'])}' AND status IN ('approved','paid')";
+        $expenses = (float)($this->safeFirstRow($db, "SELECT COALESCE(SUM(amount),0) t FROM expenses WHERE $expenseWhere")["t"] ?? 0);
+        $prevExpenses = (float)($this->safeFirstRow($db, "SELECT COALESCE(SUM(amount),0) t FROM expenses WHERE $expensePrev")["t"] ?? 0);
+        $trend = $this->safeRows($db, "SELECT $expr label, COALESCE(SUM(amount_received),0) value FROM payments WHERE $payWhere GROUP BY $expr ORDER BY label ASC LIMIT 60");
+        $expTrend = $this->safeRows($db, "SELECT $expr label, COALESCE(SUM(amount),0) value FROM expenses WHERE $expenseWhere GROUP BY $expr ORDER BY label ASC LIMIT 60");
+        $labels = array_values(array_unique(array_merge(array_column($trend,"label"), array_column($expTrend,"label")))); sort($labels);
+        $revMap=[]; foreach($trend as $r){$revMap[$r["label"]]=(float)$r["value"];} $expMap=[]; foreach($expTrend as $r){$expMap[$r["label"]]=(float)$r["value"];}
+        $revSeries=[]; $expSeries=[]; foreach($labels as $l){$revSeries[]=$revMap[$l]??0; $expSeries[]=$expMap[$l]??0;}
+        $methods = $this->safeRows($db, "SELECT COALESCE(NULLIF(payment_method,''),'Unspecified') label, COALESCE(SUM(amount_received),0) value FROM payments WHERE $payWhere GROUP BY label ORDER BY value DESC LIMIT 8");
+        $feeTypes = $this->safeRows($db, "SELECT COALESCE(NULLIF(fee_type,''),'Unspecified') label, COALESCE(SUM(net_amount),0) value FROM student_invoices WHERE ".$this->rangeWhereDate("issue_date",$range)." GROUP BY label ORDER BY value DESC LIMIT 8");
+        $invStatus = $this->safeRows($db, "SELECT COALESCE(NULLIF(status,''),'Unknown') label, COUNT(*) value FROM student_invoices GROUP BY label ORDER BY value DESC");
+        $a["kpis"] = [
+            $this->kpi("Collected (period)", $collected, "Completed payments", "green","trending",$this->pctChange($collected,$prevCollected),"currency"),
+            $this->kpi("Outstanding balance", $outstanding, "All unpaid invoices", "red","alert",null,"currency"),
+            $this->kpi("Billed (period)", $billed, $invIssued." invoices issued", "navy","wallet",null,"currency"),
+            $this->kpi("Payments (period)", $paymentsCount, "Completed transactions", "blue","clipboard",null,"number"),
+            $this->kpi("Expenses (period)", $expenses, "Approved/paid expenses", "gold","wallet",$this->pctChange($expenses,$prevExpenses),"currency"),
+            $this->kpi("Pending payments", $pending, "Awaiting confirmation", "gold","alert",null,"number"),
+        ];
+        $a["mainChart"] = $this->chart("Revenue vs Expenses", "area", $labels, [$this->simpleSeries("Revenue",$revSeries,"#2f6b4f"), $this->simpleSeries("Expenses",$expSeries,"#b45353")]);
+        $a["charts"] = [
+            $this->chart("Collections trend", "line", array_column($trend,"label"), [$this->simpleSeries("Collections", array_column($trend,"value"),"#2f6b4f")]),
+            $this->chart("Payment methods", "donut", array_column($methods,"label"), [$this->simpleSeries("Amount", array_column($methods,"value"))]),
+            $this->chart("Revenue by fee type", "bar", array_column($feeTypes,"label"), [$this->simpleSeries("Billed", array_column($feeTypes,"value"),"#315f7d")]),
+            $this->chart("Invoice status", "pie", array_column($invStatus,"label"), [$this->simpleSeries("Invoices", array_column($invStatus,"value"))]),
+        ];
+        $top = $this->safeRows($db, "SELECT COALESCE(s.full_name, CONCAT('Student #',si.student_id)) name, COALESCE(SUM(si.balance),0) balance, COALESCE(SUM(si.net_amount),0) billed FROM student_invoices si LEFT JOIN students s ON s.id=si.student_id WHERE si.balance>0 GROUP BY si.student_id, name ORDER BY balance DESC LIMIT 8");
+        $a["breakdown"] = ["title"=>"Top outstanding balances","columns"=>[["key"=>"name","label"=>"Student"],["key"=>"billed","label"=>"Billed (UGX)"],["key"=>"balance","label"=>"Balance (UGX)"]], "rows"=>$top];
+        $a["highlights"] = ["Collection rate: ".($billed>0?round(($collected/max($billed,1))*100,1):0)."% of billed amount in period.", "Net position (period): UGX ".number_format($collected-$expenses)."."];
+        return $a;
+    }
+
+    private function analyticsRegistry(mysqli $db, array $range, array $a): array
+    {
+        $expr = $this->periodExpr("created_at", $range["granularity"]);
+        $newStudents = $this->countBetween($db,"students","created_at",$range,"status NOT IN ('Archived','Inactive','Deleted')");
+        $prevNew = $this->count($db, "SELECT COUNT(*) c FROM students WHERE DATE(created_at) BETWEEN '{$this->esc($range['prevStartDate'])}' AND '{$this->esc($range['prevEndDate'])}' AND status NOT IN ('Archived','Inactive','Deleted')");
+        $active = $this->count($db, "SELECT COUNT(*) c FROM students WHERE status NOT IN ('Archived','Inactive','Deleted')");
+        $apps = $this->countBetween($db,"student_applications","created_at",$range,"1=1");
+        $pending = $this->count($db, "SELECT COUNT(*) c FROM student_applications WHERE LOWER(COALESCE(status,'')) IN ('pending','submitted','new','under review','in review')");
+        $approved = $this->count($db, "SELECT COUNT(*) c FROM student_applications WHERE LOWER(COALESCE(status,'')) IN ('approved','admitted','accepted')");
+        $trend = $this->safeRows($db, "SELECT $expr label, COUNT(*) value FROM students WHERE ".$this->rangeWhereDate("created_at",$range)." GROUP BY $expr ORDER BY label ASC LIMIT 60");
+        $byProgram = $this->safeRows($db, "SELECT COALESCE(NULLIF(program,''),'Unassigned') label, COUNT(*) value FROM students WHERE status NOT IN ('Archived','Inactive','Deleted') GROUP BY label ORDER BY value DESC LIMIT 10");
+        $byStatus = $this->safeRows($db, "SELECT COALESCE(NULLIF(status,''),'Unknown') label, COUNT(*) value FROM students GROUP BY label ORDER BY value DESC LIMIT 10");
+        $byGender = $this->safeRows($db, "SELECT COALESCE(NULLIF(gender,''),'Unspecified') label, COUNT(*) value FROM students WHERE status NOT IN ('Archived','Inactive','Deleted') GROUP BY label ORDER BY value DESC");
+        $a["kpis"] = [
+            $this->kpi("Active students", $active, "Current enrolment", "navy","users",null,"number"),
+            $this->kpi("New students (period)", $newStudents, "Registered in range", "green","users",$this->pctChange($newStudents,$prevNew),"number"),
+            $this->kpi("Applications (period)", $apps, "Received in range", "blue","clipboard",null,"number"),
+            $this->kpi("Pending applications", $pending, "Awaiting review", "gold","alert",null,"number"),
+            $this->kpi("Approved applications", $approved, "Admitted/accepted", "green","check",null,"number"),
+        ];
+        $a["mainChart"] = $this->chart("Student registrations trend","area", array_column($trend,"label"), [$this->simpleSeries("New students", array_column($trend,"value"),"#315f7d")]);
+        $a["charts"] = [
+            $this->chart("Enrolment by programme","bar", array_column($byProgram,"label"), [$this->simpleSeries("Students", array_column($byProgram,"value"),"#315f7d")], ["horizontal"=>true]),
+            $this->chart("Students by status","donut", array_column($byStatus,"label"), [$this->simpleSeries("Students", array_column($byStatus,"value"))]),
+            $this->chart("Gender distribution","pie", array_column($byGender,"label"), [$this->simpleSeries("Students", array_column($byGender,"value"))]),
+        ];
+        $a["breakdown"] = ["title"=>"Programme breakdown","columns"=>[["key"=>"label","label"=>"Programme"],["key"=>"value","label"=>"Students"]], "rows"=>$byProgram];
+        return $a;
+    }
+
+    private function analyticsHr(mysqli $db, array $range, array $a): array
+    {
+        $active = $this->count($db, "SELECT COUNT(*) c FROM staff WHERE status='Active' OR is_active=1");
+        $newStaff = $this->countBetween($db,'staff','created_at',$range,'1=1');
+        $leavePending = $this->count($db, "SELECT COUNT(*) c FROM leave_requests WHERE status='pending'");
+        $leaveApproved = $this->count($db, "SELECT COUNT(*) c FROM leave_requests WHERE status='approved'");
+        $attRows = $this->safeRows($db, "SELECT status, COUNT(*) value FROM staff_attendance WHERE ".$this->rangeWhereDate('date',$range)." GROUP BY status ORDER BY value DESC");
+        $present = 0; $totalAtt=0; foreach($attRows as $r){ $totalAtt += (int)$r['value']; $st=strtolower((string)$r['status']); if ($st==='present' || $st==='late') $present += (int)$r['value']; }
+        $rate = $totalAtt>0 ? round(($present/$totalAtt)*100,1) : 0;
+        $byDept = $this->safeRows($db, "SELECT COALESCE(NULLIF(department,''),'Unassigned') label, COUNT(*) value FROM staff WHERE status='Active' OR is_active=1 GROUP BY label ORDER BY value DESC LIMIT 10");
+        $leaveByStatus = $this->safeRows($db, "SELECT COALESCE(NULLIF(status,''),'Unknown') label, COUNT(*) value FROM leave_requests GROUP BY label ORDER BY value DESC");
+        $a['kpis'] = [
+            $this->kpi('Active staff', $active, 'Current workforce','navy','badge',null,'number'),
+            $this->kpi('New staff (period)', $newStaff, 'Added in range','blue','badge',null,'number'),
+            $this->kpi('Attendance rate', $rate, 'Present+Late in range','green','check',null,'percent'),
+            $this->kpi('Pending leave', $leavePending, 'Requests awaiting action','gold','calendar',null,'number'),
+            $this->kpi('Approved leave', $leaveApproved, 'Approved requests','green','check',null,'number'),
+        ];
+        $a['mainChart'] = $this->chart('Staff by department','bar', array_column($byDept,'label'), [$this->simpleSeries('Staff', array_column($byDept,'value'),'#315f7d')], ['horizontal'=>true]);
+        $a['charts'] = [
+            $this->chart('Attendance status (period)','donut', array_column($attRows,'label'), [$this->simpleSeries('Records', array_column($attRows,'value'))]),
+            $this->chart('Leave requests by status','pie', array_column($leaveByStatus,'label'), [$this->simpleSeries('Requests', array_column($leaveByStatus,'value'))]),
+        ];
+        $a['breakdown'] = ['title'=>'Department headcount','columns'=>[['key'=>'label','label'=>'Department'],['key'=>'value','label'=>'Staff']], 'rows'=>$byDept];
+        return $a;
+    }
+
+    private function analyticsAcademics(mysqli $db, array $range, array $a): array
+    {
+        $students = $this->count($db, "SELECT COUNT(*) c FROM students WHERE status NOT IN ('Archived','Inactive','Deleted')");
+        $courses = $this->count($db, "SELECT COUNT(*) c FROM courses");
+        $programs = $this->count($db, "SELECT COUNT(*) c FROM academic_programs");
+        $results = $this->countBetween($db,'exam_results','created_at',$range,'1=1');
+        $byProgram = $this->safeRows($db, "SELECT COALESCE(NULLIF(program,''),'Unassigned') label, COUNT(*) value FROM students WHERE status NOT IN ('Archived','Inactive','Deleted') GROUP BY label ORDER BY value DESC LIMIT 10");
+        $byCourse = $this->safeRows($db, "SELECT COALESCE(NULLIF(course_code,''),'N/A') label, COUNT(*) value FROM exam_results WHERE ".$this->rangeWhereDate('created_at',$range)." GROUP BY label ORDER BY value DESC LIMIT 10");
+        $pass = $this->safeRows($db, "SELECT CASE WHEN UPPER(COALESCE(grade,'')) IN ('A','B','C','D','PASS') OR COALESCE(score,0) >= 50 THEN 'Pass' ELSE 'Fail' END label, COUNT(*) value FROM exam_results WHERE ".$this->rangeWhereDate('created_at',$range)." GROUP BY label");
+        $a['kpis'] = [
+            $this->kpi('Active students', $students, 'Enrolled','navy','users',null,'number'),
+            $this->kpi('Courses', $courses, 'Catalogue entries','blue','book',null,'number'),
+            $this->kpi('Programmes', $programs, 'Active programmes','green','book',null,'number'),
+            $this->kpi('Results (period)', $results, 'Recorded in range','gold','clipboard',null,'number'),
+        ];
+        $a['mainChart'] = $this->chart('Students by programme','bar', array_column($byProgram,'label'), [$this->simpleSeries('Students', array_column($byProgram,'value'),'#315f7d')]);
+        $a['charts'] = [
+            $this->chart('Results by course (period)','bar', array_column($byCourse,'label'), [$this->simpleSeries('Results', array_column($byCourse,'value'),'#55745c')]),
+            $this->chart('Pass / fail (period)','donut', array_column($pass,'label'), [$this->simpleSeries('Results', array_column($pass,'value'))]),
+        ];
+        $a['breakdown'] = ['title'=>'Programme enrolment','columns'=>[['key'=>'label','label'=>'Programme'],['key'=>'value','label'=>'Students']], 'rows'=>$byProgram];
+        return $a;
+    }
+
+    private function analyticsIct(mysqli $db, array $range, array $a): array
+    {
+        $assets = $this->count($db, "SELECT COUNT(*) c FROM ict_assets");
+        $tickets = $this->count($db, "SELECT COUNT(*) c FROM ict_support_tickets");
+        $open = $this->count($db, "SELECT COUNT(*) c FROM ict_support_tickets WHERE LOWER(COALESCE(status,'')) NOT IN ('resolved','closed')");
+        $alerts = $this->count($db, "SELECT COUNT(*) c FROM ict_system_alerts");
+        $byStatus = $this->safeRows($db, "SELECT COALESCE(NULLIF(status,''),'Unknown') label, COUNT(*) value FROM ict_support_tickets GROUP BY label ORDER BY value DESC");
+        $byAsset = $this->safeRows($db, "SELECT COALESCE(NULLIF(status,''),'Unknown') label, COUNT(*) value FROM ict_assets GROUP BY label ORDER BY value DESC");
+        $a['kpis'] = [
+            $this->kpi('ICT assets', $assets, 'Registered assets','navy','monitor',null,'number'),
+            $this->kpi('Support tickets', $tickets, 'Total tickets','blue','clipboard',null,'number'),
+            $this->kpi('Open tickets', $open, 'Needs attention','gold','alert',null,'number'),
+            $this->kpi('System alerts', $alerts, 'Recorded alerts','red','alert',null,'number'),
+        ];
+        $a['mainChart'] = $this->chart('Tickets by status','donut', array_column($byStatus,'label'), [$this->simpleSeries('Tickets', array_column($byStatus,'value'))]);
+        $a['charts'] = [ $this->chart('Assets by status','bar', array_column($byAsset,'label'), [$this->simpleSeries('Assets', array_column($byAsset,'value'),'#315f7d')]) ];
+        $a['breakdown'] = ['title'=>'Ticket status','columns'=>[['key'=>'label','label'=>'Status'],['key'=>'value','label'=>'Tickets']], 'rows'=>$byStatus];
+        return $a;
+    }
+
+    private function analyticsLibrary(mysqli $db, array $range, array $a): array
+    {
+        $books = $this->count($db, "SELECT COUNT(*) c FROM library_books");
+        $members = $this->count($db, "SELECT COUNT(*) c FROM library_members");
+        $borrowed = $this->count($db, "SELECT COUNT(*) c FROM library_borrowing WHERE LOWER(COALESCE(status,'')) IN ('borrowed','issued','overdue')");
+        $fines = $this->count($db, "SELECT COUNT(*) c FROM library_fines");
+        $byCat = $this->safeRows($db, "SELECT COALESCE(NULLIF(category,''),'Uncategorized') label, COUNT(*) value FROM library_books GROUP BY label ORDER BY value DESC LIMIT 10");
+        $a['kpis'] = [
+            $this->kpi('Books', $books, 'Catalogue titles','navy','book',null,'number'),
+            $this->kpi('Members', $members, 'Registered members','blue','users',null,'number'),
+            $this->kpi('Active loans', $borrowed, 'Borrowed/overdue','gold','clipboard',null,'number'),
+            $this->kpi('Fines', $fines, 'Fine records','red','wallet',null,'number'),
+        ];
+        $a['mainChart'] = $this->chart('Books by category','bar', array_column($byCat,'label'), [$this->simpleSeries('Books', array_column($byCat,'value'),'#55745c')], ['horizontal'=>true]);
+        $a['charts'] = [];
+        $a['breakdown'] = ['title'=>'Category breakdown','columns'=>[['key'=>'label','label'=>'Category'],['key'=>'value','label'=>'Books']], 'rows'=>$byCat];
+        return $a;
+    }
+
+    private function analyticsStores(mysqli $db, array $range, array $a): array
+    {
+        $items = $this->count($db, "SELECT COUNT(*) c FROM inventory_items");
+        $requests = $this->count($db, "SELECT COUNT(*) c FROM store_requests");
+        $suppliers = $this->count($db, "SELECT COUNT(*) c FROM suppliers");
+        $assets = $this->count($db, "SELECT COUNT(*) c FROM assets");
+        $byStatus = $this->safeRows($db, "SELECT COALESCE(NULLIF(status,''),'Unknown') label, COUNT(*) value FROM store_requests GROUP BY label ORDER BY value DESC");
+        $byCat = $this->safeRows($db, "SELECT COALESCE(NULLIF(category,''),'Uncategorized') label, COUNT(*) value FROM inventory_items GROUP BY label ORDER BY value DESC LIMIT 10");
+        $a['kpis'] = [
+            $this->kpi('Inventory items', $items, 'Stock records','navy','building',null,'number'),
+            $this->kpi('Store requests', $requests, 'Requisitions','blue','clipboard',null,'number'),
+            $this->kpi('Suppliers', $suppliers, 'Registered vendors','green','handshake',null,'number'),
+            $this->kpi('Assets', $assets, 'Asset register','gold','monitor',null,'number'),
+        ];
+        $a['mainChart'] = $this->chart('Inventory by category','bar', array_column($byCat,'label'), [$this->simpleSeries('Items', array_column($byCat,'value'),'#315f7d')]);
+        $a['charts'] = [ $this->chart('Requests by status','donut', array_column($byStatus,'label'), [$this->simpleSeries('Requests', array_column($byStatus,'value'))]) ];
+        $a['breakdown'] = ['title'=>'Inventory categories','columns'=>[['key'=>'label','label'=>'Category'],['key'=>'value','label'=>'Items']], 'rows'=>$byCat];
+        return $a;
+    }
+
+    private function analyticsWelfare(mysqli $db, array $range, array $a): array
+    {
+        $students = $this->count($db, "SELECT COUNT(*) c FROM students WHERE status NOT IN ('Archived','Inactive','Deleted')");
+        $rooms = $this->count($db, "SELECT COUNT(*) c FROM hostel_rooms");
+        $cases = $this->count($db, "SELECT COUNT(*) c FROM welfare_cases");
+        $visits = $this->count($db, "SELECT COUNT(*) c FROM sickbay_visits");
+        $caseStatus = $this->safeRows($db, "SELECT COALESCE(NULLIF(status,''),'Unknown') label, COUNT(*) value FROM welfare_cases GROUP BY label ORDER BY value DESC");
+        $a['kpis'] = [
+            $this->kpi('Students', $students, 'Enrolled','navy','users',null,'number'),
+            $this->kpi('Hostel rooms', $rooms, 'Accommodation units','blue','building',null,'number'),
+            $this->kpi('Welfare cases', $cases, 'Recorded cases','gold','alert',null,'number'),
+            $this->kpi('Sickbay visits', $visits, 'Health visits','green','check',null,'number'),
+        ];
+        $a['mainChart'] = $this->chart('Welfare cases by status','donut', array_column($caseStatus,'label'), [$this->simpleSeries('Cases', array_column($caseStatus,'value'))]);
+        $a['charts'] = [];
+        $a['breakdown'] = ['title'=>'Case status','columns'=>[['key'=>'label','label'=>'Status'],['key'=>'value','label'=>'Cases']], 'rows'=>$caseStatus];
+        return $a;
+    }
+
+    private function analyticsSecurity(mysqli $db, array $range, array $a): array
+    {
+        $visitors = $this->count($db, "SELECT COUNT(*) c FROM security_visitors");
+        $vehicles = $this->count($db, "SELECT COUNT(*) c FROM vehicles");
+        $trips = $this->count($db, "SELECT COUNT(*) c FROM transport_trips");
+        $incidents = $this->count($db, "SELECT COUNT(*) c FROM security_incidents");
+        $a['kpis'] = [
+            $this->kpi('Visitor logs', $visitors, 'Access records','navy','users',null,'number'),
+            $this->kpi('Vehicles', $vehicles, 'Fleet register','blue','building',null,'number'),
+            $this->kpi('Trips', $trips, 'Journey records','green','calendar',null,'number'),
+            $this->kpi('Incidents', $incidents, 'Security reports','red','alert',null,'number'),
+        ];
+        $a['mainChart'] = $this->chart('Security operations','bar', ['Visitors','Vehicles','Trips','Incidents'], [$this->simpleSeries('Count', [$visitors,$vehicles,$trips,$incidents],'#315f7d')]);
+        $a['charts'] = [];
+        $a['breakdown'] = ['title'=>'Operations summary','columns'=>[['key'=>'label','label'=>'Metric'],['key'=>'value','label'=>'Count']], 'rows'=>[
+            ['label'=>'Visitors','value'=>$visitors],['label'=>'Vehicles','value'=>$vehicles],['label'=>'Trips','value'=>$trips],['label'=>'Incidents','value'=>$incidents]
+        ]];
+        return $a;
+    }
+
+    private function analyticsAdministration(mysqli $db, array $range, array $a, $website): array
+    {
+        $staff = $this->count($db, "SELECT COUNT(*) c FROM staff WHERE status='Active' OR is_active=1");
+        $students = $this->count($db, "SELECT COUNT(*) c FROM students WHERE status NOT IN ('Archived','Inactive','Deleted')");
+        $enquiries = 0; if ($website instanceof mysqli) { $enquiries = $this->count($website, "SELECT COUNT(*) c FROM contact_submissions"); }
+        $visitors = $this->count($db, "SELECT COUNT(*) c FROM visitor_logs");
+        $a['kpis'] = [
+            $this->kpi('Staff', $staff, 'Active personnel','navy','badge',null,'number'),
+            $this->kpi('Students', $students, 'Enrolled students','blue','users',null,'number'),
+            $this->kpi('Enquiries', $enquiries, 'Contact submissions','green','mail',null,'number'),
+            $this->kpi('Visitors', $visitors, 'Reception records','gold','users',null,'number'),
+        ];
+        $a['mainChart'] = $this->chart('Administrative overview','bar', ['Staff','Students','Enquiries','Visitors'], [$this->simpleSeries('Count', [$staff,$students,$enquiries,$visitors],'#315f7d')]);
+        $a['charts'] = [];
+        $a['breakdown'] = ['title'=>'Summary','columns'=>[['key'=>'label','label'=>'Metric'],['key'=>'value','label'=>'Count']], 'rows'=>[
+            ['label'=>'Staff','value'=>$staff],['label'=>'Students','value'=>$students],['label'=>'Enquiries','value'=>$enquiries],['label'=>'Visitors','value'=>$visitors]
+        ]];
+        return $a;
+    }
+
+    private function analyticsExecutive(mysqli $db, array $range, array $a, $website): array
+    {
+        $a = $this->analyticsFinance($db, $range, $a, 'director general');
+        $students = $this->count($db, "SELECT COUNT(*) c FROM students WHERE status NOT IN ('Archived','Inactive','Deleted')");
+        $staff = $this->count($db, "SELECT COUNT(*) c FROM staff WHERE status='Active' OR is_active=1");
+        $pendingApps = $this->count($db, "SELECT COUNT(*) c FROM student_applications WHERE LOWER(COALESCE(status,'')) IN ('pending','submitted','new','under review','in review')");
+        array_unshift($a['kpis'],
+            $this->kpi('Active students', $students, 'Institution-wide','navy','users',null,'number'),
+            $this->kpi('Active staff', $staff, 'Workforce','blue','badge',null,'number'),
+            $this->kpi('Pending applications', $pendingApps, 'Admissions pipeline','gold','clipboard',null,'number')
+        );
+        $a['kpis'] = array_slice($a['kpis'], 0, 8);
+        $a['highlights'][] = 'Executive view combines financial and institutional indicators.';
+        return $a;
+    }
+
+    private function analyticsStudent(mysqli $db, array $range, array $a): array
+    {
+        $id = (int) ($_SESSION['user_id'] ?? 0);
+        $invoices = 0; $balance=0.0; $paid=0.0; $billed=0.0;
+        if ($id > 0) {
+            $row = $this->safeFirstRow($db, "SELECT COUNT(*) invoices, COALESCE(SUM(net_amount),0) billed, COALESCE(SUM(amount_paid),0) paid, COALESCE(SUM(balance),0) balance FROM student_invoices WHERE student_id = $id");
+            if ($row) { $invoices=(int)$row['invoices']; $billed=(float)$row['billed']; $paid=(float)$row['paid']; $balance=(float)$row['balance']; }
+        }
+        $a['kpis'] = [
+            $this->kpi('My invoices', $invoices, 'All time','navy','wallet',null,'number'),
+            $this->kpi('Total billed', $billed, 'All time','blue','wallet',null,'currency'),
+            $this->kpi('Total paid', $paid, 'All time','green','trending',null,'currency'),
+            $this->kpi('Balance due', $balance, 'Outstanding','red','alert',null,'currency'),
+        ];
+        $a['mainChart'] = $this->chart('My fees summary','bar', ['Billed','Paid','Balance'], [$this->simpleSeries('UGX', [$billed,$paid,$balance],'#315f7d')]);
+        $a['charts'] = [];
+        $a['breakdown'] = ['title'=>'Fee summary','columns'=>[['key'=>'label','label'=>'Item'],['key'=>'value','label'=>'Amount (UGX)']], 'rows'=>[
+            ['label'=>'Billed','value'=>$billed],['label'=>'Paid','value'=>$paid],['label'=>'Balance','value'=>$balance]
+        ]];
+        $a['highlights'] = [$balance > 0 ? 'You have an outstanding balance. Please review your fee statement.' : 'Your account has no outstanding balance.'];
+        return $a;
+    }
+
+    private function analyticsGeneral(mysqli $db, array $range, array $a, string $roleRaw, $website): array
+    {
+        $students = $this->count($db, "SELECT COUNT(*) c FROM students WHERE status NOT IN ('Archived','Inactive','Deleted')");
+        $newStudents = $this->countBetween($db,'students','created_at',$range,"status NOT IN ('Archived','Inactive','Deleted')");
+        $staff = $this->count($db, "SELECT COUNT(*) c FROM staff WHERE status='Active' OR is_active=1");
+        $apps = $this->countBetween($db,'student_applications','created_at',$range,'1=1');
+        $programs = $this->count($db, "SELECT COUNT(*) c FROM academic_programs");
+        $trend = $this->safeRows($db, "SELECT ".$this->periodExpr('created_at',$range['granularity'])." label, COUNT(*) value FROM students WHERE ".$this->rangeWhereDate('created_at',$range)." GROUP BY label ORDER BY label ASC LIMIT 60");
+        $byProgram = $this->safeRows($db, "SELECT COALESCE(NULLIF(program,''),'Unassigned') label, COUNT(*) value FROM students WHERE status NOT IN ('Archived','Inactive','Deleted') GROUP BY label ORDER BY value DESC LIMIT 10");
+        $byStatus = $this->safeRows($db, "SELECT COALESCE(NULLIF(status,''),'Unknown') label, COUNT(*) value FROM students GROUP BY label ORDER BY value DESC LIMIT 10");
+        $a['kpis'] = [
+            $this->kpi('Active students', $students, 'Current enrolment','navy','users',null,'number'),
+            $this->kpi('New students (period)', $newStudents, 'Registered in range','green','users',null,'number'),
+            $this->kpi('Active staff', $staff, 'Workforce','blue','badge',null,'number'),
+            $this->kpi('Applications (period)', $apps, 'Received in range','gold','clipboard',null,'number'),
+            $this->kpi('Programmes', $programs, 'Active programmes','green','book',null,'number'),
+        ];
+        $a['mainChart'] = $this->chart('Student registrations trend','area', array_column($trend,'label'), [$this->simpleSeries('New students', array_column($trend,'value'),'#315f7d')]);
+        $a['charts'] = [
+            $this->chart('Students by programme','bar', array_column($byProgram,'label'), [$this->simpleSeries('Students', array_column($byProgram,'value'),'#315f7d')], ['horizontal'=>true]),
+            $this->chart('Student status distribution','donut', array_column($byStatus,'label'), [$this->simpleSeries('Students', array_column($byStatus,'value'))]),
+        ];
+        $a['breakdown'] = ['title'=>'Programme breakdown','columns'=>[['key'=>'label','label'=>'Programme'],['key'=>'value','label'=>'Students']], 'rows'=>$byProgram];
+        if ($this->canSeeFinance($roleRaw)) {
+            $col = (float)($this->safeFirstRow($db, "SELECT COALESCE(SUM(amount_received),0) t FROM payments WHERE status='Completed' AND ".$this->rangeWhereDate('payment_date',$range))['t'] ?? 0);
+            $a['kpis'][] = $this->kpi('Collections (period)', $col, 'Completed payments','green','trending',null,'currency');
+        }
+        return $a;
+    }
     private function moduleData(string $key, string $title, bool $isStudent): ?array
     {
         $k = $key . ' ' . $this->slug($title);

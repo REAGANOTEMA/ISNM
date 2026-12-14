@@ -1,6 +1,7 @@
-import { useEffect, useMemo, useState } from 'react';
+﻿import { useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import {
+  Apple,
   ArrowRight,
   Check,
   CheckCircle2,
@@ -26,6 +27,11 @@ interface PlatformInfo {
   note?: string;
 }
 
+interface BeforeInstallPromptEvent extends Event {
+  prompt: () => Promise<void>;
+  userChoice: Promise<{ outcome: 'accepted' | 'dismissed' }>;
+}
+
 const PLATFORM_INFO: Record<Platform, PlatformInfo> = {
   ios: {
     label: 'iPhone & iPad',
@@ -33,7 +39,7 @@ const PLATFORM_INFO: Record<Platform, PlatformInfo> = {
     steps: [
       'Open this site in Safari. In-app browsers cannot install the app.',
       'Tap the Share button in the Safari toolbar.',
-      'Choose “Add to Home Screen”, then tap “Add”.',
+      'Choose "Add to Home Screen", then tap "Add".',
     ],
     note: 'The ISNM app then opens full-screen from your Home Screen with the official logo.',
   },
@@ -41,9 +47,9 @@ const PLATFORM_INFO: Record<Platform, PlatformInfo> = {
     label: 'Android phone & tablet',
     badge: 'Chrome',
     steps: [
-      'Open this site in Chrome.',
-      'Tap the ⋮ menu in the top-right corner.',
-      'Choose “Install app” or “Add to Home screen”, then confirm.',
+      'Open this site in Google Chrome.',
+      'Tap the menu (three dots) in the top-right corner.',
+      'Choose "Install app" or "Add to Home screen", then confirm.',
     ],
     note: 'Android may also show an install banner automatically once the app is eligible.',
   },
@@ -53,16 +59,16 @@ const PLATFORM_INFO: Record<Platform, PlatformInfo> = {
     steps: [
       'Open this site in Microsoft Edge or Google Chrome.',
       'Click the install icon in the address bar, or open the browser menu.',
-      'Choose “Install ISNM” or “Apps → Install this site as an app”.',
+      'Choose "Install ISNM" or "Apps > Install this site as an app".',
     ],
-    note: 'The installed app runs in its own window with a Start menu / taskbar shortcut.',
+    note: 'The installed app runs in its own window with a Start menu and taskbar shortcut.',
   },
   macos: {
     label: 'Mac',
     badge: 'Safari / Chrome',
     steps: [
       'Open this site in Safari 17+ or Google Chrome.',
-      'In Safari choose File → Add to Dock. In Chrome use the install icon in the address bar.',
+      'In Safari choose File > Add to Dock. In Chrome use the install icon in the address bar.',
       'Confirm to add the ISNM app to your Dock or Applications.',
     ],
     note: 'Desktop installation requires a current browser version.',
@@ -73,7 +79,7 @@ const PLATFORM_INFO: Record<Platform, PlatformInfo> = {
     steps: [
       'Open this site in Google Chrome or Microsoft Edge.',
       'Click the install icon in the address bar.',
-      'Confirm “Install” to create a desktop application entry.',
+      'Confirm "Install" to create a desktop application entry.',
     ],
   },
   other: {
@@ -81,16 +87,18 @@ const PLATFORM_INFO: Record<Platform, PlatformInfo> = {
     badge: 'Browser',
     steps: [
       'Open this site in a modern browser such as Chrome, Edge or Safari.',
-      'Look for “Install app” or “Add to Home Screen” in the browser menu.',
+      'Look for "Install app" or "Add to Home Screen" in the browser menu.',
       'Confirm to install the ISNM application.',
     ],
     note: 'Installation support depends on your browser and operating system.',
   },
 };
 
-interface BeforeInstallPromptEvent extends Event {
-  prompt: () => Promise<void>;
-  userChoice: Promise<{ outcome: 'accepted' | 'dismissed' }>;
+const INSTALLED_KEY = 'isnm.install.installed';
+
+function readDeferredPrompt(): BeforeInstallPromptEvent | null {
+  if (typeof window === 'undefined') return null;
+  return (window as Window & { __isnmInstallPrompt?: BeforeInstallPromptEvent | null }).__isnmInstallPrompt ?? null;
 }
 
 function detectPlatform(): Platform {
@@ -107,31 +115,49 @@ function detectPlatform(): Platform {
 
 function detectInstalled(): boolean {
   if (typeof window === 'undefined') return false;
+  try {
+    if (localStorage.getItem(INSTALLED_KEY) === '1') return true;
+  } catch {
+    /* ignore */
+  }
   const standalone = window.matchMedia?.('(display-mode: standalone)').matches ?? false;
   const iosStandalone = (navigator as unknown as { standalone?: boolean }).standalone === true;
   return Boolean(standalone || iosStandalone);
 }
 
+function platformIcon(platform: Platform) {
+  if (platform === 'ios') return <Apple size={14} aria-hidden="true" />;
+  if (platform === 'android') return <Smartphone size={14} aria-hidden="true" />;
+  if (platform === 'macos' || platform === 'windows' || platform === 'linux') return <Monitor size={14} aria-hidden="true" />;
+  return <Download size={14} aria-hidden="true" />;
+}
+
 export default function InstallPage() {
   const platform = useMemo<Platform>(() => detectPlatform(), []);
   const info = PLATFORM_INFO[platform];
-  const [installEvent, setInstallEvent] = useState<BeforeInstallPromptEvent | null>(null);
+  const [installEvent, setInstallEvent] = useState<BeforeInstallPromptEvent | null>(() => readDeferredPrompt());
   const [installed, setInstalled] = useState<boolean>(() => detectInstalled());
 
   useEffect(() => {
-    const onPrompt = (event: Event) => {
-      event.preventDefault();
-      setInstallEvent(event as BeforeInstallPromptEvent);
-    };
+    const sync = () => setInstallEvent(readDeferredPrompt());
     const onInstalled = () => {
+      try { localStorage.setItem(INSTALLED_KEY, '1'); } catch { /* ignore */ }
       setInstalled(true);
       setInstallEvent(null);
     };
-    window.addEventListener('beforeinstallprompt', onPrompt);
-    window.addEventListener('appinstalled', onInstalled);
+    const onDisplay = () => {
+      if (window.matchMedia?.('(display-mode: standalone)').matches) onInstalled();
+    };
+    window.addEventListener('isnm:installprompt', sync);
+    window.addEventListener('isnm:appinstalled', onInstalled);
+    window.addEventListener('beforeinstallprompt', sync);
+    window.matchMedia?.('(display-mode: standalone)')?.addEventListener?.('change', onDisplay);
+    sync();
     return () => {
-      window.removeEventListener('beforeinstallprompt', onPrompt);
-      window.removeEventListener('appinstalled', onInstalled);
+      window.removeEventListener('isnm:installprompt', sync);
+      window.removeEventListener('isnm:appinstalled', onInstalled);
+      window.removeEventListener('beforeinstallprompt', sync);
+      window.matchMedia?.('(display-mode: standalone)')?.removeEventListener?.('change', onDisplay);
     };
   }, []);
 
@@ -139,7 +165,10 @@ export default function InstallPage() {
     if (!installEvent) return;
     await installEvent.prompt();
     const choice = await installEvent.userChoice;
-    if (choice.outcome === 'accepted') setInstalled(true);
+    if (choice.outcome === 'accepted') {
+      try { localStorage.setItem(INSTALLED_KEY, '1'); } catch { /* ignore */ }
+      setInstalled(true);
+    }
     setInstallEvent(null);
   };
 
@@ -151,7 +180,7 @@ export default function InstallPage() {
           <h1>Install the ISNM app on your device</h1>
           <p>
             Keep the Iganga School of Nursing and Midwifery portal a tap away. Install the app on
-            iPhone, iPad, Android, Windows or Mac for a full-screen, app-like experience — using the
+            iPhone, iPad, Android, Windows, Mac or Linux for a full-screen, app-like experience - using the
             same secure account you already use on the website.
           </p>
           <div className="install-hero__actions">
@@ -181,11 +210,11 @@ export default function InstallPage() {
               />
             </span>
             <div className="install-device__meta">
-              <strong>ISNM · Chosen to Serve</strong>
-              <span>Works on iPhone, Android, Windows, Mac &amp; tablet</span>
+              <strong>ISNM - Chosen to Serve</strong>
+              <span>Works on iPhone, Android, Windows, Mac, Linux &amp; tablet</span>
             </div>
             <span className={`install-chip${installed ? ' is-installed' : ''}`}>
-              {installed ? <><CheckCircle2 size={14} /> Installed</> : <>{platform === 'ios' ? <Smartphone size={14} /> : platform === 'android' ? <Smartphone size={14} /> : <Monitor size={14} />} {info.badge}</>}
+              {installed ? <><CheckCircle2 size={14} /> Installed</> : <>{platformIcon(platform)} {info.badge}</>}
             </span>
           </div>
         </div>
@@ -197,7 +226,7 @@ export default function InstallPage() {
             <CheckCircle2 size={22} aria-hidden="true" />
             <div>
               <strong>The ISNM app is installed on this device.</strong>
-              <p>Launch it from your Home Screen, Start menu or Applications folder. Sign in with your usual ISNM account.</p>
+              <p>Launch it from your Home Screen, Start menu, Dock or Applications folder. Sign in with your usual ISNM account.</p>
             </div>
           </div>
         ) : null}
@@ -238,12 +267,12 @@ export default function InstallPage() {
             <div className="install-panel">
               <span className="install-panel__icon"><ShieldCheck size={18} /></span>
               <h3>Secure by design</h3>
-              <p>Cache stores only public app files. Student records, finances and staff data are never stored in the shared cache and always require the secure PHP backend.</p>
+              <p>The app shell caches only public files. Student records, finances and staff data are never stored in the shared cache and always require the secure PHP backend.</p>
             </div>
             <div className="install-panel">
               <span className="install-panel__icon"><WifiOff size={18} /></span>
               <h3>Offline aware</h3>
-              <p>Already-visited pages can open without a connection. Sensitive financial and academic actions always wait for a live, secure connection.</p>
+              <p>Already-visited public pages can open without a connection. Sensitive financial and academic actions always wait for a live, secure connection.</p>
             </div>
             <div className="install-panel">
               <span className="install-panel__icon"><CheckCircle2 size={18} /></span>
@@ -273,7 +302,7 @@ export default function InstallPage() {
 
         <div className="install-foot">
           <PlusSquare size={16} aria-hidden="true" />
-          <span>Installation is a browser feature — no App Store or Play Store download is required.</span>
+          <span>Installation is a browser feature - no App Store or Play Store download is required. Availability depends on your browser and device.</span>
         </div>
       </section>
     </main>

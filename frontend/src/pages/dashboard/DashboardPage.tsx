@@ -1,5 +1,6 @@
+import { useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { useQuery } from '@tanstack/react-query';
+import { useQuery, keepPreviousData } from '@tanstack/react-query';
 import {
   AlertCircle,
   ArrowRight,
@@ -17,6 +18,7 @@ import { dashboardApi } from '@/services/api/dashboard';
 import { useAuth } from '@/context/AuthContext';
 import { groupIcon, statIcon } from '@/components/dashboard/icons';
 import type { DashboardGroup, DashboardOverview } from '@/types/dashboard';
+import DashboardAnalyticsPanel from '@/components/dashboard/DashboardAnalyticsPanel';
 
 function greeting(): string {
   const hour = new Date().getHours();
@@ -79,13 +81,20 @@ function ModulesGrid({ groups }: { groups: DashboardGroup[] }) {
   );
 }
 
-function OverviewBody({ data }: { data: DashboardOverview }) {
+function OverviewBody({ data, range, from, to, onRangeChange, onCustomApply, onRefresh, refreshing }: {
+  data: DashboardOverview;
+  range: string;
+  from: string;
+  to: string;
+  onRangeChange: (r: string) => void;
+  onCustomApply: (f: string, t: string) => void;
+  onRefresh: () => void;
+  refreshing: boolean;
+}) {
   const maxValue = Math.max(1, ...data.chart.values);
   const totalModules = data.groups.reduce((sum, group) => sum + group.children.length, 0);
   const quickLinks = data.groups
-    .flatMap((group) =>
-      group.children.map((child) => ({ ...child, group: group.title, icon: group.icon })),
-    )
+    .flatMap((group) => group.children.map((child) => ({ ...child, group: group.title, icon: group.icon })))
     .slice(0, 6);
 
   return (
@@ -101,15 +110,9 @@ function OverviewBody({ data }: { data: DashboardOverview }) {
               || 'Welcome to your ISNM management workspace. Everything you have access to is organised by module below.'}
           </p>
           <div className="dash-meta-row">
-            {data.workspace?.label ? (
-              <span><Building2 size={14} /> {data.workspace.label}</span>
-            ) : null}
-            {data.user.email ? (
-              <span><Mail size={14} /> {data.user.email}</span>
-            ) : null}
-            {data.user.department ? (
-              <span><Building2 size={14} /> {data.user.department}</span>
-            ) : null}
+            {data.workspace?.label ? <span><Building2 size={14} /> {data.workspace.label}</span> : null}
+            {data.user.email ? <span><Mail size={14} /> {data.user.email}</span> : null}
+            {data.user.department ? <span><Building2 size={14} /> {data.user.department}</span> : null}
           </div>
         </div>
         <div className="dash-hero__badge">
@@ -137,12 +140,21 @@ function OverviewBody({ data }: { data: DashboardOverview }) {
         </div>
       )}
 
+      <DashboardAnalyticsPanel
+        analytics={data.analytics}
+        loading={refreshing}
+        range={range}
+        from={from}
+        to={to}
+        onRangeChange={onRangeChange}
+        onCustomApply={onCustomApply}
+        onRefresh={onRefresh}
+      />
+
       <section className="dash-command">
         <div className="dash-command__card">
           <h2 className="dash-command__title"><Command size={17} /> Quick actions</h2>
-          <p className="dash-command__sub">
-            Your role gives you direct access to these tools. Tap a module to open it.
-          </p>
+          <p className="dash-command__sub">Your role gives you direct access to these tools. Tap a module to open it.</p>
           {quickLinks.length === 0 ? (
             <p className="dash-empty">No modules have been assigned to your role yet.</p>
           ) : (
@@ -167,9 +179,7 @@ function OverviewBody({ data }: { data: DashboardOverview }) {
         </div>
         <div className="dash-command__card">
           <h2 className="dash-command__title"><ShieldCheck size={17} /> Your access</h2>
-          <p className="dash-command__sub">
-            Signed in with a verified campus account. Access is scoped to your role.
-          </p>
+          <p className="dash-command__sub">Signed in with a verified campus account. Access is scoped to your role.</p>
           <span className="dash-rolechip"><Sparkles size={12} /> {data.roleTitle || data.user.role}</span>
           <div className="dash-meta-row">
             <span><Command size={14} /> {totalModules} modules</span>
@@ -193,10 +203,7 @@ function OverviewBody({ data }: { data: DashboardOverview }) {
                 <div className="dash-bar" key={`${label}-${index}`}>
                   <span className="dash-bar__label" title={label}>{label}</span>
                   <div className="dash-bar__track">
-                    <span
-                      className="dash-bar__fill"
-                      style={{ width: `${Math.max(4, (data.chart.values[index] / maxValue) * 100)}%` }}
-                    />
+                    <span className="dash-bar__fill" style={{ width: `${Math.max(4, (data.chart.values[index] / maxValue) * 100)}%` }} />
                   </div>
                   <span className="dash-bar__value">{data.chart.values[index]}</span>
                 </div>
@@ -219,9 +226,7 @@ function OverviewBody({ data }: { data: DashboardOverview }) {
                   <div>
                     <p className="dash-feed__title">{item.title}</p>
                     {item.body && <p className="dash-feed__body">{item.body}</p>}
-                    <span className="dash-feed__date">
-                      <CalendarClock size={13} /> {formatDate(item.publishedAt)}
-                    </span>
+                    <span className="dash-feed__date"><CalendarClock size={13} /> {formatDate(item.publishedAt)}</span>
                   </div>
                 </li>
               ))}
@@ -262,11 +267,18 @@ function OverviewBody({ data }: { data: DashboardOverview }) {
 }
 
 export default function DashboardPage() {
-  const { user, status } = useAuth();
-  const { data, isLoading, isError, error, refetch, isFetching } = useQuery({
-    queryKey: ['dashboard-overview'],
-    queryFn: ({ signal }) => dashboardApi.getOverview(signal),
+  const { status } = useAuth();
+  const [range, setRange] = useState('30d');
+  const [from, setFrom] = useState('');
+  const [to, setTo] = useState('');
+
+  const params = useMemo(() => ({ range, from: range === 'custom' ? from : undefined, to: range === 'custom' ? to : undefined }), [range, from, to]);
+
+  const { data, isLoading, isFetching, isError, error, refetch } = useQuery({
+    queryKey: ['dashboard-overview', params],
+    queryFn: ({ signal }) => dashboardApi.getOverview(params, signal),
     staleTime: 60 * 1000,
+    placeholderData: keepPreviousData,
     enabled: status === 'authenticated',
     retry: (count, err) => {
       const s = err instanceof Error && 'status' in err ? Number((err as { status?: number }).status) : 0;
@@ -275,22 +287,33 @@ export default function DashboardPage() {
     },
   });
 
-  if (isLoading && user) return <OverviewLoading />;
+  if (isLoading && !data) return <OverviewLoading />;
 
-  if (isError) {
+  if (isError && !data) {
     return (
       <div className="dash-state">
         <AlertCircle size={40} />
-        <h2>We could not load your dashboard</h2>
-        <p>{error instanceof Error ? error.message : 'Please try again in a moment.'}</p>
-        <button type="button" className="dash-btn" onClick={() => refetch()} disabled={isFetching}>
-          <RefreshCw size={16} /> {isFetching ? 'Retrying…' : 'Try again'}
+        <h2>We couldn't load your dashboard</h2>
+        <p>{error instanceof Error ? error.message : 'Please try again.'}</p>
+        <button type="button" className="dash-btn dash-btn--gold" onClick={() => refetch()}>
+          <RefreshCw size={16} /> Try again
         </button>
       </div>
     );
   }
 
-  if (!data) return <OverviewLoading />;
+  if (!data) return null;
 
-  return <OverviewBody data={data} />;
+  return (
+    <OverviewBody
+      data={data}
+      range={range}
+      from={from}
+      to={to}
+      onRangeChange={(r) => setRange(r)}
+      onCustomApply={(f,t) => { setFrom(f); setTo(t); setRange('custom'); }}
+      onRefresh={() => refetch()}
+      refreshing={isFetching}
+    />
+  );
 }

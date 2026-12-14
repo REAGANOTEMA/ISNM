@@ -49,6 +49,55 @@ export interface DashboardChart {
   values: number[];
 }
 
+export interface AnalyticsSeries {
+  name: string;
+  values: number[];
+  color?: string;
+}
+
+export interface AnalyticsChart {
+  title: string;
+  type: 'area' | 'line' | 'bar' | 'pie' | 'donut' | 'radar' | 'stacked-bar' | 'horizontal-bar';
+  labels: string[];
+  series: AnalyticsSeries[];
+  horizontal?: boolean;
+}
+
+export interface AnalyticsKpi {
+  label: string;
+  value: number | string;
+  hint?: string;
+  tone?: 'navy' | 'blue' | 'green' | 'gold' | 'red' | 'warning';
+  icon?: string;
+  change?: number | null;
+  format?: 'number' | 'currency' | 'percent';
+}
+
+export interface AnalyticsRange {
+  key: string;
+  label: string;
+  start: string;
+  end: string;
+  granularity: string;
+  days: number;
+}
+
+export interface AnalyticsBreakdown {
+  title: string;
+  columns: { key: string; label: string }[];
+  rows: Record<string, string | number | null>[];
+}
+
+export interface DashboardAnalytics {
+  range: AnalyticsRange;
+  kpis: AnalyticsKpi[];
+  mainChart: AnalyticsChart;
+  charts: AnalyticsChart[];
+  breakdown: AnalyticsBreakdown;
+  highlights: string[];
+  notes: string[];
+}
+
 export interface DashboardWorkspace {
   domainKey: string;
   label: string;
@@ -64,6 +113,7 @@ export interface DashboardOverview {
   groups: DashboardGroup[];
   stats: DashboardStat[];
   chart: DashboardChart;
+  analytics?: DashboardAnalytics;
   announcements: DashboardAnnouncement[];
   notifications: number;
   activity: DashboardActivity[];
