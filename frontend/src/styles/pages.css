@@ -2467,3 +2467,35 @@ img, video { max-width: 100%; height: auto; }
   .apply-success__actions { display: none !important; }
   .apply-success { box-shadow: none; border: 0; }
 }
+
+/* Premium shared polish */
+.page-hero__inner{animation:heroRise .9s cubic-bezier(.16,1,.3,1) both}
+.page-hero__eyebrow{display:inline-flex;align-items:center;gap:10px}
+.page-hero__chips{margin-top:22px}
+.cta-band{isolation:isolate}
+.cta-band__veil{background:linear-gradient(100deg, rgba(16,44,67,.86) 0%, rgba(16,44,67,.68) 42%, rgba(16,44,67,.40) 100%)}
+.cta-band__inner .eyebrow{color:rgba(216,200,184,.92)}
+.cta-band__title{max-width:18ch}
+.cta-band__actions .btn{box-shadow:0 10px 28px rgba(0,0,0,.12)}
+.faq{border:1px solid rgba(16,44,67,.08);box-shadow:0 8px 24px rgba(16,44,67,.04)}
+.faq__q:hover{background:rgba(49,95,125,.04)}
+.editorial-card,.program-card,.resource-card,.contact-card,.donate-card,.value-card,.stat-card,.step-card{transition:transform .35s cubic-bezier(.16,1,.3,1), box-shadow .35s ease, border-color .35s ease}
+.editorial-card:hover,.program-card:hover,.resource-card:hover,.contact-card:hover,.donate-card:hover,.value-card:hover,.stat-card:hover,.step-card:hover{transform:translateY(-5px);box-shadow:0 24px 50px -24px rgba(16,44,67,.28)}
+@media (max-width: 720px){
+  .cta-band__title{max-width:none}
+}
+
+/* Breadcrumbs (rendered by PageHero) */
+.page-hero__crumb{display:inline-flex;align-items:center;gap:8px;color:rgba(255,255,255,.76);font-family:var(--font-heading);font-size:11px;font-weight:700;letter-spacing:.1em;text-transform:uppercase}
+.page-hero__crumb a{color:rgba(255,255,255,.92);text-decoration:none;border-bottom:1px solid rgba(255,255,255,.24);transition:color .2s ease,border-color .2s ease}
+.page-hero__crumb a:hover{color:#fff;border-bottom-color:rgba(216,200,184,.85)}
+.page-hero__crumb span[aria-current]{color:#D8C8B8}
+
+/* Mobile page-hero hardening */
+@media (max-width: 640px){
+  .page-hero__inner{padding-block:54px 52px}
+  .page-hero__title{font-size:clamp(2rem,9vw,3rem)}
+  .page-hero__subtitle{font-size:.98rem;line-height:1.75}
+  .page-hero__actions{flex-direction:column;align-items:flex-start}
+  .page-hero__actions .btn{width:100%;max-width:320px}
+}

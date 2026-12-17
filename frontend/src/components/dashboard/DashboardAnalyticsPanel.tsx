@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import {
   ResponsiveContainer, AreaChart, Area, LineChart, Line, BarChart, Bar,
   XAxis, YAxis, CartesianGrid, Tooltip, Legend, PieChart, Pie, Cell,
@@ -71,6 +71,35 @@ function chartData(chart: AnalyticsChart) {
 
 function hasData(chart: AnalyticsChart): boolean {
   return chart.labels.length > 0 && chart.series.some(s => s.values.some(v => Number(v) !== 0));
+}
+
+function linearForecast(values: number[]): { next: number; slope: number; confidence: number } | null {
+  const ys = values.map((v) => Number(v || 0));
+  if (ys.length < 3) return null;
+  const n = ys.length;
+  const meanX = (n - 1) / 2;
+  const meanY = ys.reduce((a, b) => a + b, 0) / n;
+  let num = 0;
+  let den = 0;
+  for (let i = 0; i < n; i++) {
+    const dx = i - meanX;
+    num += dx * (ys[i] - meanY);
+    den += dx * dx;
+  }
+  if (den === 0) return null;
+  const slope = num / den;
+  const intercept = meanY - slope * meanX;
+  const next = intercept + slope * n;
+  // R^2 as a simple confidence signal (0-100)
+  let ssTot = 0;
+  let ssRes = 0;
+  for (let i = 0; i < n; i++) {
+    const fit = intercept + slope * i;
+    ssTot += (ys[i] - meanY) ** 2;
+    ssRes += (ys[i] - fit) ** 2;
+  }
+  const r2 = ssTot === 0 ? 1 : Math.max(0, 1 - ssRes / ssTot);
+  return { next: Math.max(0, next), slope, confidence: Math.round(r2 * 100) };
 }
 
 function paletteFor(index: number, seriesColor?: string) {
@@ -179,6 +208,9 @@ export default function DashboardAnalyticsPanel({
   const [localTo, setLocalTo] = useState(to);
   const [chartType, setChartType] = useState<'area'|'line'|'bar'>('area');
 
+  useEffect(() => { setLocalFrom(from); }, [from]);
+  useEffect(() => { setLocalTo(to); }, [to]);
+
   const main = useMemo(() => {
     if (!analytics?.mainChart) return null;
     return { ...analytics.mainChart, type: chartType } as AnalyticsChart;
@@ -286,6 +318,24 @@ export default function DashboardAnalyticsPanel({
               </div>
             ))}
           </div>
+
+          {(() => {
+            const series = analytics.mainChart.series[0];
+            const forecast = series ? linearForecast(series.values.map(Number)) : null;
+            const last = series?.values?.length ? Number(series.values[series.values.length - 1]) : null;
+            if (!forecast || !series || last === null) return null;
+            const dir = forecast.slope >= 0 ? 'upward' : 'downward';
+            return (
+              <div className="dash-panel an-highlights">
+                <header className="dash-panel__head"><h2>Predictive insight (real-data)</h2><span className="dash-panel__note">Math model</span></header>
+                <ul>
+                  <li><strong>Trend:</strong> {series.name} shows a {dir} trajectory (slope {forecast.slope.toFixed(2)} per period) based on the selected real records.</li>
+                  <li><strong>Next-period projection:</strong> {Math.round(forecast.next).toLocaleString('en-UG')} (last actual: {Math.round(last).toLocaleString('en-UG')}).</li>
+                  <li><strong>Model confidence:</strong> {forecast.confidence}% (linear regression fit on live series; use as guidance, not a guarantee).</li>
+                </ul>
+              </div>
+            );
+          })()}
 
           {analytics.highlights?.length > 0 && (
             <div className="dash-panel an-highlights">
