@@ -13,6 +13,7 @@ import {
   Upload,
 } from 'lucide-react';
 import { PageHero } from '@/components/pages/PageHero';
+import { Reveal } from '@/components/common/Reveal';
 import { Container } from '@/components/common/Container';
 import { Button } from '@/components/common/Button';
 import { requestOtp, submitApplication, verifyOtp } from '@/services/api/applications';
@@ -262,6 +263,7 @@ export default function ApplyPage() {
         />
         <section className="section">
           <Container>
+            <Reveal>
             <div className="apply-success">
               <span className="apply-success__icon"><CheckCircle2 size={34} /></span>
               <h2>Application submitted successfully</h2>
@@ -280,6 +282,7 @@ export default function ApplyPage() {
                 A confirmation email has been sent to the address you provided. If you do not see it, please check your spam folder.
               </p>
             </div>
+            </Reveal>
           </Container>
         </section>
       </>
@@ -299,6 +302,7 @@ export default function ApplyPage() {
 
       <section className="section apply-section">
         <Container>
+          <Reveal>
           <div className="apply-shell">
             <aside className="apply-steps" aria-label="Application progress">
               <div className="apply-progress" aria-hidden="true"><span style={{ width: `${progress}%` }} /></div>
@@ -542,6 +546,7 @@ export default function ApplyPage() {
               </p>
             </form>
           </div>
+          </Reveal>
         </Container>
       </section>
     </>

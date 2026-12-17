@@ -3,6 +3,7 @@ import { Container } from '@/components/common/Container';
 import { Button } from '@/components/common/Button';
 import { PageHero } from '@/components/pages/PageHero';
 import { CtaBand } from '@/components/pages/CtaBand';
+import { Reveal } from '@/components/common/Reveal';
 import { asset } from '@/utils/media';
 import type { LegalDoc } from './legalContent';
 
@@ -19,6 +20,7 @@ export function LegalPage({ doc }: { doc: LegalDoc }) {
 
       <section className="section section--white legal">
         <Container className="legal__layout">
+          <Reveal>
           <aside className="legal__toc" aria-label="On this page">
             <p className="legal__toc-title">
               <ShieldCheck size={16} aria-hidden="true" /> On this page
@@ -66,6 +68,7 @@ export function LegalPage({ doc }: { doc: LegalDoc }) {
               </Button>
             </div>
           </div>
+          </Reveal>
         </Container>
       </section>
 

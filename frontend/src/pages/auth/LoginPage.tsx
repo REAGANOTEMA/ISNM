@@ -82,7 +82,7 @@ export default function LoginPage() {
 
       <div className="auth__panel">
         <div className="auth__card">
-          <Link to="/" className="auth__home-link">← Back to website</Link>
+          <Link to="/" className="auth__home-link">&larr; Back to website</Link>
           <h1>Sign in</h1>
           <p className="auth__subtitle">Access your ISNM portal.</p>
 

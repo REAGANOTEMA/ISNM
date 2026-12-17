@@ -164,8 +164,8 @@ function getModuleConfig(): array {
             'icon'     => 'fas fa-money-check-alt',
             'roles'    => ['bursar','finance','accountant','payroll','hr','manager','auditor'],
             'children' => [
-                ['title' => 'Payroll Dashboard', 'route' => 'payroll.php','roles' => '*'],
-                ['title' => 'Enterprise Payroll', 'route' => 'payroll.php','roles' => '*'],
+                ['title' => 'Payroll Dashboard', 'route' => 'bursar-payroll.php','roles' => '*'],
+                ['title' => 'Enterprise Payroll', 'route' => 'bursar-payroll.php','roles' => '*'],
             ],
         ],
         [
@@ -338,8 +338,8 @@ function getModuleConfig(): array {
                 ['title' => 'Critical Alerts',          'route' => 'director-ict.php?tab=security#alerts', 'roles' => ['director','ict','it']],
                 ['title' => 'Notifications',            'route' => 'director-ict.php?tab=monitoring',      'roles' => ['director','ict','it']],
                 // ── ICT Administration ──
-                ['title' => 'ICT Staff',                'route' => '../staff-directory.php',                'roles' => ['director','ict','it']],
-                ['title' => 'ICT Policies',             'route' => '../ict-policy.php',                    'roles' => ['director','ict','it']],
+                ['title' => 'ICT Staff',                'route' => 'staff-directory.php',                   'roles' => ['director','ict','it']],
+                ['title' => 'ICT Policies',             'route' => 'ict-policy.php',                        'roles' => ['director','ict','it']],
                 // ── ICT Asset Management ──
                 ['title' => 'Asset Register',           'route' => 'director-ict.php?tab=assets',           'roles' => ['director','ict','it']],
                 ['title' => 'Asset Assignments',        'route' => 'director-ict.php?tab=assets#assign',    'roles' => ['director','ict','it']],
@@ -384,15 +384,15 @@ function getModuleConfig(): array {
                 ['title' => 'System Monitoring',        'route' => 'director-ict.php?tab=monitoring',       'roles' => ['director','ict','it']],
                 ['title' => 'System Health',            'route' => 'director-ict.php?tab=monitoring#health','roles' => ['director','ict','it']],
                 // ── ICT Reports ──
-                ['title' => 'ICT Reports',              'route' => '../ict-policy.php',                     'roles' => ['director','ict','it','principal']],
+                ['title' => 'ICT Reports',              'route' => 'ict-policy.php',                        'roles' => ['director','ict','it','principal']],
                 // ── Settings ──
                 ['title' => 'ICT Settings',             'route' => 'director-ict.php?tab=settings',         'roles' => ['director','ict','it','system admin']],
                 ['title' => 'Security Settings',         'route' => 'director-ict.php?tab=settings#security','roles' => ['director','ict','it','system admin']],
                 // ── External dashboards (oversight, not daily mgmt) ──
                 ['title' => 'Computer Lab (Oversight)', 'route' => '../computer_lab.php',                  'roles' => ['director','ict','it']],
-                ['title' => 'Cybersecurity',            'route' => '../cybersecurity.php',                  'roles' => ['director','ict','it']],
-                ['title' => 'ICT Policy',               'route' => '../ict-policy.php',                    'roles' => ['director','ict','it']],
-                ['title' => 'System Administration',    'route' => '../system-admin.php',                  'roles' => ['director','ict','it','system admin']],
+                ['title' => 'Cybersecurity',            'route' => 'cybersecurity.php',                     'roles' => ['director','ict','it']],
+                ['title' => 'ICT Policy',               'route' => 'ict-policy.php',                        'roles' => ['director','ict','it']],
+                ['title' => 'System Administration',    'route' => 'system-admin.php',                      'roles' => ['director','ict','it','system admin']],
             ],
         ],
         [

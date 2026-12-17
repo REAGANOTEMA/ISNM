@@ -1102,57 +1102,57 @@ class Api_Dashboard
         if ($this->contains($k, ['attendance'])) {
             if (!$system instanceof mysqli) return null;
             $rows = $this->safeRows($system,
-                "SELECT attendance_date AS date, class_name AS class, status, COUNT(*) AS total FROM student_attendance GROUP BY attendance_date, class_name, status ORDER BY attendance_date DESC LIMIT 30",
-                ["SELECT date, class_name AS class, status, COUNT(*) AS total FROM attendance GROUP BY date, class_name, status ORDER BY date DESC LIMIT 30"]);
-            if ($rows) return ['kind'=>'table','columns'=>[['key'=>'date','label'=>'Date'],['key'=>'class','label'=>'Class'],['key'=>'status','label'=>'Status'],['key'=>'total','label'=>'Count']],'rows'=>$rows,'summary'=>[],'note'=>'Recent attendance summary (read-only preview).'];
+                "SELECT date, COALESCE(subject,'') AS subject, status, COUNT(*) AS total FROM student_attendance GROUP BY date, subject, status ORDER BY date DESC LIMIT 40",
+                ["SELECT date, '' AS subject, status, COUNT(*) AS total FROM attendance GROUP BY date, status ORDER BY date DESC LIMIT 40"]);
+            if ($rows) return ['kind'=>'table','columns'=>[['key'=>'date','label'=>'Date'],['key'=>'subject','label'=>'Subject/Class'],['key'=>'status','label'=>'Status'],['key'=>'total','label'=>'Count']],'rows'=>$rows,'summary'=>[],'note'=>'Recent attendance summary (read-only preview).'];
         }
 
         if ($this->contains($k, ['timetable', 'schedule', 'calendar'])) {
             if (!$system instanceof mysqli) return null;
             $rows = $this->safeRows($system,
-                "SELECT day_of_week AS day, start_time, end_time, course_name AS course, venue FROM timetables ORDER BY FIELD(day_of_week,'Monday','Tuesday','Wednesday','Thursday','Friday','Saturday','Sunday'), start_time LIMIT 40",
-                ["SELECT day, start_time, end_time, subject AS course, venue FROM timetable ORDER BY id DESC LIMIT 40"]);
+                "SELECT day_of_week AS day, start_time, end_time, COALESCE(subject,'') AS course, COALESCE(room,'') AS venue FROM timetable ORDER BY FIELD(day_of_week,'Monday','Tuesday','Wednesday','Thursday','Friday','Saturday','Sunday'), start_time LIMIT 60",
+                ["SELECT day_of_week AS day, start_time, end_time, CONCAT('Class ', COALESCE(class_id,'')) AS course, COALESCE(room,'') AS venue FROM timetables ORDER BY FIELD(day_of_week,'Monday','Tuesday','Wednesday','Thursday','Friday','Saturday','Sunday'), start_time LIMIT 60"]);
             if ($rows) return ['kind'=>'table','columns'=>[['key'=>'day','label'=>'Day'],['key'=>'start_time','label'=>'Start'],['key'=>'end_time','label'=>'End'],['key'=>'course','label'=>'Course/Subject'],['key'=>'venue','label'=>'Venue']],'rows'=>$rows,'summary'=>[],'note'=>'Timetable preview. Open full module for full schedule management.'];
         }
 
         if ($this->contains($k, ['exam', 'result', 'grade', 'mark', 'transcript'])) {
             if (!$system instanceof mysqli) return null;
             $rows = $this->safeRows($system,
-                "SELECT s.full_name AS student, er.course_name AS course, er.score, er.grade, er.term FROM exam_results er LEFT JOIN students s ON s.id = er.student_id ORDER BY er.id DESC LIMIT 40",
-                ["SELECT student_name AS student, subject AS course, marks AS score, grade, term FROM results ORDER BY id DESC LIMIT 40"]);
-            if ($rows) return ['kind'=>'table','columns'=>[['key'=>'student','label'=>'Student'],['key'=>'course','label'=>'Course'],['key'=>'score','label'=>'Score'],['key'=>'grade','label'=>'Grade'],['key'=>'term','label'=>'Term']],'rows'=>$rows,'summary'=>[],'note'=>'Recent results preview. Open full module for full exam/result management.'];
+                "SELECT COALESCE(s.full_name, CONCAT('Student #', er.student_id)) AS student, COALESCE(e.name,'Exam') AS exam, er.marks_obtained AS score, er.grade, COALESCE(er.remarks,'') AS remarks FROM exam_results er LEFT JOIN students s ON s.id = er.student_id LEFT JOIN exams e ON e.id = er.exam_id ORDER BY er.id DESC LIMIT 40",
+                ["SELECT COALESCE(student_id,'') AS student, exam_id AS exam, marks_obtained AS score, grade, remarks FROM exam_results ORDER BY id DESC LIMIT 40"]);
+            if ($rows) return ['kind'=>'table','columns'=>[['key'=>'student','label'=>'Student'],['key'=>'exam','label'=>'Exam'],['key'=>'score','label'=>'Score'],['key'=>'grade','label'=>'Grade'],['key'=>'remarks','label'=>'Remarks']],'rows'=>$rows,'summary'=>[],'note'=>'Recent results preview. Open full module for full exam/result management.'];
         }
 
         if ($this->contains($k, ['library', 'book'])) {
             if (!$system instanceof mysqli) return null;
             $rows = $this->safeRows($system,
-                "SELECT title, author, category, status FROM library_books ORDER BY id DESC LIMIT 40",
-                ["SELECT title, author, category, status FROM books ORDER BY id DESC LIMIT 40"]);
-            if ($rows) return ['kind'=>'table','columns'=>[['key'=>'title','label'=>'Title'],['key'=>'author','label'=>'Author'],['key'=>'category','label'=>'Category'],['key'=>'status','label'=>'Status']],'rows'=>$rows,'summary'=>[],'note'=>'Library records preview.'];
+                "SELECT book_title AS title, author, COALESCE(category,'') AS category, CONCAT(COALESCE(available_copies,0),' / ',COALESCE(total_copies,0)) AS availability FROM library_books ORDER BY id DESC LIMIT 40",
+                ["SELECT book_title AS title, author, category, total_copies AS availability FROM library_books ORDER BY id DESC LIMIT 40"]);
+            if ($rows) return ['kind'=>'table','columns'=>[['key'=>'title','label'=>'Title'],['key'=>'author','label'=>'Author'],['key'=>'category','label'=>'Category'],['key'=>'availability','label'=>'Available/Total']],'rows'=>$rows,'summary'=>[],'note'=>'Library records preview.'];
         }
 
         if ($this->contains($k, ['asset', 'inventory', 'store', 'stock', 'procurement'])) {
             if (!$system instanceof mysqli) return null;
             $rows = $this->safeRows($system,
-                "SELECT item_name AS item, category, quantity, condition_status AS status FROM inventory_items ORDER BY id DESC LIMIT 40",
-                ["SELECT name AS item, category, quantity, status FROM assets ORDER BY id DESC LIMIT 40"]);
+                "SELECT item_name AS item, category, quantity, COALESCE(status,'') AS status FROM inventory_items ORDER BY id DESC LIMIT 40",
+                ["SELECT asset_name AS item, COALESCE(category_id,'') AS category, 1 AS quantity, COALESCE(status,'') AS status FROM assets ORDER BY id DESC LIMIT 40"]);
             if ($rows) return ['kind'=>'table','columns'=>[['key'=>'item','label'=>'Item'],['key'=>'category','label'=>'Category'],['key'=>'quantity','label'=>'Qty'],['key'=>'status','label'=>'Status']],'rows'=>$rows,'summary'=>[],'note'=>'Inventory/assets preview.'];
         }
 
         if ($this->contains($k, ['hostel', 'accommodation', 'room'])) {
             if (!$system instanceof mysqli) return null;
             $rows = $this->safeRows($system,
-                "SELECT room_name AS room, room_type AS type, capacity, status FROM hostel_rooms ORDER BY room_name ASC LIMIT 40",
-                ["SELECT name AS room, type, capacity, status FROM rooms ORDER BY name ASC LIMIT 40"]);
-            if ($rows) return ['kind'=>'table','columns'=>[['key'=>'room','label'=>'Room'],['key'=>'type','label'=>'Type'],['key'=>'capacity','label'=>'Capacity'],['key'=>'status','label'=>'Status']],'rows'=>$rows,'summary'=>[],'note'=>'Accommodation preview.'];
+                "SELECT room_number AS room, hostel_name AS hostel, capacity, COALESCE(status,'') AS status FROM hostel_rooms ORDER BY room_number ASC LIMIT 40",
+                ["SELECT room_number AS room, hostel_name AS hostel, capacity, status FROM hostel_rooms ORDER BY id DESC LIMIT 40"]);
+            if ($rows) return ['kind'=>'table','columns'=>[['key'=>'room','label'=>'Room'],['key'=>'hostel','label'=>'Hostel'],['key'=>'capacity','label'=>'Capacity'],['key'=>'status','label'=>'Status']],'rows'=>$rows,'summary'=>[],'note'=>'Accommodation preview.'];
         }
 
         if ($this->contains($k, ['clinical', 'placement', 'rotation'])) {
             if (!$system instanceof mysqli) return null;
             $rows = $this->safeRows($system,
-                "SELECT student_name AS student, facility, department, start_date, status FROM clinical_placements ORDER BY id DESC LIMIT 40",
-                ["SELECT student_name AS student, hospital AS facility, ward AS department, start_date, status FROM placements ORDER BY id DESC LIMIT 40"]);
-            if ($rows) return ['kind'=>'table','columns'=>[['key'=>'student','label'=>'Student'],['key'=>'facility','label'=>'Facility'],['key'=>'department','label'=>'Department'],['key'=>'start_date','label'=>'Start'],['key'=>'status','label'=>'Status']],'rows'=>$rows,'summary'=>[],'note'=>'Clinical placement preview.'];
+                "SELECT COALESCE(s.full_name, CONCAT('Student #', cp.student_id)) AS student, cp.facility_name AS facility, COALESCE(cp.facility_location,'') AS location, cp.start_date, cp.status FROM clinical_placements cp LEFT JOIN students s ON s.id = cp.student_id ORDER BY cp.id DESC LIMIT 40",
+                ["SELECT student_id AS student, facility_name AS facility, facility_location AS location, start_date, status FROM clinical_placements ORDER BY id DESC LIMIT 40"]);
+            if ($rows) return ['kind'=>'table','columns'=>[['key'=>'student','label'=>'Student'],['key'=>'facility','label'=>'Facility'],['key'=>'location','label'=>'Location'],['key'=>'start_date','label'=>'Start'],['key'=>'status','label'=>'Status']],'rows'=>$rows,'summary'=>[],'note'=>'Clinical placement preview.'];
         }
 
         return null;

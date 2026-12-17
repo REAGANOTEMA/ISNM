@@ -1,9 +1,10 @@
-import { ArrowRight, HelpCircle } from 'lucide-react';
+﻿import { ArrowRight, HelpCircle } from 'lucide-react';
 import { Container } from '@/components/common/Container';
 import { Button } from '@/components/common/Button';
 import { SectionHeading } from '@/components/common/SectionHeading';
 import { PageHero } from '@/components/pages/PageHero';
 import { CtaBand } from '@/components/pages/CtaBand';
+import { Reveal } from '@/components/common/Reveal';
 import { Accordion } from '@/components/pages/Accordion';
 import { faqItems } from '@/pages/legal/legalContent';
 import { asset } from '@/utils/media';
@@ -26,12 +27,14 @@ export default function FaqPage() {
             title="How can we help?"
             subtitle="Browse the questions below. If you still need help, our offices are a call or message away."
           />
-          <div className="faq-wrap">
-            <span className="faq-wrap__icon" aria-hidden="true">
-              <HelpCircle size={22} />
-            </span>
-            <Accordion items={faqItems} />
-          </div>
+          <Reveal>
+            <div className="faq-wrap">
+              <span className="faq-wrap__icon" aria-hidden="true">
+                <HelpCircle size={22} />
+              </span>
+              <Accordion items={faqItems} />
+            </div>
+          </Reveal>
         </Container>
       </section>
 
@@ -53,3 +56,4 @@ export default function FaqPage() {
     </>
   );
 }
+

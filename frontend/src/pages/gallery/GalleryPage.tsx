@@ -1,6 +1,7 @@
-import { useEffect, useMemo, useState } from 'react';
+﻿import { useEffect, useMemo, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { PageHero } from '@/components/pages/PageHero';
+import { Reveal } from '@/components/common/Reveal';
 import { Container } from '@/components/common/Container';
 import { SmartImage } from '@/components/common/SmartImage';
 import { SITE_IMAGES, GALLERY_CATEGORIES, isGalleryPhoto } from '@/content/siteImages';
@@ -68,27 +69,29 @@ export default function GalleryPage() {
       />
       <section className="section section--cream gallery-page">
         <Container>
-          <div className="gallery-page__intro">
-            <p className="eyebrow">Campus Moments</p>
-            <h2 className="gallery-page__title">A visual story of care, discipline, and excellence</h2>
-            <p className="gallery-page__lead">Every image reflects real ISNM learning, service, and community. Select a category to explore.</p>
-          </div>
-          <div className="gallery-page__filters" aria-label="Gallery categories">
-            {GALLERY_CATEGORIES.map((c) => (
-              <button key={c} type="button" className={`gallery-preview__filter${cat===c?' is-active':''}`} onClick={() => setCat(c)}>
-                {c}
-              </button>
-            ))}
-          </div>
-          <p className="gallery-page__count">{items.length} photo{items.length===1?'':'s'}{cat !== 'all' ? ` in ${cat}` : ''}</p>
-          <div className="gallery-page__grid">
-            {items.map((img, idx) => (
-              <button key={img.src} type="button" className="gallery-page__item gallery-page__item--button" onClick={() => setActiveIndex(idx)} aria-label={`Open image: ${img.alt}`}>
-                <SmartImage src={media(img.src)} alt={img.alt} />
-                <span className="gallery-page__caption"><span>{img.category}</span><strong>{img.alt}</strong></span>
-              </button>
-            ))}
-          </div>
+          <Reveal>
+            <div className="gallery-page__intro">
+              <p className="eyebrow">Campus Moments</p>
+              <h2 className="gallery-page__title">A visual story of care, discipline, and excellence</h2>
+              <p className="gallery-page__lead">Every image reflects real ISNM learning, service, and community. Select a category to explore.</p>
+            </div>
+            <div className="gallery-page__filters" aria-label="Gallery categories">
+              {GALLERY_CATEGORIES.map((c) => (
+                <button key={c} type="button" className={`gallery-preview__filter${cat===c?' is-active':''}`} onClick={() => setCat(c)}>
+                  {c}
+                </button>
+              ))}
+            </div>
+            <p className="gallery-page__count">{items.length} photo{items.length===1?'':'s'}{cat !== 'all' ? ` in ${cat}` : ''}</p>
+            <div className="gallery-page__grid">
+              {items.map((img, idx) => (
+                <button key={img.src} type="button" className="gallery-page__item gallery-page__item--button" onClick={() => setActiveIndex(idx)} aria-label={`Open image: ${img.alt}`}>
+                  <SmartImage src={media(img.src)} alt={img.alt} />
+                  <span className="gallery-page__caption"><span>{img.category}</span><strong>{img.alt}</strong></span>
+                </button>
+              ))}
+            </div>
+          </Reveal>
         </Container>
       </section>
 
@@ -108,3 +111,5 @@ export default function GalleryPage() {
     </>
   );
 }
+
+
